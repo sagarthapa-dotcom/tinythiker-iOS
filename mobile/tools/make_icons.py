@@ -69,7 +69,7 @@ def main() -> None:
         banner = f"""
           <div style="width:1024px;height:500px;background:linear-gradient(#9AD8EE,#5FB4DA);display:flex;align-items:center;gap:40px;padding-left:70px;box-sizing:border-box;font-family:Arial Rounded MT Bold,Arial,sans-serif">
             <div style="width:380px;height:380px;border-radius:84px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)">{full_icon(380)}</div>
-            <div style="color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.12)"><div style="font-size:92px;font-weight:900;line-height:1">Tiny<br>Thinkers</div>
+            <div style="color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.12)"><div style="font-size:80px;font-weight:900;line-height:1">Teeny-tiny<br>Thinkers</div>
             <div style="font-size:34px;margin-top:18px;font-weight:700">Puzzles, letters &amp; colors<br>for ages 2–8</div></div>
           </div>"""
         opaque(render(page, banner, 1024, 500)).save(os.path.join(store, "play-feature-1024x500.png"))

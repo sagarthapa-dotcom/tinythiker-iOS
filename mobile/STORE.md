@@ -1,4 +1,4 @@
-# Store release kit — Tiny Thinkers
+# Store release kit — Teeny-tiny Thinkers
 
 Everything to enter on **App Store Connect** and **Google Play Console**. The app collects no data,
 has no ads, no purchases, no accounts and no internet access, which keeps both children's programs simple.
@@ -6,20 +6,24 @@ has no ads, no purchases, no accounts and no internet access, which keeps both c
 Before you start:
 - Apple Developer Program ($99/year) and a Google Play developer account ($25 once). Google requires
   new personal accounts to run a closed test with at least 12 testers for 14 days before production.
-- Choose the final app id (now `com.tinythinkers.kids`) in `gradle.properties` and `iosApp/Config.xcconfig`.
+- Choose the final app id (now `com.maicha.tinythinker`) in `gradle.properties` and `iosApp/Config.xcconfig`.
   It can't be changed after the first upload.
-- Search both stores for "Tiny Thinkers" first; if the name is taken, pick another (both stores need a unique name).
+- Search both stores for "Teeny-tiny Thinkers" first; if the name is taken, pick another (both stores need a unique name).
 - A privacy policy URL is required by both stores for children's apps. A short page is enough: the text
   below under "Privacy policy" can be published as-is (for example as a public artifact or on your own site).
 
 ## Listing text (both stores)
 
-**Name:** Tiny Thinkers
-**Subtitle (Apple, 30 chars):** Puzzles & letters for ages 2–8
-**Short description (Play, 80 chars):** Picture puzzles, letter sounds, coloring, memory and sudoku for ages 2 to 8.
+Names and subtitles may not mention price (no "Free"), and are limited to 30 characters. The app is free
+anyway: set the price to Free in Pricing and Availability, and the store shows "Get".
+
+
+**Name (30 max):** Teeny-tiny Thinkers
+**Subtitle (Apple, 30 max):** Learning games for kids
+**Short description (Play, 80 max):** Puzzles, letters, math, words, coloring, memory and sudoku for ages 2 to 8.
 
 **Description:**
-Tiny Thinkers is a calm, colorful puzzle world for children aged 2 to 8. No reading needed: a friendly
+Teeny-tiny Thinkers is a calm, colorful puzzle world for children aged 2 to 8. No reading needed: a friendly
 voice reads every question aloud.
 
 • Picture logic: moms and babies, shadows, odd one out, what comes next and more — over 3,000 puzzles
@@ -74,8 +78,8 @@ collected. Works offline.
 
 ## Privacy policy (publish this text)
 
-> **Tiny Thinkers — Privacy Policy**
-> Tiny Thinkers does not collect, store on any server, share or sell any personal information.
+> **Teeny-tiny Thinkers — Privacy Policy**
+> Teeny-tiny Thinkers does not collect, store on any server, share or sell any personal information.
 > The app works entirely on your device and has no internet connection, no accounts, no advertising,
 > no analytics and no in-app purchases. Game progress (stars, finished lessons, coloring) is saved only
 > on the device and is removed when the app is deleted. If the device's own backup is turned on, that
