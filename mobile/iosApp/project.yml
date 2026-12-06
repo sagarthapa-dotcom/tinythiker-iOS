@@ -1,0 +1,41 @@
+# XcodeGen spec for the iOS app (iPhone + iPad). Generate the Xcode project on a Mac:
+#   brew install xcodegen && cd mobile/iosApp && xcodegen
+# then open TinyThinkers.xcodeproj. Identity (bundle id, team) lives in Config.xcconfig.
+name: TinyThinkers
+options:
+  deploymentTarget:
+    iOS: "16.0"
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+targets:
+  TinyThinkers:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+      # The built game (index.html + voice/), copied in by `./gradlew syncIosWeb`; kept as a folder.
+      - path: web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: TinyThinkers
+        PRODUCT_BUNDLE_IDENTIFIER: $(TT_BUNDLE_ID)
+        DEVELOPMENT_TEAM: $(TT_TEAM_ID)
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: Sources/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: $(TT_VERSION)
+        CURRENT_PROJECT_VERSION: $(TT_BUILD)
+        SWIFT_VERSION: "5.0"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]
+    preBuildScripts:
+      - name: Build game assets and Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "$SRCROOT/../scripts/xcode-build.sh"

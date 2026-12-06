@@ -1,0 +1,23 @@
+# Versions for the Tiny Thinkers mobile apps. If Gradle reports one is missing, move it to the newest
+# stable release in Android Studio (Tools → AGP Upgrade Assistant for AGP).
+[versions]
+agp = "8.12.0"
+kotlin = "2.2.20"
+compose-multiplatform = "1.9.0"
+androidx-activity = "1.10.1"
+androidx-webkit = "1.14.0"
+android-compileSdk = "36"
+android-targetSdk = "36"
+android-minSdk = "26"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidx-webkit" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

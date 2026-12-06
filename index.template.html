@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Thinkers</title>
+<style>/*__FONTS__*/</style>
+<style>
+/* VOICE: warm, playful, calm — a picture book a 3-year-old can drive with one finger, no reading needed.
+   IDEA: a sunny island map in a storybook; each island is a little world of puzzles.
+   PICTURE: the map of islands with progress rings, and in play, huge tappable shapes.
+   COLOUR and TYPE: sea blue ground, sunny yellow support, coral accent; Baloo 2, round and friendly.
+   LAYOUT: top bar → map (left/wide) + today & stickers (right); stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#8fd8f2,#0f2238);--sea:light-dark(#6cc6ea,#173455);--sand:light-dark(#fff6dc,#1d2f4a);--card:light-dark(#ffffff,#22375a);--ink:light-dark(#1d2a44,#f4f1e6);--soft:light-dark(#5a6680,#b9c3d8);--sun:#ffd23f;--coral:#ff6b5b;--grass:#4cbf73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+h1,h2{margin:0;line-height:1.05;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 32px}
+.view[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pip{width:64px;height:64px;flex:none}
+.hello{flex:1 1 220px}.hello h1{font-size:clamp(26px,4vw,38px)}.hello p{margin:0;color:var(--soft)}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 16px 6px 8px;font-weight:800;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.chip svg{width:34px;height:34px}
+.pbtn{background:var(--card);border-radius:999px;padding:10px 18px;font-weight:700;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.12);position:relative;overflow:hidden;user-select:none;touch-action:none}
+.pbtn .fill{position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:left;z-index:0}
+.pbtn span{position:relative}
+</style>
+<header class="top">
+  <svg class="pip" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="30" ry="5" fill="rgba(0,0,0,.15)"/><path d="M18 40 L28 14 L40 32 Z M82 40 L72 14 L60 32 Z" fill="#c9772f"/><ellipse cx="50" cy="56" rx="34" ry="36" fill="#e08a3c"/><ellipse cx="50" cy="66" rx="22" ry="24" fill="#ffe3b3"/><circle cx="36" cy="46" r="13" fill="#fff"/><circle cx="64" cy="46" r="13" fill="#fff"/><circle cx="38" cy="47" r="6" fill="#1d2a44"/><circle cx="62" cy="47" r="6" fill="#1d2a44"/><circle cx="40" cy="45" r="2" fill="#fff"/><circle cx="64" cy="45" r="2" fill="#fff"/><path d="M45 58 L55 58 L50 66 Z" fill="#ffb02e"/><ellipse cx="36" cy="30" rx="10" ry="4" fill="#f0a45f" opacity=".7"/></svg>
+  <div class="hello"><h1 id="hello">Hi, little thinker!</h1><p>I'm Pip. Let's play and think!</p></div>
+  <button class="agechip" id="ageBtn" aria-haspopup="dialog"><span id="ageText">Age</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <div class="chip" aria-label="Stars"><svg viewBox="0 0 100 100" id="chipStar"></svg><span id="starCount">0</span></div>
+  <button class="pbtn" id="parentBtn" aria-label="Grown-ups: press and hold to open"><div class="fill" id="holdFill"></div><span>Grown-ups (hold)</span></button>
+</header>
+
+<!-- ============ HOME / DASHBOARD ============ -->
+<style>
+.home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px}
+.map{position:relative;background:var(--sea);border-radius:28px;padding:22px 18px 60px;overflow:hidden;min-height:440px}
+.map>svg.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.map h2{position:relative;font-size:28px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);margin:0 0 6px 6px}
+.mhead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.3);padding:5px;border-radius:26px}
+@media(max-width:480px){.tabs button{padding:0 12px;font-size:15px}}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:#1d2a44;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.isles{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 8px;padding-top:10px}
+.isle{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:19px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.isle:nth-child(even){transform:translateY(34px)}
+.ring{width:clamp(84px,10vw,124px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .15s}
+.isle:active .ring{transform:scale(.94)}
+.ring .in{width:100%;height:100%;border-radius:50%;background:var(--sand);display:grid;place-items:center;position:relative}
+.ring svg{width:62%;height:62%}
+.isle.locked .ring{opacity:.6;filter:grayscale(.7)}.isle.locked{color:rgba(255,255,255,.85)}
+.lock{position:absolute;right:-2px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.lock svg{width:22px;height:22px}
+.dots3{display:flex;gap:4px}.dots3 i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.45)}.dots3 i.on{background:var(--sun)}
+.side{display:grid;gap:18px;align-content:start}
+.panel{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.panel h2{font-size:24px;margin-bottom:10px}
+.task{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:18px;background:var(--sand);margin-bottom:10px;min-height:72px;text-align:left;font-weight:700;font-size:20px}
+.task svg.ic{width:52px;height:52px;flex:none}
+.task .ck{margin-left:auto;width:40px;height:40px;border-radius:50%;border:4px solid var(--soft);flex:none;display:grid;place-items:center}
+.task.done .ck{background:var(--grass);border-color:var(--grass)}
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.stk{aspect-ratio:1;border-radius:16px;background:var(--sand);display:grid;place-items:center}
+.stk svg{width:74%;height:74%}.stk.off svg{opacity:.18;filter:grayscale(1)}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px) and (min-width:821px),(max-width:560px){.isles{grid-template-columns:repeat(3,minmax(0,1fr))}.isle:nth-child(even){transform:none}.isle:nth-child(3n+2){transform:translateY(34px)}}
+@media(max-width:480px){.isles{gap:22px 4px}.isle{font-size:16px}.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<main class="view home" id="home">
+  <section class="map" aria-label="Island map">
+    <svg class="waves" preserveAspectRatio="none" viewBox="0 0 400 300" aria-hidden="true"><defs><path id="w" d="M0 0 q10 -8 20 0 t20 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></defs><use href="#w" x="30" y="40"/><use href="#w" x="300" y="70"/><use href="#w" x="160" y="150"/><use href="#w" x="40" y="230"/><use href="#w" x="320" y="250"/><use href="#w" x="220" y="40"/></svg>
+    <div class="mhead"><h2>Puzzle Islands <small id="mapAge" style="font-size:18px;opacity:.9"></small></h2><div class="tabs" id="tabs" role="tablist" aria-label="Courses"></div></div>
+    <div class="isles" id="isles"></div>
+    <div class="book" id="book" hidden></div>
+    <div class="hub" id="gamesHub" hidden></div>
+    <div class="hub" id="learnHub" hidden></div>
+  </section>
+  <aside class="side">
+    <section class="panel"><h2>Today's games</h2><div id="tasks"></div></section>
+    <section class="panel"><h2>My stickers</h2><div class="shelf" id="shelf"></div><p class="note" id="stkNote"></p></section>
+  </aside>
+</main>
+
+<!-- ============ PLAY ============ -->
+<style>
+.play{background:var(--card);border-radius:28px;padding:16px clamp(14px,3vw,32px) 28px;box-shadow:0 6px 0 rgba(0,0,0,.1);position:relative;overflow:hidden}
+.play.tinted{color:#1d2a44}.play.tinted .round,.play.tinted .opt{background:#fff;color:#1d2a44}
+.arena.has-scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(12px,2.5vw,28px);align-items:center;max-width:1040px;margin:0 auto}
+.arena.has-scene .opts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+.scene svg{display:block;width:100%;height:auto;max-height:52vh}
+@media(max-width:700px){.arena.has-scene{grid-template-columns:minmax(0,1fr)}}
+.burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.burst b{display:flex;align-items:center;gap:6px;font-size:clamp(48px,9vw,88px);font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.2);padding:50px 80px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,178,115,.9),rgba(59,178,115,0));animation:burst .9s ease-out forwards}
+.burst b svg{width:1em;height:1em}
+.burst i{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;animation:conf .9s ease-out forwards}
+@keyframes burst{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.1);opacity:1}75%{opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.isles[hidden],.book[hidden],.hub[hidden]{display:none}
+.agechip{background:var(--card);border-radius:999px;padding:8px 16px;font-weight:800;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:6px}
+.agechip svg{width:14px;height:14px}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(15,34,56,.55)}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,32px);max-width:860px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.18);max-height:100%;overflow:auto}
+.mbox h2{font-size:clamp(26px,4vw,38px);text-align:center}.mbox>p{text-align:center;color:var(--soft);margin:6px 0 18px}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.age{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px;border-radius:22px;background:var(--sand);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.age svg{width:min(120px,100%);height:auto}.age b{font-size:24px}.age span{font-size:15px;color:var(--soft)}
+.age[aria-pressed=true]{outline:4px solid var(--coral)}
+@media(max-width:600px){.ages{grid-template-columns:minmax(0,1fr)}.age{flex-direction:row;text-align:left}.age svg{width:72px;flex:none}}
+.book{position:relative;background:#fffaf2;color:#1d2a44;border-radius:20px;padding:34px clamp(12px,3vw,26px) 18px;max-width:680px;margin:18px auto 4px;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+.rings{position:absolute;top:-13px;left:22px;right:22px;display:flex;justify-content:space-between}
+.rings i{width:22px;height:22px;border-radius:50%;background:#a9aeb6;border:3px solid #858b94}
+.map .book .btitle{color:#d6338c;text-shadow:none;margin:0}
+.btitle{text-align:center;color:#d6338c;font-size:clamp(26px,4vw,34px)}
+.bsub{text-align:center;margin:2px 0 12px;color:#6b6f7d;font-size:15px}
+.bhead{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 4px;color:#4a5068;font-weight:700}
+.bhead .lv3 svg{width:18px;height:18px}
+.legend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.legend span{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;color:#3d4257}
+.legend i{width:14px;height:14px;border-radius:50%}
+/* Picture status colours: soft blue = not started, soft yellow = in progress, soft green = done. */
+.st-new{--st:#e2eeff;--stb:#8cb8ee;--std:#2f6fc4}.st-progress{--st:#fff4cc;--stb:#f2cf5b;--std:#d99a00}.st-done{--st:#e6f5ea;--stb:#97d3a6;--std:#3f9a58}
+.legend .st-new,.legend .st-progress,.legend .st-done{background:var(--st)}.legend i{background:var(--std)}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,14px)}
+.pg{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:7px 7px 6px;border-radius:16px;background:var(--st);border:2.5px solid var(--stb);transition:transform .12s;color:#1d2a44}
+.pg:active{transform:scale(.96)}
+.pg .pic{aspect-ratio:1;background:#fff;border-radius:11px;display:grid;place-items:center;padding:6px}
+.pg .pic svg{width:100%;height:100%}
+.pg .nm{font-size:13px;font-weight:700;line-height:1.2;text-align:center;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.pg .badge{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;background:var(--std);border:3px solid #fff;display:grid;place-items:center}
+.pg .badge svg{width:14px;height:14px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;color:#6b6f7d;font-weight:700}
+.pdots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pdot{min-width:44px;min-height:44px;border-radius:14px;background:#f1e8dc;color:#4a5068;font-weight:800;display:grid;place-items:center;padding:0 8px}
+.pdot[aria-current=page]{background:#d6338c;color:#fff}
+.pgnav{width:54px;height:54px;border-radius:50%;background:#d6338c;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #a3226a}
+.pgnav:disabled{opacity:.35;box-shadow:none;cursor:default}.pgnav svg{width:22px;height:22px}
+.cview{background:#fff;color:#1d2a44;border-radius:28px;padding:12px clamp(10px,2.5vw,24px) 20px;box-shadow:0 6px 0 rgba(0,0,0,.1);position:relative;overflow:hidden}
+.cbar{display:flex;align-items:center;gap:10px}.cbar h2{flex:1;text-align:center;font-size:clamp(22px,3.5vw,30px)}
+.cview .round{background:#fff4e6;color:#1d2a44}.cview .round.ok{background:#3bb273;color:#fff}.cview .round.armed{background:#e8453c;color:#fff}
+.cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(12px,2.5vw,24px);margin-top:12px;align-items:start}
+.paper{background:#fdf6ee;border-radius:20px;padding:clamp(8px,2vw,20px)}
+.paper svg{display:block;width:100%;height:auto;max-height:68vh;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+.paper.drawing svg{touch-action:none;cursor:crosshair}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:#fff4e6;font-weight:700;font-size:14px;min-height:64px}
+.tool svg{width:30px;height:30px}.tool[aria-pressed=true]{background:#1d2a44;color:#fff}
+.palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.sw{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);min-width:0}
+.sw.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #1d2a44;transform:scale(1.08)}
+.custom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:700}
+.custom input{width:64px;height:44px;border:0;border-radius:12px;padding:0;background:none;cursor:pointer}
+/* ===== Full-screen activities: puzzles, Memory, Sudoku, Learn cards and Coloring cover the whole screen,
+   with the close button in the top-left corner and room for notches and home bars. ===== */
+body.fs{overflow:hidden}
+.view.play,.view.gview,.view.cview{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-right),clamp(10px,2.5vw,28px)) max(env(safe-area-inset-bottom),16px) max(env(safe-area-inset-left),clamp(10px,2.5vw,28px))}
+.view.play>*,.view.gview>*{max-width:1180px;margin-left:auto;margin-right:auto}
+/* Coloring: the picture takes all the space the tools leave. */
+.view.cview{display:flex;flex-direction:column;overflow:hidden}
+.cbar{flex:none;flex-wrap:nowrap}.cbar h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbody{flex:1;min-height:0;display:flex;gap:clamp(10px,2vw,24px);margin-top:10px;align-items:stretch}
+.paper{flex:1;min-width:0;min-height:0;display:flex}
+.paper svg{width:100%;height:100%;max-height:none}
+.cpanel{flex:none;width:300px;overflow-y:auto;overscroll-behavior:contain}
+/* Portrait (phones and tablets): picture on top, tools and colours below it. */
+@media (orientation:portrait){
+  .cbody{flex-direction:column;gap:10px}
+  .cpanel{width:auto;overflow:visible}
+  .palette{grid-template-columns:repeat(14,minmax(0,1fr));padding:6px}
+}
+/* Phones in portrait (iPhone): compact bar and tools, and a two-row colour strip that scrolls sideways. */
+@media (max-width:760px) and (orientation:portrait){
+  .cbody{gap:8px;margin-top:8px}
+  .paper{padding:6px}
+  .cbar{gap:6px}.cbar h2{font-size:20px}.cview .round{width:46px;height:46px}
+  .tools{gap:6px;margin-bottom:6px}
+  .tool{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;font-size:13px}.tool svg{width:22px;height:22px}
+  .palette{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,38px);grid-auto-columns:38px;gap:8px;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  .palette::-webkit-scrollbar{display:none}
+  .custom{margin-top:2px}
+}
+/* Phones held sideways: picture on the left, a narrow tool column on the right. */
+@media (max-height:500px) and (orientation:landscape){
+  .cbar{gap:6px}.cbar h2{font-size:20px}.cview .round{width:42px;height:42px}
+  .cbody{margin-top:6px}.paper{padding:4px}
+  .cpanel{width:min(38vw,260px)}
+  .tools{gap:4px;margin-bottom:6px}.tool{min-height:40px;padding:2px;font-size:12px}.tool svg{width:20px;height:20px}
+  .palette{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:6px}
+}
+@media(max-width:480px){.pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---- hubs (Games, Learn) ---- */
+.hub{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:14px}
+.hcard{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:#fff;color:#1d2a44;box-shadow:0 8px 0 rgba(0,0,0,.14);text-align:center;transition:transform .12s}
+.hcard:active{transform:scale(.97)}
+.hcard .art{aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
+.hcard .art svg{width:70%;height:80%}
+.hcard .art .bigtxt{font-size:clamp(44px,8vw,64px);font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.hcard b{display:block;padding:12px 10px 4px;font-size:22px}
+.hcard small{display:block;padding:0 12px 12px;color:#6b6f7d;font-size:14px}
+.hcard .bar{height:8px;margin:0 16px 14px;border-radius:5px;background:#eee8dc;overflow:hidden}.hcard .bar i{display:block;height:100%;background:#3bb273}
+.tiles{background:repeating-linear-gradient(135deg,#69c24a 0 14px,#5db43f 14px 28px)}
+/* ---- shared panel views ---- */
+.gview{background:#fff;color:#1d2a44;border-radius:28px;padding:12px clamp(10px,2.5vw,24px) 22px;box-shadow:0 6px 0 rgba(0,0,0,.1);position:relative;overflow:hidden}
+.gview .round{background:#fff4e6;color:#1d2a44}
+.gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gbar h2{flex:1;font-size:clamp(24px,3.6vw,32px)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipb{min-height:44px;padding:0 14px;border-radius:999px;background:#f1e8dc;font-weight:800;font-size:15px}
+.chipb[aria-pressed=true]{background:#1d2a44;color:#fff}
+.stat{font-weight:800;padding:8px 14px;border-radius:999px;background:#f1e8dc}
+/* ---- memory ---- */
+.mgrid{display:grid;gap:clamp(6px,1.5vw,14px);max-width:760px;margin:16px auto 0}
+.mc{aspect-ratio:1;perspective:700px;padding:0}
+.mc .in{display:block;position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .bk,.mc .fr{display:block;position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.mc .bk{background:repeating-linear-gradient(135deg,#69c24a 0 12px,#5db43f 12px 24px);border:3px solid #fff}
+.mc .fr{background:#fff;transform:rotateY(180deg);display:grid;place-items:center;border:3px solid #e8e1d4}
+.mc .fr svg{width:82%;height:82%}
+.mc.matched .fr{border-color:#3bb273;background:#effaf2}
+.peekrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;min-height:48px}
+.peekrow #mPeekTxt{font-weight:800;font-size:18px}
+.peekbar{flex:1 1 160px;height:14px;border-radius:8px;background:#eee8dc;overflow:hidden}
+.peekbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3bb273,#ffd23f);transform-origin:left}
+.peekbar[hidden],.peekrow [hidden]{display:none}
+.chipb.go{background:#3bb273;color:#fff}
+.chipb:disabled{opacity:.45;cursor:default}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* ===== Math ===== */
+.mq[hidden],.mpad[hidden],.mend[hidden],.wmean[hidden],.whints[hidden]{display:none}
+.mq{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px auto 14px;text-align:center}
+/* The worksheet card: stacked numbers, right-aligned, sign on the last line, rule and answer box. */
+.vcard{position:relative;background:#f1e8ff;border:3px solid #6b2fb3;border-radius:22px;padding:14px 22px 18px;min-width:min(300px,86vw);font-variant-numeric:tabular-nums;color:#1d2a44}
+.vnum{position:absolute;left:14px;top:8px;color:#6b2fb3;font-weight:800;font-size:18px}
+.vrow{display:flex;justify-content:flex-end;align-items:baseline;gap:.5em;font-size:clamp(32px,9vw,46px);line-height:1.25;font-weight:600}
+.vrow.vtop{font-weight:800}.vsign{font-weight:700}
+.vrule{height:4px;background:#1d2a44;border-radius:2px;margin:10px 0 14px}
+.vans{min-height:1.4em;background:#fff;border:3px solid #a0a3ad;border-radius:14px;text-align:right;padding:0 14px;font-size:clamp(32px,9vw,46px);font-weight:800;line-height:1.4}
+.vans.ok{background:#e6f5ea;border-color:#3bb273}.vans.bad{animation:shake .4s;border-color:#e8453c}
+.mq .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px}
+.mq .dots i{width:22px;height:22px;border-radius:50%;background:#2f7de1}.mq .dots i.b{background:#f38a24}.mq .dots i.x{background:#ccc;position:relative}
+.mq .dots i.x::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:3px;background:#e8453c;transform:rotate(-35deg)}
+.mq .dots .gap{width:18px}
+.pad.mpad{max-width:360px;margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mpad button{min-height:52px}
+.mpad button.go{background:#3bb273;color:#fff}
+.mend{text-align:center;margin:18px auto;max-width:460px;background:#fffaf2;border-radius:24px;padding:20px}
+.mend h3{font-size:28px;margin:0 0 6px}.mstars{display:flex;justify-content:center;gap:6px}.mstars svg{width:52px;height:52px}.mend .chips{justify-content:center;margin-top:12px}
+/* ===== Words ===== */
+.balloons{display:flex;justify-content:center;gap:4px;align-items:flex-end;min-height:44px;margin-top:12px}
+.balloons svg{width:26px;height:40px;transition:transform .8s,opacity .8s}.balloons svg.gone{transform:translateY(-30px);opacity:.15}
+.wword{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px auto 12px}
+.wword span{width:clamp(36px,10vw,60px);height:clamp(48px,13vw,76px);border-bottom:5px solid #1d2a44;display:grid;place-items:center;font-size:clamp(30px,8vw,48px);font-weight:800;text-transform:uppercase;background:#fffaf2;border-radius:10px 10px 0 0}
+.wword span.got{animation:pop .3s}.wword.lost span{color:#e8453c}
+.whints{justify-content:center}.wmean{text-align:center;font-size:20px;font-weight:700;background:#fff4cc;border-radius:16px;padding:10px 14px;max-width:560px;margin:10px auto}
+.wkeys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;max-width:620px;margin:14px auto 0}
+.wkeys button{min-height:48px;border-radius:12px;background:#e2eeff;color:#1d2a44;font-size:22px;font-weight:800;text-transform:uppercase}
+.wkeys button.hit{background:#3bb273;color:#fff}.wkeys button.miss{background:#eee;color:#bbb;text-decoration:line-through}
+@media (max-width:420px){.wkeys{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+/* ---- sudoku ---- */
+.sbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(12px,2.5vw,24px);margin-top:14px;align-items:start}
+.sgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;max-width:560px;width:100%;margin:0 auto;border:3px solid #1d2a44;border-radius:10px;overflow:hidden;background:#1d2a44;gap:1px}
+.sc{background:#fff;font-size:clamp(16px,3.4vw,28px);font-weight:600;color:#2f6fc4;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border-radius:0;position:relative}
+.sc.given{color:#1d2a44;font-weight:800}
+.sc.c3{box-shadow:inset -2px 0 0 #1d2a44}.sc.r3{border-bottom:2px solid #1d2a44}
+.sc.hl{background:#fff3b0}
+.sc.hl.given{background:#ffe680}
+.sc.hl{font-weight:800}
+.sc.same{background:#d8e8ff}
+.sc.pick{outline:3px solid #f38a24;outline-offset:-3px;z-index:1}
+.sc.pick:not(.ok):not(.bad){background:#ffd23f}
+.sc.bad{color:#d7263d;background:#ffe1e1}
+/* After "Check": your numbers turn black on green (right) or red (not right yet). */
+.sc.ok,.sc.ok.hl,.sc.ok.same{background:#c9f2d6;color:#111;font-weight:800}
+.sc.bad,.sc.bad.hl,.sc.bad.same{background:#ffc9c9;color:#111;font-weight:800}
+.sc .sol{color:#3bb273;font-weight:700;opacity:.85}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pad button{min-height:56px;border-radius:16px;background:#e2eeff;color:#1d2a44;font-size:26px;font-weight:800}
+.pad button.er{background:#f1e8dc;font-size:16px}
+.spanel h3{font-size:17px;margin:16px 0 8px}
+.spanel .note{margin-top:8px}
+@media(max-width:820px){.sbody{grid-template-columns:minmax(0,1fr)}}
+/* ---- learn ---- */
+.lcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center;background:#fffaf2;border-radius:24px;padding:clamp(14px,3vw,30px);margin-top:14px;min-height:340px}
+.lbig{font-size:clamp(72px,16vw,160px);font-weight:800;line-height:1;text-align:center;color:#d6338c;word-break:break-word}
+.lbig.word{font-size:clamp(44px,9vw,92px)}
+.lpics{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.lpics svg{width:clamp(110px,22vw,200px);height:auto}
+.ltitle{font-size:clamp(22px,3.4vw,32px);font-weight:800;text-align:center;margin:10px 0 0}
+.lwords{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.lwords span{padding:6px 14px;border-radius:999px;background:#e2eeff;font-weight:800;font-size:20px}
+.lwords b{color:#d6338c}
+.laction{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 14px;border-radius:16px;background:#e6f5ea;font-weight:700}
+.laction svg{width:36px;height:36px;flex:none}
+.frames{display:grid;grid-template-columns:repeat(5,clamp(40px,7vw,56px));gap:8px;justify-content:center}
+.frames i{width:100%;aspect-ratio:1;border-radius:8px;border:2px solid #d9cfbd;display:grid;place-items:center}
+.frames i svg{width:80%;height:80%}
+.lnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.lnav .pgnav{width:64px;height:64px}
+@media(max-width:700px){.lcard{grid-template-columns:minmax(0,1fr)}}
+.par h3.ch{font-size:18px;margin:14px 0 4px;color:var(--soft)}
+.pbar{display:flex;align-items:center;gap:12px}
+.round{width:60px;height:60px;border-radius:50%;background:var(--sand);display:grid;place-items:center;flex:none}
+.round svg{width:30px;height:30px}
+.prog{display:flex;gap:clamp(4px,1.5vw,8px);margin:0 auto}.prog i{flex:none;width:clamp(14px,3.5vw,22px);aspect-ratio:1;border-radius:50%;background:var(--sand)}.prog i.on{background:var(--sun)}
+.prompt[hidden]{display:none}
+.prompt{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;text-align:center}
+.prompt h2{font-size:clamp(30px,5vw,48px);text-wrap:balance}
+.prompt h2.long{font-size:clamp(21px,3.2vw,30px);max-width:820px}
+.lvl{font-weight:800;font-size:15px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.75);color:#1d2a44;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.lvl:empty{display:none}.lvl svg{width:16px;height:16px}.lvl svg.off{opacity:.3}
+.lv3{display:flex;gap:2px}.lv3 svg{width:17px;height:17px}.lv3 svg.off{opacity:.3}
+.arena.has-scene.wide{grid-template-columns:minmax(0,1fr)}
+.arena.wide .scene svg{max-height:34vh;margin:0 auto}
+.arena.has-scene.wide .opts{grid-template-columns:repeat(var(--cols),minmax(0,1fr));max-width:calc(var(--cols) * 190px);margin:0 auto}
+@media(max-width:600px){.opts.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:400px!important}.pbar{flex-wrap:wrap}}
+.sel{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border-radius:14px;border:2px solid var(--soft);background:var(--card);color:var(--ink);max-width:100%}
+.show{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:20px;margin:6px 0 10px}
+.show svg{width:clamp(52px,9vw,84px);height:clamp(52px,9vw,84px)}
+.show svg.hero{width:clamp(96px,16vw,150px);height:clamp(96px,16vw,150px)}
+.show .q{width:clamp(52px,9vw,84px);height:clamp(52px,9vw,84px);border-radius:18px;border:5px dashed var(--soft);display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:clamp(10px,2vw,22px);max-width:calc(var(--cols,3) * 250px);margin:0 auto}
+.opt{aspect-ratio:1;border-radius:28px;background:var(--sand);display:grid;place-items:center;box-shadow:0 7px 0 rgba(0,0,0,.14);transition:transform .12s,background .2s}
+.opt:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.opt svg{width:76%;height:76%}
+.opt.good{background:#c9f2d6}.opt.bad{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.cheer{text-align:center;padding:24px 0}
+.cheer h2{font-size:clamp(36px,6vw,56px)}
+.cheer .bigstars{display:flex;justify-content:center;gap:6px;margin:16px 0}
+.cheer .bigstars svg{width:clamp(48px,10vw,80px);height:clamp(48px,10vw,80px);animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.big{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:0 30px;border-radius:999px;font-weight:800;font-size:24px;background:var(--sun);color:#1d2a44;box-shadow:0 6px 0 #d9a514;margin:6px}
+.big.alt{background:var(--sand);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.14)}
+</style>
+<main class="view play" id="play" hidden>
+  <div class="pbar">
+    <button class="round" id="backBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="prog" id="prog"></div>
+    <span class="lvl" id="lvl" aria-live="polite"></span>
+    <button class="round" id="textBtn" aria-label="Show or hide the words" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 19 8 5l5 14M4.8 14h6.4M15 10h6M15 14h6M15 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="round" id="sayBtn" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="stage"></div>
+</main>
+
+<!-- ============ PARENTS ============ -->
+<style>
+.par .row{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0}
+.unl{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 14px;border-radius:16px;background:#fffaf2}
+.unl span{flex:1;font-weight:700}.unl small{display:block;color:var(--soft);font-weight:500}
+.unl .chipb.on{background:#3bb273;color:#fff}
+.about{background:#fffaf2;border-radius:18px;padding:12px 16px;margin-bottom:20px}.about a{color:#2f7de1;font-weight:800;word-break:break-all}
+.bar{height:16px;border-radius:9px;background:var(--sand);overflow:hidden}.bar i{display:block;height:100%;background:var(--grass);border-radius:9px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0 18px}
+.kpi{background:var(--sand);border-radius:18px;padding:12px 16px}.kpi b{display:block;font-size:34px;line-height:1.1}
+.tog{display:flex;align-items:center;gap:10px;min-height:48px}
+.tog input{width:26px;height:26px}
+</style>
+<div class="modal" id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
+  <div class="mbox">
+    <h2 id="ageTitle">How old is your little thinker?</h2>
+    <p>Every game is the same for each age, just made the right size. You can change this any time.</p>
+    <div class="ages" id="ages"></div>
+  </div>
+</div>
+
+<main class="view gview" id="memory" hidden aria-label="Memory game">
+  <div class="gbar">
+    <button class="round" id="mClose" aria-label="Back to games"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Memory</h2>
+    <span class="stat" id="mMoves">Moves: 0</span>
+    <button class="round" id="mNew" aria-label="New game"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="chips" id="mLevels" role="group" aria-label="Board size" style="margin-top:10px"></div>
+  <div class="peekrow">
+    <div class="peekbar" id="mPeekBar" aria-hidden="true"><i id="mPeekFill"></i></div>
+    <span id="mPeekTxt" aria-live="polite"></span>
+    <button class="chipb go" id="mReady">I'm ready!</button>
+    <button class="chipb" id="mPeek">Peek again (+2 moves)</button>
+  </div>
+  <div class="mgrid" id="mGrid"></div>
+</main>
+
+<main class="view gview" id="sudoku" hidden aria-label="Sudoku">
+  <div class="gbar">
+    <button class="round" id="sClose" aria-label="Back to games"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Sudoku</h2>
+    <span class="stat" id="sInfo"></span>
+  </div>
+  <div class="chips" id="sLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="sbody">
+    <div class="sgrid" id="sGrid" role="grid" aria-label="Sudoku board"></div>
+    <div class="spanel">
+      <div class="pad" id="sPad"></div>
+      <h3>Hint: light up the selected box's…</h3>
+      <div class="chips" id="sHints" role="group" aria-label="Hints">
+        <button class="chipb" data-h="row" aria-pressed="false">Row</button>
+        <button class="chipb" data-h="col" aria-pressed="false">Column</button>
+        <button class="chipb" data-h="box" aria-pressed="false">Box</button>
+        <button class="chipb" data-h="all" aria-pressed="false">All</button>
+      </div>
+      <p class="note">Pick one, any two, or All. The lit-up row, column and box can each have 1–9 only once.</p>
+      <h3>Help</h3>
+      <div class="chips">
+        <button class="chipb" id="sCheck">Check</button>
+        <button class="chipb" id="sReveal">Reveal box</button>
+        <button class="chipb" id="sSolution" aria-pressed="false">Solution</button>
+        <button class="chipb" id="sNew">New puzzle</button>
+      </div>
+      <p class="note" id="sMsg" aria-live="polite"></p>
+    </div>
+  </div>
+</main>
+
+<main class="view gview" id="math" hidden aria-label="Math">
+  <div class="gbar">
+    <button class="round" id="xClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Math</h2>
+    <span class="stat" id="xCount"></span>
+  </div>
+  <div class="chips" id="xOps" role="group" aria-label="Add, subtract, multiply or mix" style="margin-top:10px"></div>
+  <div class="chips" id="xLevels" role="group" aria-label="Level" style="margin-top:6px"></div>
+  <div class="mq" id="xQ" aria-live="polite"></div>
+  <div class="pad mpad" id="xPad" role="group" aria-label="Number pad"></div>
+  <div class="mend" id="xEnd" hidden></div>
+</main>
+
+<main class="view gview" id="words" hidden aria-label="Word game">
+  <div class="gbar">
+    <button class="round" id="wClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Words</h2>
+  </div>
+ <div class="chips" id="wLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="balloons" id="wBal" aria-label="Balloons left"></div>
+  <div class="wword" id="wWord" aria-live="polite"></div>
+  <div class="chips whints">
+    <button class="chipb" id="wMean">💡 What does it mean?</button>
+    <button class="chipb" id="wGive">Show a letter (costs 🎈)</button>
+  </div>
+  <p class="wmean" id="wMeanTxt" hidden></p>
+  <div class="wkeys" id="wKeys" role="group" aria-label="Letters"></div>
+  <div class="mend" id="wEnd" hidden></div>
+</main>
+
+<main class="view gview" id="learn" hidden aria-label="Learn">
+  <div class="gbar">
+    <button class="round" id="lClose" aria-label="Back to Learn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="lTitle"></h2>
+    <span class="stat" id="lCount"></span>
+    <button class="round" id="lSay" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="lCard"></div>
+  <div class="lnav">
+    <button class="pgnav" id="lPrev" aria-label="Previous card"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z" fill="currentColor"/></svg></button>
+    <button class="pgnav" id="lNext" aria-label="Next card"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z" fill="currentColor"/></svg></button>
+  </div>
+</main>
+
+<main class="view cview" id="color" hidden aria-label="Coloring">
+  <div class="cbar">
+    <button class="round" id="cClose" aria-label="Back to the coloring book"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="cTitle"></h2>
+    <button class="round" id="cUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7H5V3M5.5 7A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="round" id="cClear" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="round ok" id="cDone" aria-label="I'm finished"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="cbody">
+    <div class="paper" id="paper"></div>
+    <div class="cpanel">
+      <div class="tools" role="group" aria-label="Tools">
+        <button class="tool" data-tool="fill" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 11h14l-7 7z" fill="currentColor" opacity=".55"/><path d="M20 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z" fill="currentColor"/></svg>Fill</button>
+        <button class="tool" data-tool="thin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l3-1 11-11-2-2L5 17z" fill="currentColor"/><path d="M15 5l2-2 3 3-2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Crayon</button>
+        <button class="tool" data-tool="thick" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21l4-1.5 12-12-3.5-3.5-12 12z" fill="currentColor"/><path d="M15 4l2-2 5 5-2 2" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Big crayon</button>
+      </div>
+      <div class="palette" id="palette" role="group" aria-label="Colours"></div>
+      <label class="custom">More colours <input type="color" id="cCustom" value="#ff69b4" aria-label="Pick any colour"></label>
+    </div>
+  </div>
+</main>
+
+<main class="view panel par" id="parents" hidden>
+  <div class="pbar"><button class="round" id="parBack" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 style="margin:0">Grown-ups corner</h2></div>
+  <div class="kpis" id="kpis"></div>
+  <h2 style="font-size:22px">Lessons finished per island</h2>
+  <div id="bars"></div>
+  <h2 style="font-size:22px;margin-top:18px">Unlock sections</h2>
+  <p class="note">Islands normally open one at a time as your child plays. Open a whole section here, or put it back to step by step (progress is kept either way).</p>
+  <div id="unlocks"></div>
+  <button class="chipb" id="unlockAll" style="margin:6px 0 4px">Unlock everything</button>
+  <h2 style="font-size:22px;margin-top:18px">Settings</h2>
+  <label class="tog"><input type="checkbox" id="voiceTog" checked> Read questions aloud</label>
+  <label class="tog"><input type="checkbox" id="recTog" checked> Use the recorded voice for letters (A–Z cards in Learn)</label>
+  <label class="tog" for="voiceSel">Voice for everything else</label>
+  <select class="sel" id="voiceSel"><option value="">Natural recorded voice (best)</option></select>
+  <label class="tog" for="rateSel">Device voice speed <input type="range" id="rateSel" min="0.6" max="1.1" step="0.05" style="width:180px"> <span id="rateTxt"></span></label>
+  <button class="chipb" id="voiceTest" style="margin:4px 0 8px">Test: "A says ah. A is for apple."</button>
+  <p class="note">"Natural recorded voice" plays recordings made with a neural voice, so it sounds like a person, not a robot; anything new it hasn't recorded is read by the device voice. The other choices are this device's own voices, best first. For an even more natural voice, download one in your device settings (iPhone/iPad/Mac: Accessibility → Spoken Content → Voices, then an "Enhanced" or "Premium" English voice; Android: Settings → Text-to-speech; Windows: Settings → Time &amp; language → Speech, a "Natural" voice) and reopen this page.</p>
+  <label class="tog" for="ageSel">Age group (all games)</label>
+  <select class="sel" id="ageSel"></select>
+  <label class="tog"><input type="checkbox" id="growTog"> Move up a level after 3 lessons of a game</label>
+  <p class="note">Age 2–3 plays Easy (2 pictures), 4–5 plays Medium (3 pictures), 6–8 plays Hard (4 pictures, numbers to 20, sudoku). With "move up" on, each game gets harder after 3 lessons. Harder levels give 2 or 3 stars per right answer.</p>
+  <p class="note">Tips: sit with your child for the first few games, and keep sessions short. Three games a day is plenty at this age. Progress is saved in this browser only.</p>
+  <button class="big alt" id="resetBtn">Reset progress</button>
+  <h2 style="font-size:22px;margin-top:22px">About &amp; contact</h2>
+  <div class="about">
+    <p><b>Tiny Thinkers</b> — picture puzzles, letters, numbers, words and colouring for ages 2–8.</p>
+    <p id="contactLine">Ideas, suggestions or something not working? Email us at <a id="contactLink" href="#"></a>. We read every message.</p>
+    <p class="note"><b>Privacy:</b> Tiny Thinkers does not collect, send or share any information. There are no accounts, no ads and no tracking, and the app works without the internet. Your child's progress (stars, finished games and pictures) is kept only on this device and is deleted when you delete the app.</p>
+  </div>
+</main>
+
+</div>
+
+<script>
+/*__LOGIC__*/
+</script>
+<script>
+{
+  // ---------- Persistence (best-effort; the app works without storage) ----------
+  const KEY = 'tt-state-v1', PREF = 'tt-prefs-v1';
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  let state = TT.migrate(load(KEY));
+  let prefs = Object.assign({ voice: true, text: true, course: 'picture', age: null, grow: false }, load(PREF));
+  // Older saves had a single "difficulty" setting: turn it into an age group.
+  if (!prefs.age && prefs.level !== undefined) {
+    prefs.age = { 1: '2-3', 2: '4-5', 3: '6-8' }[prefs.level] || '2-3';
+    if (prefs.level === 'auto') prefs.grow = true;
+    delete prefs.level;
+  }
+  /** Map tabs: the two courses plus the coloring book. */
+  /** Map tabs for the current age group: its courses, then Games, Learn and the coloring book. */
+  const SPECIAL_TABS = [{ id: 'games', title: 'Games' }, { id: 'learn', title: 'Learn' }, { id: 'color', title: 'Coloring' }];
+  const tabsNow = () => [...TT.coursesFor(prefs.age || '2-3'), ...SPECIAL_TABS];
+
+  const $ = (id) => document.getElementById(id);
+  const today = () => TT.dayKey(new Date());
+
+  // ---------- Speech: read prompts aloud so pre-readers can play alone ----------
+  let sayTimer = null, sayToken = 0;
+  /** The recorded letter clip that is playing (declared here because say() stops it). */
+  let clip = null;
+  /** Settings value for the device's automatic voice; '' (the default) means the recorded natural voice. */
+  const DEVICE_AUTO = '@device';
+  /** The pre-recorded neural narrator (voice/index.json + voice/pack.mp3 next to this page). */
+  const NARR = TTNarrator.createPlayer({
+    fetch: (u) => fetch(u),
+    makeAudio: (url) => new Audio(url),
+    makeUrl: (bytes) => URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })),
+    revokeUrl: (url) => URL.revokeObjectURL(url)
+  });
+  // iPhone/iPad: play game sounds even when the device is in Silent mode (WebKit's Audio Session API),
+  // and wake Web Audio on the first tap (it stays silent until started inside a gesture).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older WebKit */ }
+  ['pointerup', 'touchend'].forEach((ev) => document.addEventListener(ev, () => TTSounds.unlock(), { once: true, capture: true }));
+  NARR.load(); // starts streaming the recordings in the background; until then the device voice is used
+  /** True when the grown-up kept the recorded natural voice (the default). */
+  const wantsNatural = () => !prefs.voiceName;
+  /**
+   * The phone/tablet app's own text-to-speech, when this page runs inside the Tiny Thinkers app.
+   * Android injects window.TTNativeAndroid; iOS exposes webkit.messageHandlers.ttnative. Both take the
+   * same JSON message ({type:'speak', text, rate} or {type:'stop'}), read by the shared Kotlin code.
+   */
+  const NATIVE = (() => {
+    const post = window.TTNativeAndroid ? (m) => window.TTNativeAndroid.postMessage(m)
+      : (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ttnative) ? (m) => window.webkit.messageHandlers.ttnative.postMessage(m)
+      : null;
+    return post && {
+      speak: (text, rate) => post(JSON.stringify({ type: 'speak', text: String(text), rate })),
+      stop: () => post(JSON.stringify({ type: 'stop' }))
+    };
+  })();
+  /** Stops every kind of speech: the recorded narrator, the app's voice and the browser's voice. */
+  function hush() {
+    NARR.stop();
+    if (NATIVE) NATIVE.stop();
+    try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  }
+  /**
+   * Reads text aloud. First choice: the pre-recorded human-sounding narrator, when every phrase of the line
+   * has a recording. Otherwise the most natural device voice (or the grown-up's choice), with a gentle pitch
+   * and short phrases with small pauses instead of one long robotic sentence.
+   */
+  /** The Games tab (Memory, Sudoku, Math, Words) is played without any voice. */
+  const SILENT_VIEWS = ['memory', 'sudoku', 'math', 'words'];
+  function say(text) {
+    clearTimeout(sayTimer);
+    if (!prefs.voice) return;
+    if (SILENT_VIEWS.some((v) => !$(v).hidden)) { hush(); return; }
+    stopClip();
+    hush();
+    if (wantsNatural() && NARR.say(text, undefined, () => deviceSay(text))) return;
+    deviceSay(text);
+  }
+  /** Reads text with the device's own voice (the app's platform voice inside the iPhone/Android app). */
+  function deviceSay(text) {
+    // Inside the app, the platform voice is used (Android's web view has no speech of its own).
+    if (NATIVE) { NATIVE.speak(text, prefs.rate || TTVoice.STYLE.rate); return; }
+    try {
+      const voice = TTVoice.pick(speechSynthesis.getVoices(), prefs.voiceName);
+      const parts = TTVoice.phrases(text), token = ++sayToken;
+      const speak = (k) => {
+        if (k >= parts.length || token !== sayToken) return;
+        const u = new SpeechSynthesisUtterance(parts[k]);
+        if (voice) { u.voice = voice; u.lang = voice.lang; }
+        u.rate = prefs.rate || TTVoice.STYLE.rate; u.pitch = TTVoice.STYLE.pitch;
+        u.onend = () => { sayTimer = setTimeout(() => speak(k + 1), TTVoice.STYLE.pauseMs); };
+        speechSynthesis.speak(u);
+      };
+      speak(0);
+    } catch (e) { /* speech not supported */ }
+  }
+  /** Plays an animal's sound, then reads the text once the sound has finished. */
+  function soundThenSay(animal, text) {
+    clearTimeout(sayTimer);
+    hush();
+    const secs = prefs.voice || prefs.sfx !== false ? TTSounds.play(animal) : 0;
+    sayTimer = setTimeout(() => { if (prefs.voice) { const t = text; say(t); } }, secs * 1000 + 250);
+  }
+
+
+  // ---------- Drawing helpers (all inline SVG, viewBox 0 0 100 100) ----------
+  const STAR_PTS = Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? 19 : 42, a = Math.PI / 5 * i - Math.PI / 2;
+    return `${(50 + r * Math.cos(a)).toFixed(1)},${(53 + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  /** Returns SVG markup for one shape, with a soft shadow and a light highlight. */
+  function shapeSvg(shape, color, scale = 1) {
+    const body = {
+      circle: '<circle cx="50" cy="50" r="40"/>',
+      square: '<rect x="12" y="12" width="76" height="76" rx="12"/>',
+      triangle: '<path d="M50 9 L92 86 Q93 90 88 90 L12 90 Q7 90 8 86 Z"/>',
+      star: `<polygon points="${STAR_PTS}" stroke-linejoin="round" stroke-width="6"/>`,
+      heart: '<path d="M50 88 C12 62 6 32 28 22 C40 17 50 26 50 34 C50 26 60 17 72 22 C94 32 88 62 50 88Z"/>',
+      oval: '<ellipse cx="50" cy="50" rx="43" ry="27"/>',
+      diamond: '<path d="M50 6 L88 50 L50 94 L12 50 Z" stroke-linejoin="round" stroke-width="6"/>'
+    }[shape];
+    const t = `translate(50 50) scale(${scale}) translate(-50 -50)`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="${t}"><g transform="translate(0 4)" fill="rgba(0,0,0,.16)" stroke="rgba(0,0,0,.16)">${body}</g><g fill="${color}" stroke="${color}">${body}</g><ellipse cx="38" cy="32" rx="11" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 38 32)"/></g></svg>`;
+  }
+  /** An apple for counting rounds. */
+  const appleSvg = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 30 C30 18 10 34 16 60 C22 86 40 94 50 86 C60 94 78 86 84 60 C90 34 70 18 50 30Z" fill="#e8453c"/><path d="M50 30 L54 12" stroke="#7a4a20" stroke-width="5" stroke-linecap="round"/><path d="M55 20 C66 8 80 14 78 18 C70 26 60 24 55 20Z" fill="#3bb273"/><ellipse cx="32" cy="46" rx="7" ry="11" fill="#fff" opacity=".35" transform="rotate(20 32 46)"/></svg>';
+  /** Dice-style dot card for 1..5. */
+  function dotsSvg(n) {
+    const P = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]] }[n];
+    return `<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#1d2a44" stroke-width="4"/>${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#2f7de1"/>`).join('')}</svg>`;
+  }
+  /** Big letter or numeral on a coloured tile, with the same shadow/highlight style as the shapes. */
+  function glyphSvg(text, color) {
+    const size = text.length > 1 ? 58 : 70; // "10" needs a little less room
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="12" width="84" height="84" rx="20" fill="rgba(0,0,0,.16)"/><rect x="8" y="8" width="84" height="84" rx="20" fill="${color}"/><ellipse cx="32" cy="22" rx="14" ry="5" fill="#fff" opacity=".35"/><text x="50" y="52" dy=".35em" text-anchor="middle" font-size="${size}" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="2" paint-order="stroke" font-family="'Baloo 2',system-ui,sans-serif">${text}</text></svg>`;
+  }
+  const C = Object.fromEntries(TT.COLORS.map((c) => [c.name, c.hex]));
+  /** Small picture for each island / task. */
+  const ICON = {
+    colors: `<svg viewBox="0 0 100 100"><circle cx="38" cy="40" r="24" fill="${C.red}"/><circle cx="62" cy="40" r="24" fill="${C.yellow}" opacity=".9"/><circle cx="50" cy="62" r="24" fill="${C.blue}" opacity=".85"/></svg>`,
+    shapes: `<svg viewBox="0 0 100 100"><path d="M30 12 L54 52 L6 52Z" fill="${C.green}"/><rect x="54" y="18" width="36" height="36" rx="6" fill="${C.purple}"/><circle cx="50" cy="74" r="20" fill="${C.orange}"/></svg>`,
+    size: `<svg viewBox="0 0 100 100"><circle cx="38" cy="54" r="34" fill="${C.blue}"/><circle cx="82" cy="76" r="14" fill="${C.blue}"/></svg>`,
+    count: `<svg viewBox="0 0 100 100"><g transform="translate(2 4) scale(.5)">${appleSvg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><g transform="translate(48 4) scale(.5)">${appleSvg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><g transform="translate(25 48) scale(.5)">${appleSvg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`,
+    numbers: `<svg viewBox="0 0 100 100"><g font-size="46" font-weight="800" font-family="'Baloo 2',sans-serif" text-anchor="middle"><text x="22" y="66" fill="${C.blue}">1</text><text x="50" y="66" fill="${C.orange}">2</text><text x="78" y="66" fill="${C.green}">3</text></g></svg>`,
+    letters: `<svg viewBox="0 0 100 100"><g font-size="44" font-weight="800" font-family="'Baloo 2',sans-serif" text-anchor="middle"><text x="20" y="66" fill="${C.red}">A</text><text x="50" y="66" fill="${C.purple}">B</text><text x="80" y="66" fill="${C.yellow}">C</text></g></svg>`,
+    odd: `<svg viewBox="0 0 100 100"><circle cx="28" cy="28" r="18" fill="${C.green}"/><circle cx="72" cy="28" r="18" fill="${C.green}"/><circle cx="28" cy="72" r="18" fill="${C.green}"/><rect x="56" y="56" width="32" height="32" rx="5" fill="${C.red}"/></svg>`,
+    pattern: `<svg viewBox="0 0 100 100"><circle cx="16" cy="50" r="13" fill="${C.red}"/><circle cx="50" cy="50" r="13" fill="${C.blue}"/><circle cx="84" cy="50" r="13" fill="${C.red}"/></svg>`
+  };
+  const STAR = (fill = '#ffd23f') => shapeSvg('star', fill);
+  /** Island pictures for Picture Logic topics, drawn with the art library. */
+  const TOPIC_ICON = {
+    mama: { t: 'animal', s: 'cat', baby: true }, food: { t: 'obj', o: 'banana' }, outline: { t: 'animal', s: 'elephant', outline: true },
+    bigsmall: { t: 'obj', o: 'car' }, sameshape: { t: 'buddy', shape: 'triangle', color: '#5568e8' },
+    feelings: { t: 'kid', mood: 'happy', hair: 1, hc: 3, skin: 1, shirt: '#e8453c' }, where: { t: 'animal', s: 'monkey' },
+    hiding: { t: 'animal', s: 'rabbit', hide: 'bush' }, same: { t: 'obj', o: 'icecream' },
+    more: { t: 'group', c: 'balloons', n: 5 }, howmany: { t: 'group', c: 'bowl', n: 2 }
+  };
+  /** Full <svg> icon for any world. */
+  TOPIC_ICON.shadow = { t: 'animal', s: 'cat', shadow: true };
+  TOPIC_ICON.sounds = { t: 'animal', s: 'cow' };
+  Object.assign(TOPIC_ICON, {
+    piece: { t: 'animal', s: 'cat', hole: { x: 30, y: 20, s: 38 } }, missingnum: { t: 'num', v: '7', color: '#2f7de1' },
+    analogy: { t: 'animal', s: 'dog', baby: true }, blocks: { t: 'blocks', cells: [[0, 0], [1, 0], [1, 1], [2, 0]] },
+    half: { t: 'obj', o: 'star', half: 'left' }, sudoku: { t: 'num', v: '4', color: '#8e5bd6' },
+    otherway: { t: 'animal', s: 'fox', flip: true }, sizesteps: { t: 'obj', o: 'balloon', color: '#e8453c' },
+    samecount: { t: 'group', c: 'nest', n: 3 }, belongs: { t: 'obj', o: 'apple' }
+  });
+  TOPIC_ICON.colormatch = { t: 'obj', o: 'balloon', color: '#f27eb0' };
+  const iconSvg = (id) => ICON[id] || ICON[{ oddone: 'odd', next: 'pattern' }[id]] || ART.svg(TOPIC_ICON[id]);
+  /** Level a child is on in a Picture Logic topic (auto from practice, or the grown-up's choice). */
+  const levelOf = (id) => TT.levelForAge(state.lessons[id] || 0, prefs.age, prefs.grow);
+  const ageGroup = () => TT.AGE_GROUPS.find((g) => g.id === prefs.age) || TT.AGE_GROUPS[0];
+  /** Three little stars, the first `n` lit. */
+  const levelStars = (n) => [1, 2, 3].map((k) => STAR().replace('<svg', `<svg class="${k <= n ? '' : 'off'}"`)).join('');
+  // Sticker shelf: 12 collectible designs made of the same shapes.
+  const STICKERS = [['star', C.yellow], ['heart', C.red], ['circle', C.blue], ['triangle', C.green], ['square', C.purple], ['star', C.orange], ['heart', C.purple], ['circle', C.green], ['triangle', C.red], ['square', C.blue], ['star', C.green], ['heart', C.orange]];
+  const lockSvg = '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.5"/></svg>';
+
+  // ---------- Views ----------
+  /** Activities open full screen over the app (close button top-left); the rest are pages of the app. */
+  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words'];
+  function show(id) {
+    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words']) $(v).hidden = v !== id;
+    document.body.classList.toggle('fs', FULL_SCREEN.includes(id)); // stops the page behind from scrolling
+    if (FULL_SCREEN.includes(id)) $(id).scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
+  /** Renders the dashboard: stars, map, today's tasks, sticker shelf. */
+  function renderHome() {
+    $('starCount').textContent = state.stars;
+    $('ageText').textContent = ageGroup().title;
+    $('mapAge').textContent = '· ' + ageGroup().title;
+    $('chipStar').innerHTML = STAR().replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    const tabs = tabsNow();
+    if (!tabs.some((c) => c.id === prefs.course)) prefs.course = tabs[0].id; // e.g. Early skills hidden for 6–8
+    $('tabs').innerHTML = tabs.map((c) => `<button role="tab" data-c="${c.id}" aria-selected="${c.id === prefs.course}">${c.title}</button>`).join('');
+    const special = SPECIAL_TABS.some((t) => t.id === prefs.course);
+    $('isles').hidden = special;
+    $('book').hidden = prefs.course !== 'color';
+    $('gamesHub').hidden = prefs.course !== 'games';
+    $('learnHub').hidden = prefs.course !== 'learn';
+    if (prefs.course === 'color') renderBook();
+    if (prefs.course === 'games') renderGamesHub();
+    if (prefs.course === 'learn') renderLearnHub();
+    $('isles').innerHTML = special ? '' : TT.courseGames(prefs.course).map((g) => {
+      const open = TT.isUnlocked(state, g.id), p = TT.worldProgress(state, g.id), done = state.lessons[g.id] || 0;
+      const ring = `conic-gradient(var(--sun) ${p * 360}deg, rgba(255,255,255,.55) 0)`;
+      // Every island shows its level as 1–3 stars (Easy, Medium, Hard).
+      const marks = `<div class="lv3">${levelStars(levelOf(g.id))}</div>`;
+      const lvlText = `, ${TT.LEVEL_NAMES[levelOf(g.id)]}`;
+      return `<button class="isle ${open ? '' : 'locked'}" data-g="${g.id}" aria-label="${g.title}${lvlText}${open ? '' : ', locked'}"><div class="ring" style="background:${ring}"><div class="in">${iconSvg(g.id)}${open ? '' : `<div class="lock">${lockSvg}</div>`}</div></div>${g.title}${marks}</button>`;
+    }).join('');
+    const doneToday = state.daily[today()] || [];
+    $('tasks').innerHTML = TT.dailyTasks(state, today(), ageGroup().id).map((id) => {
+      const d = doneToday.includes(id);
+      return `<button class="task ${d ? 'done' : ''}" data-g="${id}">${iconSvg(id).replace('<svg ', '<svg class="ic" ')}${TT.getGame(id).title}<span class="ck">${d ? '<svg viewBox="0 0 24 24" width="22"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>' : ''}</span></button>`;
+    }).join('');
+    const got = TT.stickersUnlocked(state.stars);
+    $('shelf').innerHTML = STICKERS.map(([s, c], i) => `<div class="stk ${i < got ? '' : 'off'}">${shapeSvg(s, c)}</div>`).join('');
+    const left = TT.STARS_PER_STICKER - (state.stars % TT.STARS_PER_STICKER);
+    $('stkNote').textContent = got >= STICKERS.length ? 'All stickers collected!' : `${left} more star${left === 1 ? '' : 's'} for a new sticker.`;
+    show('home');
+  }
+
+  // ---------- Play session ----------
+  let S = null; // current session: { gameId, rounds, i, missed, firstTry, busy }
+
+  function startGame(gameId) {
+    if (!TT.isUnlocked(state, gameId)) { say('Finish the island before this one first!'); return; }
+    const level = levelOf(gameId);
+    S = { gameId, level, rounds: TT.makeLesson(gameId, TT.makeRng(Date.now() & 0x7fffffff), state.seen[gameId] || [], level), i: 0, missed: false, firstTry: 0, busy: false };
+    $('lvl').innerHTML = `${levelStars(level)}<span>${TT.LEVEL_NAMES[level]}</span>`;
+    show('play');
+    renderRound();
+  }
+
+  /** Draws the current round: progress dots, prompt, optional picture, options. */
+  function renderRound() {
+    const r = S.rounds[S.i], game = TT.getGame(S.gameId);
+    // Picture Logic topics get their own pastel stage colour, like a picture-book page.
+    $('play').style.background = game.color || '';
+    $('play').classList.toggle('tinted', !!game.color);
+    $('prog').innerHTML = S.rounds.map((_, k) => `<i class="${k < S.i ? 'on' : ''}"></i>`).join('');
+    let extra = '';
+    if (r.show && r.show.kind === 'apples') extra = Array.from({ length: r.show.n }, () => appleSvg).join('');
+    if (r.show && r.show.kind === 'stars') extra = Array.from({ length: r.show.n }, () => STAR()).join('');
+    if (r.show && r.show.kind === 'glyph') extra = glyphSvg(r.show.text, r.show.color).replace('<svg', '<svg class="hero"');
+    if (r.show && r.show.kind === 'art') extra = ART.svg(r.show.spec, 'class="hero"');
+    if (r.show && r.show.kind === 'sequence') extra = r.show.items.map((o) => shapeSvg(o.shape, o.color)).join('') + '<div class="q">?</div>';
+    const opt = (o) => o.kind === 'art' ? ART.svg(o.spec) : o.kind === 'dots' ? dotsSvg(o.n) : o.kind === 'glyph' ? glyphSvg(o.text, o.color) : shapeSvg(o.shape, o.color, o.scale || 0.9);
+    const label = (o) => o.kind === 'art' ? ART.describe(o.spec) : o.kind === 'glyph' ? o.text : o.kind === 'dots' ? String(o.n) : 'choice';
+    const scene = r.scene ? `<div class="scene">${ART.svg(r.scene)}</div>` : '';
+    const n = r.options.length;
+    // 3–4 cards with a picture: picture on top, cards in one row (two rows on phones).
+    const wide = scene && n >= 3, cols = wide ? n : n > 3 ? 2 : n;
+    $('stage').innerHTML = `<div class="prompt"${prefs.text ? '' : ' hidden'}><h2${r.prompt.length > 34 ? ' class="long"' : ''}>${r.prompt}</h2></div>
+      <div class="arena${scene ? ' has-scene' : ''}${wide ? ' wide' : ''}">${scene}${extra ? `<div class="show">${extra}</div>` : ''}
+      <div class="opts${n === 4 ? ' c4' : ''}" style="--cols:${cols}">${r.options.map((o) => `<button class="opt" data-o="${o.id}" aria-label="${label(o)}">${opt(o)}</button>`).join('')}</div></div>`;
+    $('textBtn').setAttribute('aria-pressed', String(prefs.text));
+    S.missed = false; S.busy = false;
+    if (r.sound) soundThenSay(r.sound, r.speak || r.prompt); else say(r.speak || r.prompt);
+  }
+
+  /**
+   * "+1 ★" (+2 on Medium, +3 on Hard) with confetti over a view; just a star when it took more than one try.
+   * @param {boolean} firstTry show the "+N"
+   * @param {HTMLElement} [host] view to draw on
+   * @param {number} [amount] the N in "+N"
+   */
+  function celebrate(firstTry, host = $('play'), amount = (S && S.level) || 1) {
+    const b = document.createElement('div');
+    b.className = 'burst';
+    const cols = ['#e8453c', '#2f7de1', '#f6c52b', '#3bb273', '#8e5bd6', '#f27eb0'];
+    b.innerHTML = `<b>${firstTry ? '+' + amount : ''}${STAR()}</b>` + Array.from({ length: 26 }, (_, k) => {
+      const a = (k / 26) * Math.PI * 2, d = 110 + Math.random() * 130;
+      return `<i style="background:${cols[k % 6]};--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d)}px;--r:${Math.round(Math.random() * 720)}deg"></i>`;
+    }).join('');
+    host.appendChild(b);
+    setTimeout(() => b.remove(), 950);
+  }
+
+  /** Handles a tap on an option: right → praise and advance; wrong → gentle shake, try again. */
+  function pick(btn) {
+    if (S.busy) return;
+    const r = S.rounds[S.i];
+    if (TT.checkAnswer(r, btn.dataset.o)) {
+      S.busy = true;
+      if (!S.missed) S.firstTry++;
+      btn.classList.add('good');
+      celebrate(!S.missed);
+      say(['Yes!', 'Great job!', 'You did it!', 'Super!'][S.i % 4]);
+      setTimeout(() => { S.i++; S.i < S.rounds.length ? renderRound() : finish(); }, 1000);
+    } else {
+      S.missed = true;
+      btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad');
+      say('Hmm, try again!');
+    }
+  }
+
+  /** Lesson complete: save progress, celebrate with stars. */
+  function finish() {
+    const qids = S.rounds.map((r) => r.qid).filter(Boolean);
+    const { state: next, earned } = TT.completeLesson(state, S.gameId, S.firstTry, today(), qids, S.level);
+    const newSticker = TT.stickersUnlocked(next.stars) > TT.stickersUnlocked(state.stars);
+    // Auto mode: tell the child when this island moves up a level.
+    const before = S.level, after = TT.levelForAge(next.lessons[S.gameId], prefs.age, prefs.grow);
+    const levelUp = after > before ? ` Level up! Next time it's ${TT.LEVEL_NAMES[after]}.` : '';
+    state = next; save(KEY, state);
+    $('prog').innerHTML = S.rounds.map(() => '<i class="on"></i>').join('');
+    $('stage').innerHTML = `<div class="cheer"><h2>Hooray!</h2><div class="bigstars">${Array.from({ length: earned }, (_, k) => STAR().replace('<svg', `<svg style="animation-delay:${k * 0.15}s"`)).join('')}</div>
+      <p style="font-size:22px">You got ${earned} star${earned > 1 ? 's' : ''}!${newSticker ? ' And a new sticker!' : ''}${levelUp ? `<br><b>${levelUp.trim()}</b>` : ''}</p>
+      <button class="big" data-act="again">Play again</button><button class="big alt" data-act="home">Map</button></div>`;
+    say(`Hooray! You got ${earned} star${earned > 1 ? 's' : ''}!${newSticker ? ' And a new sticker!' : ''}${levelUp}`);
+    $('starCount').textContent = state.stars;
+  }
+
+  // ---------- Grown-ups corner (hold-to-open gate keeps little fingers out) ----------
+  function renderParents() {
+    const pct = state.answered ? Math.round((state.firstTry / state.answered) * 100) : 0;
+    const lessons = Object.values(state.lessons).reduce((a, b) => a + b, 0);
+    $('kpis').innerHTML = [['Stars', state.stars], ['Lessons', lessons], ['Right first try', pct + '%'], ['Days played', Object.keys(state.daily).length]]
+      .map(([l, v]) => `<div class="kpi"><b>${v}</b>${l}</div>`).join('');
+    $('bars').innerHTML = TT.COURSES.map((c) => `<h3 class="ch">${c.title}</h3>` + TT.courseGames(c.id).map((g) => {
+      const n = state.lessons[g.id] || 0, w = Math.round(TT.worldProgress(state, g.id) * 100);
+      const lv = `<small style="display:block;color:var(--soft)">${TT.LEVEL_NAMES[levelOf(g.id)]}</small>`;
+      return `<div class="row"><span>${g.title}${lv}</span><div class="bar"><i style="width:${w}%"></i></div><b>${n}</b></div>`;
+    }).join('')).join('');
+    renderUnlocks();
+    renderContact();
+    $('voiceTog').checked = prefs.voice;
+    $('recTog').checked = prefs.recorded !== false;
+    $('recTog').disabled = !Object.keys(LETTER_AUDIO).length;
+    fillVoices();
+    $('rateSel').value = String(prefs.rate || TTVoice.STYLE.rate);
+    $('rateTxt').textContent = `${Math.round((prefs.rate || TTVoice.STYLE.rate) * 100)}%`;
+    $('ageSel').innerHTML = TT.AGE_GROUPS.map((g) => `<option value="${g.id}"${g.id === ageGroup().id ? ' selected' : ''}>${g.title} — ${TT.LEVEL_NAMES[g.level]}</option>`).join('');
+    $('growTog').checked = !!prefs.grow;
+    $('resetBtn').textContent = 'Reset progress'; $('resetBtn').dataset.armed = '';
+    show('parents');
+  }
+  /**
+   * Where suggestions go. Set this one line to the address grown-ups should write to; while it is empty the
+   * contact sentence is hidden. The link opens the device's mail app (the iPhone/Android apps hand
+   * mailto: links to the system), and it sits behind the press-and-hold Grown-ups gate.
+   */
+  const CONTACT_EMAIL = 'sagarthapa+littlethinker@gmail.com';
+  function renderContact() {
+    $('contactLine').hidden = !CONTACT_EMAIL;
+    $('contactLink').textContent = CONTACT_EMAIL;
+    $('contactLink').href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Tiny Thinkers suggestion')}`;
+  }
+  /** The "Unlock sections" list: one row per section with how many islands are open and a toggle. */
+  function renderUnlocks() {
+    $('unlocks').innerHTML = TT.COURSES.map((c) => {
+      const games = TT.courseGames(c.id), open = games.filter((g) => TT.isUnlocked(state, g.id)).length;
+      const on = TT.isCourseUnlocked(state, c.id);
+      return `<div class="unl"><span>${c.title}<small>${open} of ${games.length} islands open${on ? ' · unlocked by a grown-up' : ''}</small></span>` +
+        `<button class="chipb${on ? ' on' : ''}" data-unlock="${c.id}" aria-pressed="${on}">${on ? 'Unlocked ✓' : 'Unlock all'}</button></div>`;
+    }).join('');
+    $('unlockAll').hidden = TT.COURSES.every((c) => TT.isCourseUnlocked(state, c.id));
+  }
+  $('unlocks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-unlock]');
+    if (!b) return;
+    state = TT.setCourseUnlocked(state, b.dataset.unlock, !TT.isCourseUnlocked(state, b.dataset.unlock));
+    save(KEY, state); renderUnlocks();
+  });
+  $('unlockAll').addEventListener('click', () => {
+    for (const c of TT.COURSES) state = TT.setCourseUnlocked(state, c.id, true);
+    save(KEY, state); renderUnlocks();
+  });
+  let holdTimer = null;
+  const holdStart = (e) => { e.preventDefault(); const f = $('holdFill'); f.style.transition = 'transform 2s linear'; f.style.transform = 'scaleX(1)'; holdTimer = setTimeout(() => { holdEnd(); renderParents(); }, 2000); };
+  const holdEnd = () => { clearTimeout(holdTimer); const f = $('holdFill'); f.style.transition = 'transform .2s'; f.style.transform = 'scaleX(0)'; };
+  $('parentBtn').addEventListener('pointerdown', holdStart);
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('parentBtn').addEventListener(ev, holdEnd);
+  $('parentBtn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) renderParents(); });
+
+  /** Lists the device's voices, English ones first (they load asynchronously on some browsers). */
+  function fillVoices() {
+    let vs = [];
+    try { vs = speechSynthesis.getVoices(); } catch (e) { /* no speech */ }
+    const ranked = TTVoice.rank(vs).filter((v) => TTVoice.scoreVoice(v) > 0), best = TTVoice.pick(vs);
+    const opt = (v) => { const o = document.createElement('option'); o.value = v.name; o.textContent = `${v.name} (${v.lang})${best && v.name === best.name ? ' — most natural' : ''}`; o.selected = v.name === prefs.voiceName; return o; };
+    const natural = Object.assign(document.createElement('option'), { value: '', textContent: NARR.ready ? 'Natural recorded voice (best)' : 'Natural recorded voice (loading…)' });
+    const auto = Object.assign(document.createElement('option'), { value: DEVICE_AUTO, textContent: best ? `Device voice (automatic: ${best.name})` : 'Device voice (automatic)' });
+    natural.selected = wantsNatural(); auto.selected = prefs.voiceName === DEVICE_AUTO;
+    $('voiceSel').replaceChildren(natural, auto, ...ranked.map(opt));
+  }
+  try { speechSynthesis.addEventListener('voiceschanged', () => { if (!$('parents').hidden) fillVoices(); }); } catch (e) { /* no speech */ }
+  $('recTog').addEventListener('change', (e) => { prefs.recorded = e.target.checked; save(PREF, prefs); if (e.target.checked) playLetter('A'); });
+  $('voiceSel').addEventListener('change', (e) => { prefs.voiceName = e.target.value; save(PREF, prefs); say('Hello! I am your new voice.'); });
+  $('rateSel').addEventListener('input', (e) => { prefs.rate = Number(e.target.value); $('rateTxt').textContent = `${Math.round(prefs.rate * 100)}%`; save(PREF, prefs); });
+  $('voiceTest').addEventListener('click', () => say('A. A says ah, ah, ah. A is for apple! Can you take a big bite?'));
+  $('voiceTog').addEventListener('change', (e) => { prefs.voice = e.target.checked; save(PREF, prefs); });
+  $('ageSel').addEventListener('change', (e) => { prefs.age = e.target.value; save(PREF, prefs); renderParents(); });
+  $('growTog').addEventListener('change', (e) => { prefs.grow = e.target.checked; save(PREF, prefs); renderParents(); });
+
+  // ---------- Age picker (first visit, and from the age button) ----------
+  const AGE_PIC = { '2-3': { t: 'animal', s: 'hen', baby: true }, '4-5': { t: 'animal', s: 'cat', baby: true }, '6-8': { t: 'animal', s: 'owl' } };
+  function openAges() {
+    $('ages').innerHTML = TT.AGE_GROUPS.map((g) => `<button class="age" data-age="${g.id}" aria-pressed="${g.id === prefs.age}">${ART.svg(AGE_PIC[g.id])}<div><b>${g.title}</b><br><span>${g.blurb}</span></div></button>`).join('');
+    $('ageModal').hidden = false;
+    $('ages').querySelector('button').focus();
+  }
+  $('ages').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-age]');
+    if (!b) return;
+    prefs.age = b.dataset.age; save(PREF, prefs);
+    $('ageModal').hidden = true;
+    renderHome();
+    say(`Great! Games for ${ageGroup().title.replace('–', ' to ')}.`);
+  });
+  $('ageModal').addEventListener('keydown', (e) => { if (e.key === 'Escape' && prefs.age) $('ageModal').hidden = true; });
+  $('ageBtn').addEventListener('click', openAges);
+  $('resetBtn').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; return; }
+    state = TT.initialState(); save(KEY, state); renderParents();
+  });
+  $('parBack').addEventListener('click', renderHome);
+
+  // ---------- Event wiring (delegated) ----------
+  $('isles').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) startGame(b.dataset.g); });
+  $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) startGame(b.dataset.g); });
+  $('stage').addEventListener('click', (e) => {
+    const o = e.target.closest('[data-o]'); if (o) return pick(o);
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    a.dataset.act === 'again' ? startGame(S.gameId) : renderHome();
+  });
+  $('backBtn').addEventListener('click', renderHome);
+  /**
+   * The phone's Back button inside the Android app: from any screen, go back to the map and return true;
+   * on the map return false, so the app may close.
+   */
+  /** The app went to the background (or the screen locked): stop all speech and sounds right away. */
+  window.ttPause = () => { clearTimeout(sayTimer); hush(); stopClip(); };
+  window.ttBack = () => {
+    if (!$('home').hidden) return false;
+    clearTimeout(sayTimer); hush(); stopClip();
+    renderHome();
+    return true;
+  };
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { prefs.course = b.dataset.c; save(PREF, prefs); renderHome(); } });
+  $('textBtn').addEventListener('click', () => {
+    prefs.text = !prefs.text; save(PREF, prefs);
+    const p = document.querySelector('#stage .prompt'); if (p) p.hidden = !prefs.text;
+    $('textBtn').setAttribute('aria-pressed', String(prefs.text));
+  });
+  // ---------- Coloring book ----------
+  const PER_PAGE = 20; // pictures per notebook page (4 × 5)
+  const arrow = (d) => `<svg viewBox="0 0 24 24"><path d="${d}" fill="currentColor"/></svg>`;
+
+  /** Book pages get more detailed as you go: 1 = very easy … 5 = very detailed. */
+  const DETAIL_NAMES = { 1: 'Very easy', 2: 'Easy', 3: 'Medium', 4: 'Detailed', 5: 'Very detailed' };
+  const STATUS_TEXT = { new: 'Not started', progress: 'In progress', done: 'Done' };
+  const STATUS_ICON = {
+    new: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff"/></svg>',
+    progress: '<svg viewBox="0 0 24 24"><path d="M5 19l2-6 9-9 4 4-9 9z" fill="#fff"/></svg>',
+    done: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>'
+  };
+
+  /**
+   * The notebook gallery: 20 pictures per page, simplest first. Each card shows the picture as the child
+   * coloured it, its name, and its status colour (blue not started, yellow in progress, green done).
+   */
+  function renderBook() {
+    const pages = TTColor.PAGES, total = Math.ceil(pages.length / PER_PAGE);
+    prefs.bookPage = Math.min(Math.max(0, prefs.bookPage | 0), total - 1);
+    const list = pages.slice(prefs.bookPage * PER_PAGE, (prefs.bookPage + 1) * PER_PAGE);
+    const counts = { new: 0, progress: 0, done: 0 };
+    for (const p of pages) counts[TTColor.status(state.art[p.id])]++;
+    const detail = TTColor.detailOfPage(prefs.bookPage, total);
+    $('book').innerHTML = `<div class="rings">${'<i></i>'.repeat(12)}</div>
+      <h2 class="btitle">Coloring book</h2>
+      <div class="bhead"><span>Page ${prefs.bookPage + 1} of ${total}</span><span class="lv3">${[1, 2, 3, 4, 5].map((k) => STAR().replace('<svg', `<svg class="${k <= detail ? '' : 'off'}"`)).join('')}</span><span>${DETAIL_NAMES[detail]}</span></div>
+      <div class="legend">${['new', 'progress', 'done'].map((k) => `<span class="st-${k}"><i></i>${STATUS_TEXT[k]} · ${counts[k]}</span>`).join('')}</div>
+      <div class="pages">${list.map((p) => {
+        const st = TTColor.status(state.art[p.id]);
+        return `<button class="pg st-${st}" data-p="${p.id}" aria-label="${p.title}, ${STATUS_TEXT[st]}"><span class="badge">${STATUS_ICON[st]}</span><span class="pic">${TTColor.pageSvg(p, state.art[p.id])}</span><span class="nm">${p.title}</span></button>`;
+      }).join('')}</div>
+      <div class="pager">
+        <button class="pgnav" data-nav="-1" aria-label="Previous page"${prefs.bookPage === 0 ? ' disabled' : ''}>${arrow('M16 4v16L5 12z')}</button>
+        <div class="pdots">${Array.from({ length: total }, (_, i) => `<button class="pdot" data-goto="${i}" aria-label="Page ${i + 1}, ${DETAIL_NAMES[TTColor.detailOfPage(i, total)]}"${i === prefs.bookPage ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}</div>
+        <button class="pgnav" data-nav="1" aria-label="Next page"${prefs.bookPage >= total - 1 ? ' disabled' : ''}>${arrow('M8 4v16l11-8z')}</button>
+      </div>`;
+    requestAnimationFrame(() => document.querySelectorAll('#book .pg .pic svg').forEach(fitToDrawing));
+  }
+
+  let CS = null; // coloring session: { page, rec, hist, tool, color, line }
+
+  /** Opens one picture on the colouring paper. Tools and colour carry over from the last picture. */
+  function openPage(id) {
+    const page = TTColor.byId(id);
+    if (!page) return;
+    prefs.bookPage = Math.floor(TTColor.PAGES.indexOf(page) / PER_PAGE);
+    CS = { page, rec: TTColor.clean(state.art[id]), hist: [], tool: CS ? CS.tool : 'fill', color: CS ? CS.color : TTColor.PALETTE[0], line: null };
+    $('cTitle').textContent = page.title;
+    renderTools();
+    drawPaper();
+    show('color');
+    say(`Let's color the ${page.title.toLowerCase()}!`);
+  }
+
+  const drawPaper = () => { $('paper').innerHTML = TTColor.pageSvg(CS.page, CS.rec, 'id="pic"'); fitToDrawing($('pic')); };
+
+  /**
+   * Zooms a coloring picture onto its drawing: many pictures use only the middle of their canvas, which
+   * looks tiny on a phone. The viewBox is set to the drawing's bounds plus a small margin; the drawing's
+   * own coordinates don't change, so saved colours and crayon lines stay where they were.
+   * Needs the picture to be on screen (getBBox measures rendered shapes); does nothing otherwise.
+   */
+  function fitToDrawing(svg) {
+    if (!svg || !svg.getBBox) return;
+    try {
+      const ink = svg.querySelector('.ink');
+      if (ink) ink.style.display = 'none'; // measure the drawing only, not the child's crayon lines
+      const b = svg.getBBox();
+      if (ink) ink.style.display = '';
+      if (!b.width || !b.height) return;
+      const m = Math.max(b.width, b.height) * 0.07; // margin, also covers outline strokes
+      svg.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${b.width + 2 * m} ${b.height + 2 * m}`);
+    } catch (e) { /* not rendered yet */ }
+  }
+
+  /** Palette + tool buttons reflect the current choice. */
+  function renderTools() {
+    $('palette').innerHTML = TTColor.PALETTE.map((c) => `<button class="sw${c === CS.color ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === CS.color}"></button>`).join('');
+    for (const b of document.querySelectorAll('.tool')) b.setAttribute('aria-pressed', String(b.dataset.tool === CS.tool));
+    $('paper').classList.toggle('drawing', CS.tool !== 'fill');
+  }
+
+  /** Saves a new version of the picture (keeping the old one for Undo). */
+  function keep(next) {
+    CS.hist.push(CS.rec);
+    if (CS.hist.length > 60) CS.hist.shift();
+    CS.rec = next;
+    state = { ...state, art: { ...state.art, [CS.page.id]: CS.rec } };
+    save(KEY, state);
+  }
+
+  /** Screen point → picture coordinates (the picture can be any size on screen). */
+  function toPic(e) {
+    const svg = $('pic'), pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10];
+  }
+
+  // Fill: tap a part → it takes the colour.
+  $('paper').addEventListener('click', (e) => {
+    if (!CS || CS.tool !== 'fill') return;
+    // A tap on a drawn line (a ball's stripe, whiskers…) fills the part underneath it.
+    const el = e.target.closest('[data-k]') || document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.matches && x.matches('#pic [data-k]'));
+    if (!el) return;
+    keep(TTColor.applyFill(CS.rec, el.dataset.k, CS.color));
+    el.setAttribute(el.dataset.m === 's' ? 'stroke' : 'fill', CS.color);
+  });
+  // Crayon: draw with a finger or mouse; the line is saved when the finger lifts.
+  $('paper').addEventListener('pointerdown', (e) => {
+    if (!CS || CS.tool === 'fill' || !e.target.closest('#pic')) return;
+    e.preventDefault();
+    $('pic').setPointerCapture(e.pointerId);
+    CS.line = { c: CS.color, w: TTColor.WIDTHS[CS.tool], p: [toPic(e)] };
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [k, v] of Object.entries({ fill: 'none', stroke: CS.line.c, 'stroke-width': CS.line.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) path.setAttribute(k, v);
+    $('pic').querySelector('.ink').appendChild(path);
+    CS.line.el = path;
+    const [x, y] = CS.line.p[0];
+    path.setAttribute('d', `M${x} ${y} l0.01 0`);
+  });
+  $('paper').addEventListener('pointermove', (e) => {
+    if (!CS || !CS.line) return;
+    const pt = toPic(e), last = CS.line.p[CS.line.p.length - 1];
+    if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < 0.8 || CS.line.p.length >= 400) return;
+    CS.line.p.push(pt);
+    CS.line.el.setAttribute('d', CS.line.p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' '));
+  });
+  const endLine = () => {
+    if (!CS || !CS.line) return;
+    const { el, ...stroke } = CS.line;
+    CS.line = null;
+    keep(TTColor.addInk(CS.rec, stroke));
+  };
+  $('paper').addEventListener('pointerup', endLine);
+  $('paper').addEventListener('pointercancel', endLine);
+
+  $('palette').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { CS.color = b.dataset.c; renderTools(); } });
+  $('cCustom').addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { CS.color = e.target.value.toLowerCase(); renderTools(); } });
+  document.querySelector('.tools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) { CS.tool = b.dataset.tool; renderTools(); } });
+  $('cUndo').addEventListener('click', () => {
+    if (!CS.hist.length) return;
+    CS.rec = CS.hist.pop();
+    state = { ...state, art: { ...state.art, [CS.page.id]: CS.rec } };
+    save(KEY, state);
+    drawPaper();
+  });
+  // Start again needs two taps, so a stray tap can't wipe a finished picture.
+  let clearTimer = null;
+  $('cClear').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); say('Tap again to start over.');
+      clearTimer = setTimeout(() => b.classList.remove('armed'), 3000);
+      return;
+    }
+    clearTimeout(clearTimer); b.classList.remove('armed');
+    keep({ ...TTColor.empty(), ...(CS.rec.done ? { done: true } : {}) });
+    drawPaper();
+  });
+  $('cDone').addEventListener('click', () => {
+    if (!TTColor.hasWork(CS.rec)) { say('Pick a colour, then tap the picture to colour it!'); return; }
+    const { art, earned } = TTColor.finishPage(state.art, CS.page.id, CS.rec);
+    state = { ...state, art, stars: state.stars + earned };
+    save(KEY, state);
+    celebrate(earned > 0, $('color'), earned);
+    say(earned ? 'What a beautiful picture! You got a star!' : 'What a beautiful picture!');
+    setTimeout(() => { prefs.course = 'color'; save(PREF, prefs); renderHome(); }, 1100);
+  });
+  $('cClose').addEventListener('click', () => { prefs.course = 'color'; save(PREF, prefs); renderHome(); });
+  $('book').addEventListener('click', (e) => {
+    const p = e.target.closest('[data-p]');
+    if (p) return openPage(p.dataset.p);
+    const n = e.target.closest('[data-nav]');
+    if (n && !n.disabled) { prefs.bookPage = (prefs.bookPage | 0) + Number(n.dataset.nav); save(PREF, prefs); renderBook(); }
+    const g = e.target.closest('[data-goto]');
+    if (g) { prefs.bookPage = Number(g.dataset.goto); save(PREF, prefs); renderBook(); }
+  });
+
+  // ================= Games hub =================
+  const backTo = (tab) => { prefs.course = tab; save(PREF, prefs); renderHome(); };
+  function renderGamesHub() {
+    const best = (state.games.memoryBest || {});
+    const sv = TTSudoku.cleanSave(state.games.sudoku);
+    $('gamesHub').innerHTML = `
+      <button class="hcard" data-game="memory"><span class="art tiles">${ART.svg({ t: 'xobj', o: 'sun' }, 'style="width:62%;height:78%;background:#fff;border-radius:22px;padding:8%;transform:rotate(-6deg);box-shadow:0 6px 0 rgba(0,0,0,.15)"')}</span><b>Memory</b><small>Turn over two cards and find the pairs.${Object.keys(best).length ? ` Best: ${Math.min(...Object.values(best))} moves` : ''}</small></button>
+      ${ageGroup().id === '2-3' ? '' : `<button class="hcard" data-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math</b><small>Add, subtract, multiply and divide. 4 levels.</small></button>
+      <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>`}
+      <button class="hcard" data-game="sudoku"><span class="art" style="background:#8e5bd6">${sudokuIcon()}</span><b>Sudoku</b><small>Classic 9 × 9 with 3 × 3 boxes. 5 levels, hints and solution.${sv && !sv.done ? ' Game in progress.' : ''}</small></button>`;
+  }
+  const sudokuIcon = () => `<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="10" fill="#fff"/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${8 + c * 26}" y="${8 + r * 26}" width="22" height="22" rx="4" fill="${(r + c) % 2 ? '#e2eeff' : '#fde3e3'}"/>`)).join('')}${[['5', 0, 0], ['3', 1, 1], ['9', 2, 2], ['1', 2, 0]].map(([n, r, c]) => `<text x="${19 + c * 26}" y="${26 + r * 26}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44" font-family="system-ui">${n}</text>`).join('')}</svg>`;
+  $('gamesHub').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-game]');
+    if (!b) return;
+    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords() })[b.dataset.game]();
+  });
+
+  // ================= Math (add, subtract, multiply, divide) =================
+  /** Math tile picture (a hoisted function: the hubs can render before this line runs). */
+  function mathIcon() { return `<svg viewBox="0 0 90 90"><rect x="8" y="8" width="74" height="74" rx="16" fill="#fff"/><g fill="none" stroke-width="7" stroke-linecap="round"><path d="M24 30h16M32 22v16" stroke="#2f7de1"/><path d="M50 30h16" stroke="#e8453c"/><path d="M26 54l12 12M38 54L26 66" stroke="#f38a24"/><path d="M50 56h16M50 64h16" stroke="#3bb273"/></g></svg>`; }
+  let MX = null, xTimer = null;
+  /**
+   * Starts a round. Operation and level are remembered; the level starts from the age group.
+   * @param {string} [op] 'add' | 'sub' | 'mul' | 'mix'
+   * @param {string} [level] level id
+   */
+  function openMath(op, level) {
+    clearTimeout(xTimer);
+    prefs.mathOp = op || prefs.mathOp || 'add';
+    prefs.mathLevel = level || prefs.mathLevel || TTMath.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    MX = { op: prefs.mathOp, level: prefs.mathLevel, round: TTMath.makeRound(TT.makeRng(Date.now() & 0x7fffffff), prefs.mathOp, prefs.mathLevel), i: 0, typed: '', firstTry: 0, misses: 0 };
+    $('xOps').innerHTML = TTMath.OPS.map((o) => `<button class="chipb" data-xo="${o.id}" aria-pressed="${o.id === MX.op}">${o.id === 'mix' ? 'Mix' : `${o.sign} ${o.title}`}</button>`).join('');
+    $('xLevels').innerHTML = TTMath.LEVELS.map((l) => `<button class="chipb" data-xl="${l.id}" aria-pressed="${l.id === MX.level}">${l.title}</button>`).join('');
+    $('xPad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-xk="${n}">${n}</button>`).join('') +
+      `<button class="er" data-xk="del" aria-label="Erase">⌫</button><button data-xk="0">0</button><button class="go" data-xk="ok" aria-label="Check">✓</button>`;
+    $('xEnd').hidden = true; $('xPad').hidden = false; $('xQ').hidden = false;
+    show('math');
+    askMath();
+  }
+  /** The current question, with counting dots on Easy addition and subtraction. */
+  function renderMath(state = '') {
+    const q = MX.round[MX.i];
+    const [a, b] = q.nums;
+    const dots = !q.dots ? '' : q.op === 'add'
+      ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(a)}<span class="gap"></span>${'<i class="b"></i>'.repeat(b)}</div>`
+      : `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(a - b)}${'<i class="x"></i>'.repeat(b)}</div>`;
+    // Worksheet layout: question number, numbers stacked right-aligned, sign on the last line, rule, answer box.
+    const rows = TTMath.column(q).map((r, i) => `<div class="vrow${i === 0 ? ' vtop' : ''}"><span class="vsign">${r.sign}</span><span>${r.text}</span></div>`).join('');
+    const typed = MX.typed ? TTMath.format(Number(MX.typed)) : '';
+    $('xQ').innerHTML = `<div class="vcard" role="group" aria-label="${q.say}"><span class="vnum">${MX.i + 1})</span>${rows}<div class="vrule"></div>` +
+      `<div class="vans ${state}" aria-label="Your answer">${typed || '&nbsp;'}</div></div>${dots}`;
+    $('xCount').textContent = `${MX.i + 1} / ${MX.round.length}`;
+  }
+  function askMath() { MX.typed = ''; MX.misses = 0; renderMath(); say(MX.round[MX.i].say); }
+  /** Number pad: digits, erase, check. */
+  function mathKey(k) {
+    if (!MX || $('xQ').hidden) return;
+    const q = MX.round[MX.i];
+    if (k === 'del') { MX.typed = MX.typed.slice(0, -1); renderMath(); return; }
+    if (k !== 'ok') { if (MX.typed.length < TTMath.maxDigits(MX.level)) { MX.typed = (MX.typed === '0' ? '' : MX.typed) + k; renderMath(); } return; }
+    if (!MX.typed) return;
+    if (TTMath.check(q, MX.typed)) {
+      if (!MX.misses) MX.firstTry++;
+      renderMath('ok');
+      say(['Yes!', 'Great job!', 'Super!'][MX.i % 3]);
+      xTimer = setTimeout(nextMath, 900);
+    } else {
+      MX.misses++;
+      renderMath('bad');
+      if (MX.misses >= 2) { // after two tries, show the answer and move on
+        MX.typed = String(q.answer); renderMath('ok');
+        say(`The answer is ${q.answer}.`);
+        xTimer = setTimeout(nextMath, 2200);
+      } else { say('Hmm, try again!'); MX.typed = ''; setTimeout(() => MX && renderMath(), 450); }
+    }
+  }
+  function nextMath() {
+    MX.i++;
+    if (MX.i < MX.round.length) { askMath(); return; }
+    const earned = TTMath.starsFor(MX.firstTry, MX.round.length);
+    state = { ...state, stars: state.stars + earned, games: { ...state.games, mathBest: TTMath.recordBest(state.games.mathBest, MX.op, MX.level, MX.firstTry) } };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    $('xQ').hidden = true; $('xPad').hidden = true; $('xEnd').hidden = false;
+    $('xEnd').innerHTML = `<h3>${MX.firstTry} of ${MX.round.length} right first time!</h3><div class="mstars">${STAR().repeat(earned)}</div>
+      <div class="chips"><button class="big" id="xAgain">Play again</button></div>`;
+    celebrate(true, $('math'), earned);
+    say(`Hooray! You got ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('xPad').addEventListener('click', (e) => { const b = e.target.closest('[data-xk]'); if (b) mathKey(b.dataset.xk); });
+  $('xOps').addEventListener('click', (e) => { const b = e.target.closest('[data-xo]'); if (b) openMath(b.dataset.xo, MX.level); });
+  $('xLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-xl]'); if (b) openMath(MX.op, b.dataset.xl); });
+  $('xEnd').addEventListener('click', (e) => { if (e.target.closest('#xAgain')) openMath(MX.op, MX.level); });
+  $('xClose').addEventListener('click', () => { clearTimeout(xTimer); hush(); MX = null; backFromGame(); });
+  document.addEventListener('keydown', (e) => {
+    if ($('math').hidden) return;
+    if (/^[0-9]$/.test(e.key)) mathKey(e.key);
+    else if (e.key === 'Backspace') mathKey('del');
+    else if (e.key === 'Enter') mathKey('ok');
+  });
+
+  // ================= Words (guess the letters) =================
+  /** Words tile picture (hoisted, like mathIcon). */
+  function wordsIcon() { return `<svg viewBox="0 0 90 90"><rect x="8" y="20" width="22" height="30" rx="6" fill="#fff"/><rect x="34" y="20" width="22" height="30" rx="6" fill="#fff"/><rect x="60" y="20" width="22" height="30" rx="6" fill="#fff"/><text x="19" y="44" font-size="22" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">C</text><text x="71" y="44" font-size="22" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">T</text><path d="M38 66h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="45" y="44" font-size="22" font-weight="800" text-anchor="middle" fill="#3bb273" font-family="Baloo 2, sans-serif">?</text></svg>`; }
+  const balloonSvg = (c, gone) => `<svg viewBox="0 0 24 36" class="${gone ? 'gone' : ''}"><ellipse cx="12" cy="12" rx="10" ry="12" fill="${c}"/><path d="M12 24l-2 3h4zM12 27c-2 4 2 5 0 9" fill="none" stroke="#666" stroke-width="1.2"/></svg>`;
+  const BALLOON_COLOURS = ['#e8453c', '#f38a24', '#ffd23f', '#3bb273', '#2f7de1', '#8e5bd6', '#d6338c', '#20b2aa'];
+  let WS = null;
+  /** Starts a new word at a level (remembered; starts from the age group). */
+  function openWords(level) {
+    prefs.wordLevel = level || prefs.wordLevel || TTWords.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    const recent = state.games.wordsRecent || [];
+    WS = TTWords.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.wordLevel, recent);
+    state = { ...state, games: { ...state.games, wordsRecent: [WS.word, ...recent].slice(0, 15) } };
+    save(KEY, state);
+    $('wLevels').innerHTML = TTWords.LEVELS.map((l) => `<button class="chipb" data-wl="${l.id}" aria-pressed="${l.id === WS.level}">${l.title}</button>`).join('');
+    $('wKeys').innerHTML = TTWords.ALPHABET.map((c) => `<button data-wk="${c}" aria-label="Letter ${c}">${c}</button>`).join('');
+    $('wEnd').hidden = true; $('wMeanTxt').hidden = true;
+    show('words');
+    hush(); // the word game is played without the voice
+    renderWords();
+  }
+  /** Word boxes, balloons, keyboard and hint buttons from the current state. */
+  function renderWords(newly = '') {
+    const m = TTWords.masked(WS);
+    $('wWord').className = `wword${WS.status === 'lost' ? ' lost' : ''}`;
+    $('wWord').innerHTML = m.map((c, i) => `<span class="${c && WS.word[i] === newly ? 'got' : ''}" aria-label="${c || 'blank'}">${c}</span>`).join('');
+    const left = TTWords.balloonsLeft(WS);
+    $('wBal').innerHTML = Array.from({ length: WS.balloons }, (_, i) => balloonSvg(BALLOON_COLOURS[i % BALLOON_COLOURS.length], i >= left)).join('');
+    $('wBal').setAttribute('aria-label', `${left} balloons left`);
+    for (const b of $('wKeys').children) {
+      const c = b.dataset.wk;
+      b.className = WS.wrong.includes(c) ? 'miss' : WS.guessed.includes(c) ? 'hit' : '';
+      b.disabled = WS.status !== 'playing' || WS.wrong.includes(c) || WS.guessed.includes(c);
+    }
+    $('wMean').disabled = WS.status !== 'playing';
+    $('wGive').disabled = !TTWords.canGiveLetter(WS);
+    if (WS.shownMeaning || WS.status !== 'playing') { $('wMeanTxt').hidden = false; $('wMeanTxt').textContent = WS.meaning; }
+  }
+  /** After each move: render, then celebrate or show the word. */
+  function afterWordMove(letter) {
+    renderWords(letter);
+    if (WS.status === 'playing') return;
+    const earned = TTWords.starsFor(WS);
+    if (earned) {
+      state = { ...state, stars: state.stars + earned };
+      save(KEY, state);
+      $('starCount').textContent = state.stars;
+      celebrate(true, $('words'), earned);
+    }
+    $('wEnd').hidden = false;
+    $('wEnd').innerHTML = `<h3>${WS.status === 'won' ? 'You found it!' : 'The word was…'}</h3><p style="font-size:30px;font-weight:800;margin:4px 0;text-transform:uppercase">${WS.word}</p>
+      ${earned ? `<div class="mstars">${STAR().repeat(earned)}</div>` : ''}<div class="chips"><button class="big" id="wNext">Next word</button></div>`;
+  }
+  $('wKeys').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wk]');
+    if (!b || !WS) return;
+    WS = TTWords.guess(WS, b.dataset.wk);
+    afterWordMove(b.dataset.wk);
+  });
+  $('wMean').addEventListener('click', () => { if (!WS) return; WS = TTWords.showMeaning(WS); renderWords(); });
+  $('wGive').addEventListener('click', () => { if (!WS) return; const before = WS.guessed.length; WS = TTWords.giveLetter(WS); afterWordMove(WS.guessed[before]); });
+  $('wLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-wl]'); if (b) openWords(b.dataset.wl); });
+  $('wEnd').addEventListener('click', (e) => { if (e.target.closest('#wNext')) openWords(WS.level); });
+  $('wClose').addEventListener('click', () => { hush(); WS = null; backFromGame(); });
+  document.addEventListener('keydown', (e) => {
+    if ($('words').hidden || !WS || !/^[a-zA-Z]$/.test(e.key)) return;
+    WS = TTWords.guess(WS, e.key);
+    afterWordMove(e.key.toLowerCase());
+  });
+  /** Closing Math or Words returns to where they were opened from (Learn or Games). */
+  function backFromGame() { renderHome(); }
+
+  // ================= Memory =================
+  let MS = null, mTimer = null, pTimer = null;
+  function openMemory(levelId) {
+    const lv = levelId || prefs.memLevel || TTMemory.DEFAULT_FOR_AGE[ageGroup().id];
+    prefs.memLevel = lv; save(PREF, prefs);
+    clearTimeout(mTimer);
+    MS = TTMemory.deal(lv, TT.makeRng(Date.now() & 0x7fffffff));
+    $('mLevels').innerHTML = TTMemory.LEVELS.map((l) => `<button class="chipb" data-ml="${l.id}" aria-pressed="${l.id === lv}">${l.title}</button>`).join('');
+    show('memory');
+    // Like Mahjong: first a look at every card, then they turn over.
+    startPeek(TTMemory.peekMs(MS.cards.length / 2), 'Look carefully! Remember where they are.');
+  }
+  /** Shows the cards face up for `ms`, with a draining timer bar; then they turn over. */
+  function startPeek(ms, words) {
+    clearTimeout(pTimer);
+    const fill = $('mPeekFill');
+    fill.style.animation = 'none'; void fill.offsetWidth;
+    fill.style.animation = `drain ${ms}ms linear forwards`;
+    $('mPeekTxt').textContent = words;
+    renderMemory();
+    say(words);
+    pTimer = setTimeout(stopPeek, ms);
+  }
+  function stopPeek() {
+    clearTimeout(pTimer);
+    if (!MS || !MS.peeking) return;
+    MS = TTMemory.endPeek(MS);
+    $('mPeekTxt').textContent = 'Now find the pairs!';
+    renderMemory();
+    say('Now find the pairs! Turn over two cards at a time.');
+  }
+  $('mReady').addEventListener('click', stopPeek);
+  $('mPeek').addEventListener('click', () => {
+    const next = TTMemory.peek(MS);
+    if (next === MS) return;
+    MS = next;
+    startPeek(2500 + MS.cards.length * 120, 'Have another look!');
+  });
+  function renderMemory() {
+    $('mGrid').style.gridTemplateColumns = `repeat(${MS.cols}, minmax(0, 1fr))`;
+    $('mGrid').style.maxWidth = `${MS.cols * 150}px`;
+    $('mGrid').innerHTML = MS.cards.map((c, i) => `<button class="mc${c.up || c.matched ? ' up' : ''}${c.matched ? ' matched' : ''}" data-i="${i}" aria-label="${c.up || c.matched ? ART.describe(TTMemory.FACES[c.face]) : 'Card ' + (i + 1) + ', face down'}"><span class="in"><span class="bk"></span><span class="fr">${ART.svg(TTMemory.FACES[c.face])}</span></span></button>`).join('');
+    $('mMoves').textContent = `Moves: ${MS.moves}`;
+    $('mPeekBar').hidden = !MS.peeking;
+    $('mReady').hidden = !MS.peeking;
+    $('mPeek').hidden = MS.peeking || MS.done;
+    $('mPeek').disabled = MS.peeksLeft <= 0 || TTMemory.waiting(MS);
+    if (MS.done) $('mPeekTxt').textContent = 'You found them all!';
+  }
+  $('mGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b || !MS) return;
+    const before = MS;
+    MS = TTMemory.flip(MS, Number(b.dataset.i));
+    if (MS === before) return;
+    renderMemory();
+    if (TTMemory.waiting(MS)) { mTimer = setTimeout(() => { MS = TTMemory.settle(MS); renderMemory(); }, 900); return; }
+    const justMatched = MS.moves > before.moves;
+    if (justMatched && !MS.done) say(['A pair!', 'Well done!', 'You found it!'][MS.moves % 3]);
+    if (MS.done) {
+      const earned = TTMemory.starsFor(MS), best = { ...(state.games.memoryBest || {}) };
+      best[MS.level] = Math.min(best[MS.level] || Infinity, MS.moves);
+      state = { ...state, stars: state.stars + earned, games: { ...state.games, memoryBest: best } };
+      save(KEY, state);
+      $('starCount').textContent = state.stars;
+      celebrate(true, $('memory'), earned);
+      say(`You found them all in ${MS.moves} moves! ${earned} star${earned > 1 ? 's' : ''}!`);
+    }
+  });
+  $('mLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-ml]'); if (b) openMemory(b.dataset.ml); });
+  $('mNew').addEventListener('click', () => openMemory(MS && MS.level));
+  $('mClose').addEventListener('click', () => { clearTimeout(mTimer); clearTimeout(pTimer); backTo('games'); });
+
+  // ================= Sudoku =================
+  const SUDOKU_FOR_AGE = { '2-3': 'beginner', '4-5': 'easy', '6-8': 'medium' };
+  let SU = null; // { level, puzzle, solution, entries, done, sel, hints:Set, showSol, checked, revealed }
+  function newSudoku(levelId) {
+    const p = TTSudoku.generate(levelId, TT.makeRng(Date.now() & 0x7fffffff));
+    SU = { ...p, entries: Array(81).fill(0), done: false, sel: p.puzzle.indexOf(0), hints: new Set(), showSol: false, checked: false, revealed: 0 };
+    saveSudoku();
+  }
+  const saveSudoku = () => { state = { ...state, games: { ...state.games, sudoku: { level: SU.level, puzzle: SU.puzzle, solution: SU.solution, entries: SU.entries, done: SU.done, revealed: SU.revealed } } }; save(KEY, state); };
+  function openSudoku() {
+    const sv = TTSudoku.cleanSave(state.games.sudoku);
+    if (sv && !sv.done) SU = { ...sv, sel: sv.puzzle.indexOf(0), hints: new Set(), showSol: false, checked: false, revealed: state.games.sudoku.revealed | 0 };
+    else newSudoku(prefs.sudokuLevel || SUDOKU_FOR_AGE[ageGroup().id]);
+    $('sPad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-d="${d}" aria-label="Number ${d}">${d}</button>`).join('') + '<button class="er" data-d="0" aria-label="Erase">Erase</button>';
+    renderSudoku();
+    show('sudoku');
+  }
+  const board = () => SU.puzzle.map((d, i) => d || SU.entries[i]);
+  function renderSudoku() {
+    $('sLevels').innerHTML = TTSudoku.LEVELS.map((l) => `<button class="chipb" data-sl="${l.id}" aria-pressed="${l.id === SU.level}">${l.title}</button>`).join('');
+    const parts = [...SU.hints];
+    const lit = new Set(SU.sel >= 0 ? TTSudoku.hintCells(SU.sel, parts) : []);
+    const b = board(), selVal = SU.sel >= 0 ? b[SU.sel] : 0;
+    const bad = new Set(SU.checked ? TTSudoku.mistakes(SU.entries, SU.solution) : []);
+    const ok = new Set(SU.checked ? SU.entries.map((d, i) => (d && d === SU.solution[i] ? i : -1)).filter((i) => i >= 0) : []);
+    $('sGrid').innerHTML = b.map((d, i) => {
+      const cls = ['sc', SU.puzzle[i] ? 'given' : '', i % 9 === 2 || i % 9 === 5 ? 'c3' : '', Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5 ? 'r3' : '',
+        lit.has(i) ? 'hl' : '', selVal && d === selVal && i !== SU.sel ? 'same' : '', i === SU.sel ? 'pick' : '', bad.has(i) ? 'bad' : '', ok.has(i) ? 'ok' : ''].filter(Boolean).join(' ');
+      const content = d ? d : SU.showSol ? `<span class="sol">${SU.solution[i]}</span>` : '';
+      return `<button class="${cls}" data-c="${i}" role="gridcell" aria-label="Row ${Math.floor(i / 9) + 1}, column ${i % 9 + 1}${d ? ', ' + d : ', empty'}">${content}</button>`;
+    }).join('');
+    for (const h of document.querySelectorAll('#sHints [data-h]')) h.setAttribute('aria-pressed', String(h.dataset.h === 'all' ? SU.hints.size === 3 : SU.hints.has(h.dataset.h)));
+    $('sSolution').setAttribute('aria-pressed', String(SU.showSol));
+    const left = b.filter((d) => !d).length;
+    $('sInfo').textContent = SU.done ? 'Solved!' : `${left} to go`;
+  }
+  /** Puts a number (0 = erase) in the selected box, then checks for a finished board. */
+  function enter(d) {
+    if (!SU || SU.done || SU.sel < 0 || SU.puzzle[SU.sel]) return;
+    SU.entries = SU.entries.map((x, i) => (i === SU.sel ? d : x));
+    SU.checked = false;
+    $('sMsg').textContent = '';
+    if (TTSudoku.isSolved(board())) {
+      SU.done = true;
+      const earned = SU.showSol ? 0 : ['beginner', 'easy'].includes(SU.level) ? 2 : 3;
+      state = { ...state, stars: state.stars + earned };
+      $('starCount').textContent = state.stars;
+      $('sMsg').textContent = earned ? `Solved! +${earned} stars.` : 'Solved!';
+      celebrate(earned > 0, $('sudoku'), earned || 1);
+      say('You solved the sudoku! Amazing!');
+    }
+    saveSudoku();
+    renderSudoku();
+  }
+  $('sGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-c]'); if (c) { SU.sel = Number(c.dataset.c); renderSudoku(); } });
+  $('sPad').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) enter(Number(b.dataset.d)); });
+  $('sHints').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-h]');
+    if (!b) return;
+    const h = b.dataset.h;
+    if (h === 'all') SU.hints = SU.hints.size === 3 ? new Set() : new Set(['row', 'col', 'box']);
+    else SU.hints.has(h) ? SU.hints.delete(h) : SU.hints.add(h);
+    renderSudoku();
+  });
+  $('sCheck').addEventListener('click', () => {
+    SU.checked = true;
+    const n = TTSudoku.mistakes(SU.entries, SU.solution).length;
+    const good = SU.entries.filter((d, i) => d && d === SU.solution[i]).length;
+    $('sMsg').textContent = n ? `${good} right (green), ${n} not right yet (red).` : good ? `Everything so far is right! (${good} in green)` : 'Fill in some boxes, then check.';
+    renderSudoku();
+  });
+  $('sReveal').addEventListener('click', () => {
+    if (SU.done) return;
+    let i = SU.sel >= 0 && !SU.puzzle[SU.sel] && SU.entries[SU.sel] !== SU.solution[SU.sel] ? SU.sel : -1;
+    if (i < 0) i = board().findIndex((d, j) => !d || (SU.entries[j] && SU.entries[j] !== SU.solution[j]));
+    if (i < 0) return;
+    SU.sel = i; SU.revealed++;
+    enter(SU.solution[i]);
+  });
+  $('sSolution').addEventListener('click', () => { SU.showSol = !SU.showSol; renderSudoku(); });
+  $('sNew').addEventListener('click', () => { newSudoku(SU.level); $('sMsg').textContent = ''; renderSudoku(); });
+  $('sLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-sl]'); if (b) { prefs.sudokuLevel = b.dataset.sl; save(PREF, prefs); newSudoku(b.dataset.sl); $('sMsg').textContent = ''; renderSudoku(); } });
+  $('sClose').addEventListener('click', () => backTo('games'));
+  // Keyboard: 1–9 to fill, Backspace/0 to erase, arrows to move.
+  document.addEventListener('keydown', (e) => {
+    if ($('sudoku').hidden || !SU) return;
+    if (/^[1-9]$/.test(e.key)) enter(Number(e.key));
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') enter(0);
+    else {
+      const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key];
+      if (mv !== undefined && SU.sel >= 0) { const n = SU.sel + mv; if (n >= 0 && n < 81 && !(Math.abs(mv) === 1 && Math.floor(n / 9) !== Math.floor(SU.sel / 9))) { SU.sel = n; renderSudoku(); e.preventDefault(); } }
+    }
+  });
+
+  // ================= Recorded letter voice =================
+  const LETTER_AUDIO = (typeof TTLetterAudio === 'object' && TTLetterAudio) || {};
+  /** Stops any recorded clip that is playing. */
+  function stopClip() { if (clip) { try { clip.pause(); } catch (e) { /* ignore */ } clip = null; } }
+  /** Plays the recorded clip for a letter; returns false if there is none (then the device voice is used). */
+  function playLetter(L) {
+    stopClip();
+    const src = prefs.recorded !== false && LETTER_AUDIO[L];
+    if (!src) return false;
+    hush();
+    clearTimeout(sayTimer);
+    clip = new Audio(src);
+    clip.play().catch(() => { /* blocked until the next tap */ });
+    return true;
+  }
+  /** Says a Learn card: its recorded letter clip if it has one, else its animal sound, else the device voice. */
+  function speakCard(c) {
+    if (c.audio && playLetter(c.audio)) return;
+    stopClip();
+    if (c.sound) soundThenSay(c.sound, c.say); else say(c.say);
+  }
+
+  // ================= Learn =================
+  function renderLearnHub() {
+    const topics = TTLearn.topicsFor(ageGroup().id), cols = ['#d6338c', '#2f7de1', '#3bb273', '#f38a24', '#8e5bd6'];
+    $('learnHub').innerHTML = topics.map((t, i) => {
+      const pct = Math.round(TTLearn.progress(state.learn, t.id) * 100);
+      const art = typeof t.icon === 'string' ? `<span class="bigtxt">${t.icon}</span>` : ART.svg(t.icon);
+      return `<button class="hcard" data-lt="${t.id}"><span class="art" style="background:${cols[i % cols.length]}">${art}</span><b>${t.title}</b><small>${t.cards.length} cards${pct ? ` · ${pct}% seen` : ''}</small><span class="bar"><i style="width:${pct}%"></i></span></button>`;
+    }).join('') + (ageGroup().id === '6-8'
+      ? `<button class="hcard" data-open-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math: + − × ÷</b><small>Add, subtract, multiply and divide. Pick Easy, Medium, Hard or Super.</small></button>`
+      : '');
+  }
+  let LS = null; // { topic, i }
+  function openLearn(id) {
+    const topic = TTLearn.topicById(id);
+    if (!topic) return;
+    const seen = state.learn[id];
+    LS = { topic, i: Number.isInteger(seen) && seen < topic.cards.length - 1 ? seen + 1 : 0 };
+    $('lTitle').textContent = topic.title;
+    renderLearn();
+    show('learn');
+  }
+  /** Ten-frame style counting display (rows of five stars). */
+  const frames = (n) => `<div class="frames">${Array.from({ length: Math.ceil(n / 5) * 5 }, (_, k) => `<i>${k < n ? STAR() : ''}</i>`).join('')}</div>`;
+  function renderLearn() {
+    const c = LS.topic.cards[LS.i], n = LS.topic.cards.length;
+    const pics = [c.pic, c.pic2].filter(Boolean).map((p) => ART.svg(p)).join('');
+    const visual = c.count ? frames(c.count) : c.shape ? shapeSvg(c.shape, '#5568e8') : c.color && !c.pic ? `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${c.color}"/></svg>` : '';
+    const words = c.words ? `<div class="lwords">${c.words.map((w) => `<span>${w.replace(/[A-Z]{2,}/g, (m) => `<b>${m.toLowerCase()}</b>`)}</span>`).join('')}</div>` : '';
+    const action = c.action ? `<div class="laction"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5" fill="#3f9a58"/><path d="M12 8v7M12 10l-5-3M12 10l5-3M12 15l-4 6M12 15l4 6" stroke="#3f9a58" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>Move: ${c.action}</span></div>` : '';
+    const bigCls = c.big.length > 3 ? 'lbig word' : 'lbig';
+    $('lCard').innerHTML = `<div class="lcard" style="${c.color ? `background:${c.color}22` : ''}">
+      <div><div class="${bigCls}" style="${c.color ? `color:${c.color}` : ''}">${c.big}</div><p class="ltitle">${c.title || ''}</p>${c.sub ? `<p class="note" style="text-align:center">${c.sub}</p>` : ''}${words}</div>
+      <div><div class="lpics">${pics}${visual}</div>${action}</div></div>`;
+    $('lCount').textContent = `${LS.i + 1} / ${n}`;
+    $('lPrev').disabled = LS.i === 0;
+    $('lNext').disabled = LS.i === n - 1;
+    const r = TTLearn.markSeen(state.learn, LS.topic.id, LS.i);
+    state = { ...state, learn: r.learn, stars: state.stars + r.earned };
+    save(KEY, state);
+    if (r.earned) { $('starCount').textContent = state.stars; celebrate(true, $('learn'), 1); setTimeout(() => say(`You finished ${LS.topic.title}! Here is a star!`), 2500); }
+    speakCard(c);
+  }
+  $('learnHub').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-open-game]');
+    if (g) { openMath(); return; }
+    const b = e.target.closest('[data-lt]');
+    if (b) openLearn(b.dataset.lt);
+  });
+  $('lCard').addEventListener('click', (e) => { const c = LS && LS.topic.cards[LS.i]; if (c && c.sound && e.target.closest('.lpics')) TTSounds.play(c.sound); });
+  $('lPrev').addEventListener('click', () => { if (LS.i > 0) { LS.i--; renderLearn(); } });
+  $('lNext').addEventListener('click', () => { if (LS.i < LS.topic.cards.length - 1) { LS.i++; renderLearn(); } });
+  $('lSay').addEventListener('click', () => { if (LS) speakCard(LS.topic.cards[LS.i]); });
+  $('lClose').addEventListener('click', () => { stopClip(); backTo('learn'); });
+  document.addEventListener('keydown', (e) => {
+    if ($('learn').hidden || !LS) return;
+    if (e.key === 'ArrowRight') $('lNext').click();
+    if (e.key === 'ArrowLeft') $('lPrev').click();
+  });
+
+  // Read-only hooks for the automated browser test (they expose nothing a child could misuse).
+  window.__ttMemory = () => MS;
+  /** Test hook: the recorded narrator (ready, canSay). */
+  window.__ttNarr = NARR;
+  window.__ttClip = () => clip && { src: clip.src.slice(0, 22), paused: clip.paused, time: clip.currentTime };
+  window.__ttSudoku = () => SU && { solution: SU.solution, puzzle: SU.puzzle };
+
+  // Read-only hook for the automated browser test (lets it find the right card); exposes nothing else.
+  window.__ttRound = () => (S && S.rounds[S.i]) || null;
+  $('sayBtn').addEventListener('click', () => { if (S && S.rounds[S.i]) { const r = S.rounds[S.i]; r.sound ? soundThenSay(r.sound, r.speak || r.prompt) : say(r.speak || r.prompt); } });
+
+  renderHome();
+  if (!prefs.age) openAges();
+}
+</script>
+</body>
+</html>

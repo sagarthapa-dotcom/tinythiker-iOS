@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Tiny Thinkers app icon: a smiling star "thinker" with a thought bubble, on the game's sky blue. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9AD8EE"/>
+      <stop offset="1" stop-color="#5FB4DA"/>
+    </linearGradient>
+  </defs>
+  <rect id="bg" width="1024" height="1024" fill="url(#sky)"/>
+  <g id="fg">
+    <!-- grassy hill -->
+    <ellipse cx="512" cy="1010" rx="560" ry="190" fill="#6CC56F"/>
+    <!-- thought bubble -->
+    <circle cx="742" cy="248" r="92" fill="#fff"/>
+    <circle cx="640" cy="356" r="30" fill="#fff"/>
+    <circle cx="604" cy="404" r="17" fill="#fff"/>
+    <text x="742" y="285" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="112" text-anchor="middle" fill="#E8488F">?</text>
+    <!-- star body -->
+    <path d="M430 300 L489 448 L648 457 L525 559 L565 714 L430 628 L295 714 L335 559 L212 457 L371 448 Z"
+          fill="#FFD23F" stroke="#F2A900" stroke-width="22" stroke-linejoin="round"/>
+    <!-- face -->
+    <circle cx="390" cy="520" r="24" fill="#2B2D42"/>
+    <circle cx="470" cy="520" r="24" fill="#2B2D42"/>
+    <circle cx="398" cy="512" r="8" fill="#fff"/>
+    <circle cx="478" cy="512" r="8" fill="#fff"/>
+    <circle cx="352" cy="566" r="20" fill="#FF8FA3" opacity=".8"/>
+    <circle cx="508" cy="566" r="20" fill="#FF8FA3" opacity=".8"/>
+    <path d="M396 574 Q430 610 464 574" fill="none" stroke="#2B2D42" stroke-width="14" stroke-linecap="round"/>
+  </g>
+</svg>
