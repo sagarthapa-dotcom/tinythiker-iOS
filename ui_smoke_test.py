@@ -14,7 +14,7 @@ What it checks:
   7. Coloring book: gallery pages, fill, undo, crayon drawing, start-again, finish (star), saving.
   8. Brain teasers: all 10 games for every age group (cards per level, level badge).
   9. Games: a full Memory game and a full 9×9 Sudoku (hints, Check, Solution, Reveal); Early skills hidden for 6–8.
- 10. Learn: topics per age group; flashcards, a finished topic earns a star.
+ 10. Learn: topics per age group; flashcards, a finished topic earns a star; nursery rhymes for 2–3.
  11. The show/hide words button, and no sideways scrolling on a 360px phone.
 
 Run:  node build.js && python3 ui_smoke_test.py
@@ -96,7 +96,7 @@ def switch_course(page, course: str) -> None:
 
 
 def check_new_games(p, errors: list) -> None:
-    """Plays a full Math round and a word game, unlocks a section and opens About & contact."""
+    """Plays a full Math round, a word game and a Spelling bee game, unlocks a section and opens About & contact."""
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
     ctx.add_init_script("localStorage.setItem('tt-prefs-v1', JSON.stringify({voice:false,text:true,course:'learn',age:'6-8',grow:false}))")
@@ -132,6 +132,20 @@ def check_new_games(p, errors: list) -> None:
             k.click()
     assert not page.locator("#wEnd").is_hidden(), "word game ends"
     page.click("#wClose")
+    # Spelling bee (v1.2): spell five words from their mixed-up letters on Easy; the game ends with stars.
+    page.click("#tabs [data-c=games]"); page.click("[data-game=spell]")
+    page.click("[data-sbl='easy']")
+    for _ in range(5):
+        st = page.evaluate("window.__ttSpell()")
+        assert st["status"] == "playing" and sorted(st["tray"]) == sorted(st["word"]), st
+        used = set()
+        for ch in st["word"]:
+            k = next(i for i, t in enumerate(st["tray"]) if t == ch and i not in used)
+            used.add(k)
+            page.click(f"#sbTray [data-sbt='{k}']")
+        page.wait_for_timeout(2700)
+    assert not page.locator("#sbEnd").is_hidden() and "Hooray" in page.inner_text("#sbEnd"), "spelling game ends"
+    page.click("#sbClose")
     # Grown-ups: unlock a section; About shows the privacy note.
     page.focus("#parentBtn"); page.keyboard.press("Enter")
     page.click("[data-unlock=brain]")
@@ -497,6 +511,15 @@ def main() -> int:
             page.click("#lNext")
         assert "6 / 6" in page.inner_text("#lCount")
         assert int(page.inner_text("#starCount")) == stars0 + 1, "finishing a topic earns a star"
+        page.click("#lClose")
+        # Nursery rhymes (v1.2) are a Learn topic for 2–3: each card shows the verse line by line.
+        set_level(page, "1")
+        switch_course(page, "learn")
+        page.click("[data-lt=rhymes]")
+        verse = page.locator("#lCard .lrhyme p")
+        assert verse.count() >= 4 and verse.first.inner_text().startswith("Twinkle"), "rhyme verse shows"
+        assert "1 / 16" in page.inner_text("#lCount")
+        page.screenshot(path=str(SHOTS / "learn_rhymes.png"))
         page.click("#lClose")
         set_level(page, "3")
         switch_course(page, "learn")

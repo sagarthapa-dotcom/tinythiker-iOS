@@ -57,6 +57,11 @@ function collectLines() {
 
   // (The Games tab — Memory, Sudoku, Math and Words — is played without the voice, so it has no lines here.)
 
+  // Spelling bee (v1.2): Pip says each word with a sentence, spells it out, and shows it after two misses.
+  require('../spelling.js').lines().forEach(add);
+  // Single letters, said as each tile is placed in the Spelling bee.
+  'abcdefghijklmnopqrstuvwxyz'.split('').forEach(add);
+
   // Templated messages, expanded over the values they can take.
   for (let earned = 1; earned <= 3; earned++) {
     const s = earned > 1 ? 's' : '';

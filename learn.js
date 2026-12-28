@@ -117,13 +117,18 @@
   });
 
   /** Topics per age group (the same groups as the games). */
+  // Nursery rhymes (rhymes.js): in the browser it is inlined just before this file; in Node it is required.
+  const RHYMES = typeof module === 'object' && module.exports ? require('./rhymes.js') : self.TTRhymes;
+  const rhymeCards = RHYMES.cards();
+
   const TOPICS = {
     '2-3': [
       { id: 'abc', title: 'ABC', icon: 'ABC', cards: abcCards },
       { id: 'num10', title: 'Numbers 1–10', icon: '123', cards: numberCards(10) },
       { id: 'colours', title: 'Colours', icon: O('balloon', { color: '#f27eb0' }), cards: COLOR_CARDS },
       { id: 'shapes', title: 'Shapes', icon: { t: 'buddy', shape: 'triangle', color: '#5568e8' }, cards: SHAPE_CARDS },
-      { id: 'sounds', title: 'Animal sounds', icon: A('cow'), cards: SOUND_CARDS }
+      { id: 'sounds', title: 'Animal sounds', icon: A('cow'), cards: SOUND_CARDS },
+      { id: 'rhymes', title: 'Nursery rhymes', icon: O('star'), cards: rhymeCards }
     ],
     '4-5': [
       { id: 'phonics', title: 'Letter sounds A–Z', icon: 'Aa', cards: phonicsCards },

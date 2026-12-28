@@ -11,7 +11,9 @@
    PICTURE: the map of islands with progress rings, and in play, huge tappable shapes.
    COLOUR and TYPE: sea blue ground, sunny yellow support, coral accent; Baloo 2, round and friendly.
    LAYOUT: top bar → map (left/wide) + today & stickers (right); stacks on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#8fd8f2,#0f2238);--sea:light-dark(#6cc6ea,#173455);--sand:light-dark(#fff6dc,#1d2f4a);--card:light-dark(#ffffff,#22375a);--ink:light-dark(#1d2a44,#f4f1e6);--soft:light-dark(#5a6680,#b9c3d8);--sun:#ffd23f;--coral:#ff6b5b;--grass:#4cbf73}
+/* v1.2 colours come from the Figma design tokens (teeny-tiny-thinkers.tokens.json): sea and sand are the
+   1.0 island colours, softened; --soft is darkened so small text passes WCAG AA (4.5:1) on cards. */
+:root{color-scheme:light dark;--bg:light-dark(#8fd8f2,#0e1c2e);--sea:light-dark(#5cc3ea,#173455);--sand:light-dark(#fff4d6,#22385a);--card:light-dark(#ffffff,#1b2d47);--ink:light-dark(#1d2a44,#f4f1e6);--soft:light-dark(#4f5b73,#b9c3d8);--sun:#ffd23f;--coral:#ff6b5b;--grass:#3dba6a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -191,7 +193,9 @@ body.fs{overflow:hidden}
   .cbar{gap:6px}.cbar h2{font-size:20px}.cview .round{width:46px;height:46px}
   .tools{gap:6px;margin-bottom:6px}
   .tool{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;font-size:13px}.tool svg{width:22px;height:22px}
-  .palette{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,38px);grid-auto-columns:38px;gap:8px;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  /* v1.2: one row of 48 pt colours, swiped sideways, so the picture gets the height a second row took */
+  .palette{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:48px;grid-auto-columns:48px;gap:10px;overflow-x:auto;padding:6px 6px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .palette .sw{scroll-snap-align:start}
   .palette::-webkit-scrollbar{display:none}
   .custom{margin-top:2px}
 }
@@ -268,6 +272,17 @@ body.fs{overflow:hidden}
 .wword span{width:clamp(36px,10vw,60px);height:clamp(48px,13vw,76px);border-bottom:5px solid #1d2a44;display:grid;place-items:center;font-size:clamp(30px,8vw,48px);font-weight:800;text-transform:uppercase;background:#fffaf2;border-radius:10px 10px 0 0}
 .wword span.got{animation:pop .3s}.wword.lost span{color:#e8453c}
 .whints{justify-content:center}.wmean{text-align:center;font-size:20px;font-weight:700;background:#fff4cc;border-radius:16px;padding:10px 14px;max-width:560px;margin:10px auto}
+.sbslots{display:flex;justify-content:center;gap:8px;margin:22px auto 10px;flex-wrap:nowrap}
+.sbslots span{--w:min(calc((100vw - 60px) / var(--n) - 8px),72px);width:var(--w);height:calc(var(--w) * 1.15);border-radius:14px;display:grid;place-items:center;font-size:calc(var(--w) * .6);font-weight:800;background:#f3f8fb;box-shadow:inset 0 0 0 3px #d5e6ef;color:#1d2a44}
+.sbslots span.full{background:#e2eeff;box-shadow:none;color:#2f7de1}.sbslots span.next{box-shadow:inset 0 0 0 4px var(--sun)}
+.sbslots span.ok{background:#d6f5e1;color:#1e7a43}.sbslots span.bad{background:#ffe3df;color:#c2362a}.sbslots span.shown{background:#fff8e1;color:#1d2a44}
+.sbslots.shake{animation:shake .45s}
+.sbtray{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;max-width:620px;margin:16px auto 0;background:#fff4d6;border-radius:26px;padding:14px}
+.sbtray button{width:min(17vw,72px);aspect-ratio:1;border-radius:18px;background:#fff;color:#1d2a44;font-size:min(10vw,40px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.sbtray button:disabled{visibility:hidden}
+.sbask{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.lrhyme{margin:10px auto 0;text-align:center;font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.35}
+.lrhyme p{margin:0}
 .wkeys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;max-width:620px;margin:14px auto 0}
 .wkeys button{min-height:48px;border-radius:12px;background:#e2eeff;color:#1d2a44;font-size:22px;font-weight:800;text-transform:uppercase}
 .wkeys button.hit{background:#3bb273;color:#fff}.wkeys button.miss{background:#eee;color:#bbb;text-decoration:line-through}
@@ -457,6 +472,22 @@ body.fs{overflow:hidden}
   <p class="wmean" id="wMeanTxt" hidden></p>
   <div class="wkeys" id="wKeys" role="group" aria-label="Letters"></div>
   <div class="mend" id="wEnd" hidden></div>
+</main>
+
+<main class="view gview" id="spell" hidden aria-label="Spelling bee">
+  <div class="gbar">
+    <button class="round" id="sbClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Spelling bee</h2>
+    <span class="stat" id="sbCount"></span>
+  </div>
+  <div class="chips" id="sbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="sbask">
+    <button class="chipb" id="sbSay">🔊 Hear the word</button>
+    <button class="chipb" id="sbUndo">↶ Undo</button>
+  </div>
+  <div class="sbslots" id="sbSlots" aria-live="polite"></div>
+  <div class="sbtray" id="sbTray" role="group" aria-label="Letters to put in order"></div>
+  <div class="mend" id="sbEnd" hidden></div>
 </main>
 
 <main class="view gview" id="learn" hidden aria-label="Learn">
@@ -868,6 +899,15 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     sun: { name: 'sun', draw: (d) => Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5; return `<path d="M${r1(50 + 30 * Math.cos(a))} ${r1(50 + 30 * Math.sin(a))} L${r1(50 + 42 * Math.cos(a))} ${r1(50 + 42 * Math.sin(a))}" ${d.ln('#f48c06', 6)}/>`; }).join('') + `<circle cx="50" cy="50" r="24" ${d.p('#ffd60a')}/>` + eye(42, 47, 3.2) + eye(58, 47, 3.2) + `<path d="M42 57 q8 7 16 0" ${d.ln(DARK, 2.4)}/>` },
     van: { name: 'van', draw: (d) => d.shadow(50, 90, 42) + `<path d="M8 74 V40 Q8 30 18 30 H64 Q72 30 78 40 L90 54 V74 Z" ${d.p('#2a9d8f')}/><path d="M66 36 L80 54 H66 Z" ${d.p('#cfeefc')}/><rect x="16" y="38" width="20" height="14" rx="3" ${d.p('#cfeefc')}/><rect x="40" y="38" width="20" height="14" rx="3" ${d.p('#cfeefc')}/>` + [26, 72].map((x) => `<circle cx="${x}" cy="76" r="10" fill="${DARK}"/><circle cx="${x}" cy="76" r="4" ${d.p('#ccc')}/>`).join('') },
     yoyo: { name: 'yo-yo', draw: (d) => `<path d="M50 4 V30" ${d.ln('#6c757d', 2)}/><circle cx="50" cy="58" r="30" ${d.p('#f72585')}/><circle cx="50" cy="58" r="18" ${d.p('#ffd6e0')}/><circle cx="50" cy="58" r="5" ${d.p('#f72585')}/>` + d.shine(36, 42, 7, 4) },
+    // Nursery-rhyme pictures (v1.2). Kept here, not in OBJECTS, so the generated puzzles don't start using them.
+    spider: { name: 'spider', draw: (d) => [[-1, 30], [-1, 48], [-1, 64], [1, 30], [1, 48], [1, 64]].map(([s, y]) => `<path d="M${50 + s * 14} ${y + 8} Q${50 + s * 34} ${y - 10} ${50 + s * 42} ${y + 14}" ${d.ln(DARK, 4)}/>`).join('') + `<ellipse cx="50" cy="60" rx="20" ry="18" ${d.p('#7c5ce0')}/><circle cx="50" cy="38" r="13" ${d.p('#7c5ce0')}/>` + eye(45, 36, 3.2) + eye(55, 36, 3.2) },
+    boat: { name: 'boat', draw: (d) => `<path d="M6 80 Q50 92 94 80" ${d.ln('#2f7de1', 5)}/><path d="M12 60 H88 L76 80 H24 Z" ${d.p('#e8453c')}/><path d="M48 12 V60" ${d.ln('#7a4a20', 4)}/><path d="M52 14 L80 54 H52 Z" ${d.p('#fff')}/>` },
+    shoe: { name: 'shoe', draw: (d) => d.shadow(50, 88, 40) + `<path d="M12 76 C12 56 28 52 38 52 L50 34 L66 38 C70 54 80 60 90 66 V80 H12 Z" ${d.p('#f27eb0')}/><rect x="10" y="78" width="82" height="8" rx="4" ${d.p(DARK)}/><circle cx="56" cy="50" r="5" ${d.p('#f6c52b')}/>` },
+    candle: { name: 'candlestick', draw: (d) => `<ellipse cx="50" cy="88" rx="28" ry="7" ${d.p('#f6c52b')}/><rect x="40" y="38" width="20" height="50" rx="4" ${d.p('#fbf3e4')}/><path d="M50 10 q12 14 0 26 q-12 -12 0 -26z" ${d.p('#f38a24')}/><path d="M50 20 q5 7 0 12 q-5 -5 0 -12z" ${d.p('#f6c52b')}/>` },
+    pail: { name: 'pail', draw: (d) => d.shadow(50, 92, 30) + `<path d="M22 34 C22 4 78 4 78 34" ${d.ln(DARK, 3)}/><path d="M22 36 H78 L70 90 H30 Z" ${d.p('#2f7de1')}/><ellipse cx="50" cy="36" rx="28" ry="8" ${d.p('#9ed3f5')}/>` },
+    bun: { name: 'hot cross bun', draw: (d) => d.shadow(50, 88, 36) + `<ellipse cx="50" cy="60" rx="38" ry="28" ${d.p('#d9934a')}/><path d="M30 58 H70 M50 40 V76" ${d.ln('#fff4d6', 7)}/>` + d.shine(36, 48, 6, 4) },
+    moon: { name: 'moon', draw: (d) => `<path d="M62 10 A42 42 0 1 0 92 72 A34 34 0 1 1 62 10 Z" ${d.p('#ffe7a3')}/>` },
+    raincloud: { name: 'rain cloud', draw: (d) => [[30, 70], [46, 78], [62, 70], [38, 86], [56, 88]].map(([x, y]) => `<path d="M${x} ${y} q-4 7 0 10 q4 -3 0 -10z" ${d.p('#2f7de1')}/>`).join('') + `<path d="M18 60 Q8 60 10 48 Q12 36 26 38 Q30 22 48 24 Q64 20 70 36 Q86 34 88 48 Q90 60 78 60 Z" ${d.p('#b8c1cc')}/>` },
     zebra: { name: 'zebra', draw: (d) => `<path d="M30 30 L24 12 L38 24 Z M70 30 L76 12 L62 24 Z" ${d.p('#fff')}/><path d="M36 22 Q50 8 64 22" ${d.ln(DARK, 7)}/><path d="M30 30 Q30 18 50 18 Q70 18 70 30 L66 76 Q64 92 50 92 Q36 92 34 76 Z" ${d.p('#fff')}/>` + [30, 40, 50].map((y) => `<path d="M${33 + (y - 30) / 10} ${y} q8 4 0 8 M${67 - (y - 30) / 10} ${y} q-8 4 0 8" ${d.ln(DARK, 3)}/>`).join('') + `<ellipse cx="50" cy="80" rx="15" ry="11" ${d.p('#adb5bd')}/>` + eye(42, 44, 3.2) + eye(58, 44, 3.2) + `<circle cx="45" cy="80" r="2" fill="${DARK}"/><circle cx="55" cy="80" r="2" fill="${DARK}"/>` }
   };
 
@@ -3185,6 +3225,97 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 });
 
 /**
+ * Teeny-tiny Thinkers — Nursery rhymes: sixteen traditional rhymes (public domain), shown as Learn cards.
+ *
+ * Each rhyme is one card: its title in big letters, a picture, and the verse line by line. The narrator
+ * reads the title and then every line; TTVoice.phrases() splits the text at the line ends, so each line
+ * is spoken as its own phrase and the rhythm survives.
+ *
+ * Only the first verse of each rhyme is used, in its most common wording. The real recordings should
+ * ideally be sung; until then the recorded narrator or the device voice reads them.
+ *
+ * A rhyme is { id, title, lines: [...], pic: artSpec, pic2?: artSpec }.
+ *
+ * UMD: Node (tests) and browser (inlined before learn.js, which turns them into a topic).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTRhymes = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const O = (o, extra) => ({ t: 'obj', o, ...extra });
+  const A = (s, extra) => ({ t: 'animal', s, ...extra });
+  const X = (o) => ({ t: 'xobj', o });
+
+  /** The rhymes, in the order a small child usually meets them. */
+  const RHYMES = [
+    { id: 'twinkle', title: 'Twinkle, Twinkle, Little Star', pic: O('star'),
+      lines: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.'] },
+    { id: 'humpty', title: 'Humpty Dumpty', pic: O('egg'),
+      lines: ['Humpty Dumpty sat on a wall,', 'Humpty Dumpty had a great fall.', "All the king's horses and all the king's men", "Couldn't put Humpty together again."] },
+    { id: 'baa', title: 'Baa, Baa, Black Sheep', pic: A('sheep'),
+      lines: ['Baa, baa, black sheep,', 'Have you any wool?', 'Yes sir, yes sir,', 'Three bags full!', 'One for the master,', 'And one for the dame,', 'And one for the little boy', 'Who lives down the lane.'] },
+    { id: 'hickory', title: 'Hickory Dickory Dock', pic: O('clock'), pic2: A('mouse'),
+      lines: ['Hickory, dickory, dock,', 'The mouse ran up the clock.', 'The clock struck one,', 'The mouse ran down,', 'Hickory, dickory, dock.'] },
+    { id: 'jackjill', title: 'Jack and Jill', pic: X('pail'),
+      lines: ['Jack and Jill went up the hill', 'To fetch a pail of water.', 'Jack fell down and broke his crown,', 'And Jill came tumbling after.'] },
+    { id: 'mary', title: 'Mary Had a Little Lamb', pic: A('sheep', { baby: true }),
+      lines: ['Mary had a little lamb,', 'Its fleece was white as snow;', 'And everywhere that Mary went,', 'The lamb was sure to go.'] },
+    { id: 'rowboat', title: 'Row, Row, Row Your Boat', pic: X('boat'),
+      lines: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'] },
+    { id: 'diddle', title: 'Hey Diddle Diddle', pic: X('moon'), pic2: A('cow'),
+      lines: ['Hey diddle diddle,', 'The cat and the fiddle,', 'The cow jumped over the moon;', 'The little dog laughed', 'To see such sport,', 'And the dish ran away with the spoon.'] },
+    { id: 'muffet', title: 'Little Miss Muffet', pic: X('spider'),
+      lines: ['Little Miss Muffet', 'Sat on a tuffet,', 'Eating her curds and whey;', 'Along came a spider,', 'Who sat down beside her', 'And frightened Miss Muffet away.'] },
+    { id: 'itsy', title: 'Itsy Bitsy Spider', pic: X('spider'), pic2: X('raincloud'),
+      lines: ['The itsy bitsy spider', 'Climbed up the water spout.', 'Down came the rain', 'And washed the spider out.', 'Out came the sun', 'And dried up all the rain,', 'And the itsy bitsy spider', 'Climbed up the spout again.'] },
+    { id: 'rain', title: 'Rain, Rain, Go Away', pic: X('raincloud'), pic2: O('umbrella'),
+      lines: ['Rain, rain, go away,', 'Come again another day.', 'Little children want to play,', 'Rain, rain, go away.'] },
+    { id: 'buckle', title: 'One, Two, Buckle My Shoe', pic: X('shoe'),
+      lines: ['One, two, buckle my shoe;', 'Three, four, knock at the door;', 'Five, six, pick up sticks;', 'Seven, eight, lay them straight;', 'Nine, ten, a big fat hen.'] },
+    { id: 'buns', title: 'Hot Cross Buns', pic: X('bun'),
+      lines: ['Hot cross buns!', 'Hot cross buns!', 'One a penny, two a penny,', 'Hot cross buns!'] },
+    { id: 'patacake', title: 'Pat-a-Cake', pic: O('cupcake'),
+      lines: ["Pat-a-cake, pat-a-cake, baker's man,", 'Bake me a cake as fast as you can;', 'Roll it, and pat it, and mark it with a B,', 'And put it in the oven for baby and me.'] },
+    { id: 'nimble', title: 'Jack Be Nimble', pic: X('candle'),
+      lines: ['Jack be nimble,', 'Jack be quick,', 'Jack jump over', 'The candlestick.'] },
+    { id: 'bopeep', title: 'Little Bo-Peep', pic: A('sheep', { baby: true }), pic2: A('sheep'),
+      lines: ['Little Bo-Peep has lost her sheep,', "And doesn't know where to find them;", "Leave them alone, and they'll come home,", 'Wagging their tails behind them.'] }
+  ];
+
+  /**
+   * What the narrator reads for a rhyme: the title, then each line. A line that ends with a comma or a
+   * semicolon gets a full stop instead, so the voice pauses at every line end like a sung verse.
+   * @param {{title: string, lines: string[]}} rhyme
+   * @returns {string}
+   */
+  function readAloud(rhyme) {
+    const lines = rhyme.lines.map((l) => l.replace(/[,;:]$/, '.').replace(/([^.!?])$/, '$1.'));
+    return `${rhyme.title}. ${lines.join(' ')}`;
+  }
+
+  /**
+   * One Learn card for a rhyme. `lines` is shown under the picture; `say` is what the narrator reads.
+   * @param {object} rhyme
+   * @returns {{big: string, lines: string[], pic: object, pic2?: object, say: string, rhyme: string}}
+   */
+  function toCard(rhyme) {
+    const card = { big: rhyme.title, lines: rhyme.lines.slice(), pic: rhyme.pic, say: readAloud(rhyme), rhyme: rhyme.id };
+    if (rhyme.pic2) card.pic2 = rhyme.pic2;
+    return card;
+  }
+
+  /** All the rhymes as Learn cards, in order. */
+  const cards = () => RHYMES.map(toCard);
+
+  /** Finds a rhyme by id, or undefined. */
+  const byId = (id) => RHYMES.find((r) => r.id === id);
+
+  return { RHYMES, readAloud, toCard, cards, byId };
+});
+
+/**
  * Tiny Thinkers — Learn section: flashcard topics for each age group.
  *
  * Alphabet & phonics follow the format of the "A–Z main letter sounds with movements" lesson the parent
@@ -3303,13 +3434,18 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   });
 
   /** Topics per age group (the same groups as the games). */
+  // Nursery rhymes (rhymes.js): in the browser it is inlined just before this file; in Node it is required.
+  const RHYMES = typeof module === 'object' && module.exports ? require('./rhymes.js') : self.TTRhymes;
+  const rhymeCards = RHYMES.cards();
+
   const TOPICS = {
     '2-3': [
       { id: 'abc', title: 'ABC', icon: 'ABC', cards: abcCards },
       { id: 'num10', title: 'Numbers 1–10', icon: '123', cards: numberCards(10) },
       { id: 'colours', title: 'Colours', icon: O('balloon', { color: '#f27eb0' }), cards: COLOR_CARDS },
       { id: 'shapes', title: 'Shapes', icon: { t: 'buddy', shape: 'triangle', color: '#5568e8' }, cards: SHAPE_CARDS },
-      { id: 'sounds', title: 'Animal sounds', icon: A('cow'), cards: SOUND_CARDS }
+      { id: 'sounds', title: 'Animal sounds', icon: A('cow'), cards: SOUND_CARDS },
+      { id: 'rhymes', title: 'Nursery rhymes', icon: O('star'), cards: rhymeCards }
     ],
     '4-5': [
       { id: 'phonics', title: 'Letter sounds A–Z', icon: 'Aa', cards: phonicsCards },
@@ -3349,6 +3485,210 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   const progress = (learn, topicId) => { const t = topicById(topicId); return t && Number.isInteger(learn[topicId]) ? (learn[topicId] + 1) / t.cards.length : 0; };
 
   return { ALPHABET, TOPICS, topicsFor, topicById, markSeen, progress };
+});
+
+/**
+ * Teeny-tiny Thinkers — Spelling bee: Pip says a word and a sentence, the word's own letters appear
+ * mixed up, and the child taps them into the right order. Pure logic, no DOM.
+ *
+ * Levels: Easy (3 letters), Medium (4), Hard (5) and Hardest (7 to 9). A game is five words picked
+ * at random from the level's list, avoiding the words played most recently.
+ *
+ * Child-friendly on purpose: the tray holds exactly the word's letters (nothing to trick them), a
+ * letter can be taken back with Undo, the first wrong spelling just clears the word to try again, and
+ * the second shows the right spelling and reads it out, so every word ends with the child seeing it.
+ *
+ * Pattern: Reducer — every action returns a NEW state; the page only renders the state it holds.
+ *
+ * UMD: Node (tests) and browser (inlined).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTSpelling = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /** How many words make one game. */
+  const WORDS_PER_GAME = 5;
+  /** Wrong spellings allowed per word before the answer is shown. */
+  const TRIES = 2;
+
+  /** The four levels, easiest first. */
+  const LEVELS = [
+    { id: 'easy', title: 'Easy', blurb: '3-letter words like cat and sun' },
+    { id: 'medium', title: 'Medium', blurb: '4-letter words like frog and star' },
+    { id: 'hard', title: 'Hard', blurb: '5-letter words like apple and house' },
+    { id: 'hardest', title: 'Hardest', blurb: 'Long words like rainbow and penguin' }
+  ];
+
+  /** Starting level per age group (the Spelling bee is shown from 4–5 up). */
+  const DEFAULT_FOR_AGE = { '2-3': 'easy', '4-5': 'easy', '6-8': 'medium' };
+
+  /** The words, each with a sentence that gives its meaning without spelling it out. [word, sentence] */
+  const WORDS = {
+    easy: [
+      ['cat', 'The cat naps in the sun.'], ['dog', 'The dog can run fast.'], ['sun', 'The sun keeps us warm.'],
+      ['hat', 'Pip has a red hat.'], ['pig', 'The pig likes the mud.'], ['bus', 'We ride the bus to school.'],
+      ['cup', 'I drink milk from a cup.'], ['red', 'An apple can be red.'], ['bed', 'I sleep in my bed.'],
+      ['fox', 'The fox has a bushy tail.'], ['hen', 'The hen lays an egg.'], ['map', 'The map shows the way.']
+    ],
+    medium: [
+      ['frog', 'The frog can jump.'], ['fish', 'A fish swims in the sea.'], ['milk', 'I drink cold milk.'],
+      ['duck', 'The duck says quack.'], ['star', 'I see a star at night.'], ['tree', 'The bird sits in the tree.'],
+      ['ship', 'The ship sails on the sea.'], ['cake', 'We ate a birthday cake.'], ['jump', 'I can jump high.'],
+      ['rain', 'The rain makes puddles.'], ['bird', 'A bird can fly.'], ['moon', 'The moon shines at night.']
+    ],
+    hard: [
+      ['apple', 'I eat a green apple.'], ['house', 'We live in a blue house.'], ['happy', 'I feel happy today.'],
+      ['water', 'Plants need water to grow.'], ['train', 'The train goes choo choo.'], ['snake', 'The snake is long.'],
+      ['plant', 'We plant seeds in spring.'], ['smile', 'Pip has a big smile.'], ['cloud', 'A cloud floats in the sky.'],
+      ['horse', 'The horse can run fast.'], ['sheep', 'The sheep says baa.'], ['bread', 'We make toast from bread.']
+    ],
+    hardest: [
+      ['rainbow', 'A rainbow has many colours.'], ['elephant', 'The elephant has a long trunk.'],
+      ['butterfly', 'A butterfly has pretty wings.'], ['umbrella', 'Take an umbrella in the rain.'],
+      ['dinosaur', 'The dinosaur was very big.'], ['birthday', 'Today is my birthday.'],
+      ['pumpkin', 'We carve a big orange pumpkin.'], ['penguin', 'A penguin lives where it is cold.'],
+      ['balloon', 'The balloon floats up high.'], ['kitchen', 'We cook in the kitchen.'],
+      ['sandwich', 'I eat a sandwich for lunch.'], ['blanket', 'A warm blanket keeps me cosy.']
+    ]
+  };
+
+  /** A level by id; unknown ids fall back to Easy. */
+  const levelById = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+
+  /**
+   * Shuffles a copy of an array (Fisher–Yates) with the given random source.
+   * @param {Array} list
+   * @param {() => number} rng returns a number in [0, 1)
+   */
+  function shuffle(list, rng) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /**
+   * The word's letters in a random order that is never the word itself (a word like "sheep" still has
+   * other orders; a single-letter word, which no level uses, would come back as is).
+   * @param {string} word
+   * @param {() => number} rng
+   * @returns {string[]}
+   */
+  function scramble(word, rng) {
+    const letters = word.split('');
+    if (new Set(letters).size < 2) return letters;
+    for (let k = 0; k < 50; k++) {
+      const out = shuffle(letters, rng);
+      if (out.join('') !== word) return out;
+    }
+    return letters.slice(1).concat(letters[0]); // a rotation always differs when two letters differ
+  }
+
+  /**
+   * Picks a game's words, preferring ones not in `recent`, and builds the first word.
+   * @param {() => number} rng
+   * @param {string} levelId
+   * @param {string[]} [recent] words played lately, newest last
+   * @returns {object} game state
+   */
+  function newGame(rng, levelId, recent = []) {
+    const level = levelById(levelId);
+    const pool = WORDS[level.id];
+    const fresh = pool.filter(([w]) => !recent.includes(w));
+    const picked = shuffle(fresh.length >= WORDS_PER_GAME ? fresh : pool, rng).slice(0, WORDS_PER_GAME);
+    const words = picked.map(([word, sentence]) => ({ word, sentence, tray: scramble(word, rng) }));
+    return { level: level.id, words, i: 0, typed: [], tries: 0, misses: 0, firstTry: 0, status: 'playing' };
+  }
+
+  /** The word being spelled now. */
+  const current = (s) => s.words[s.i];
+
+  /**
+   * Taps tile `k` of the tray: its letter goes into the next empty slot. When every slot is full the
+   * word is checked: right → 'right'; wrong → 'wrong' (retry() clears the slots) or,
+   * on the last try, 'shown' with the answer.
+   * @param {object} s state
+   * @param {number} k tray index
+   * @returns {object} new state
+   */
+  function tap(s, k) {
+    const w = current(s);
+    if (s.status !== 'playing' || !w || k < 0 || k >= w.tray.length || s.typed.includes(k)) return s;
+    const typed = s.typed.concat(k);
+    if (typed.length < w.word.length) return { ...s, typed };
+    const spelled = typed.map((t) => w.tray[t]).join('');
+    if (spelled === w.word) {
+      return { ...s, typed, status: 'right', firstTry: s.firstTry + (s.tries === 0 ? 1 : 0) };
+    }
+    const tries = s.tries + 1;
+    return { ...s, typed, tries, misses: s.misses + 1, status: tries >= TRIES ? 'shown' : 'wrong' };
+  }
+
+  /** Takes back the last letter placed (only while spelling). */
+  function undo(s) {
+    if (s.status !== 'playing' || !s.typed.length) return s;
+    return { ...s, typed: s.typed.slice(0, -1) };
+  }
+
+  /** After a wrong spelling: clears the slots so the child can try again. */
+  function retry(s) {
+    if (s.status !== 'wrong') return s;
+    return { ...s, typed: [], status: 'playing' };
+  }
+
+  /** After a right or shown word: moves to the next word, or ends the game. */
+  function next(s) {
+    if (s.status !== 'right' && s.status !== 'shown') return s;
+    const i = s.i + 1;
+    if (i >= s.words.length) return { ...s, status: 'done' };
+    return { ...s, i, typed: [], tries: 0, status: 'playing' };
+  }
+
+  /**
+   * Which letter sits in each slot, and whether it is right (for colouring the slots after a check).
+   * @returns {{ch: string|null, ok: boolean|null}[]}
+   */
+  function slots(s) {
+    const w = current(s);
+    return w.word.split('').map((target, k) => {
+      if (s.status === 'shown') return { ch: target, ok: null };
+      const t = s.typed[k];
+      if (t === undefined) return { ch: null, ok: null };
+      const ch = w.tray[t];
+      return { ch, ok: s.status === 'playing' ? null : ch === target };
+    });
+  }
+
+  /** Stars for a finished game: 3 with at most one miss, 2 with up to three, else 1. */
+  const stars = (s) => (s.misses <= 1 ? 3 : s.misses <= 3 ? 2 : 1);
+
+  /** What Pip says for the current word: the word, a sentence with it, and the word again. */
+  const prompt = (s) => { const w = current(s); return `${w.word}. ${w.sentence} ${w.word}.`; };
+
+  /** What Pip says after a right spelling: the letters one by one, then the word. */
+  const spellOut = (word) => `${word.split('').join(', ')}. ${word}!`;
+
+  /** What Pip says when the answer is shown after the last try. */
+  const showLine = (word) => `This is how we spell ${word}: ${word.split('').join(', ')}.`;
+
+  /** Every line the Spelling bee can say (for the recorded narrator, tools/phrases.js). */
+  function lines() {
+    const out = ['Not quite. Try again!', 'Put the letters in order.'];
+    for (const list of Object.values(WORDS)) {
+      for (const [word, sentence] of list) out.push(`${word}. ${sentence} ${word}.`, spellOut(word), showLine(word));
+    }
+    for (const n of [1, 2, 3]) out.push(`Hooray! You got ${n} star${n > 1 ? 's' : ''}!`);
+    return out;
+  }
+
+  return {
+    LEVELS, WORDS, WORDS_PER_GAME, TRIES, DEFAULT_FOR_AGE, levelById, scramble, newGame, current,
+    tap, undo, retry, next, slots, stars, prompt, spellOut, showLine, lines
+  };
 });
 
 /**
@@ -4184,7 +4524,7 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
    * has a recording. Otherwise the most natural device voice (or the grown-up's choice), with a gentle pitch
    * and short phrases with small pauses instead of one long robotic sentence.
    */
-  /** The Games tab (Memory, Sudoku, Math, Words) is played without any voice. */
+  /** The Games tab (Memory, Sudoku, Math, Words) is played without any voice; the Spelling bee speaks, since it is a listening game. */
   const SILENT_VIEWS = ['memory', 'sudoku', 'math', 'words'];
   function say(text) {
     clearTimeout(sayTimer);
@@ -4297,9 +4637,9 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 
   // ---------- Views ----------
   /** Activities open full screen over the app (close button top-left); the rest are pages of the app. */
-  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words'];
+  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell'];
   function show(id) {
-    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words']) $(v).hidden = v !== id;
+    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell']) $(v).hidden = v !== id;
     document.body.classList.toggle('fs', FULL_SCREEN.includes(id)); // stops the page behind from scrolling
     if (FULL_SCREEN.includes(id)) $(id).scrollTop = 0;
     window.scrollTo(0, 0);
@@ -4755,14 +5095,15 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     $('gamesHub').innerHTML = `
       <button class="hcard" data-game="memory"><span class="art tiles">${ART.svg({ t: 'xobj', o: 'sun' }, 'style="width:62%;height:78%;background:#fff;border-radius:22px;padding:8%;transform:rotate(-6deg);box-shadow:0 6px 0 rgba(0,0,0,.15)"')}</span><b>Memory</b><small>Turn over two cards and find the pairs.${Object.keys(best).length ? ` Best: ${Math.min(...Object.values(best))} moves` : ''}</small></button>
       ${ageGroup().id === '2-3' ? '' : `<button class="hcard" data-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math</b><small>Add, subtract, multiply and divide. 4 levels.</small></button>
-      <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>`}
+      <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>
+      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>`}
       <button class="hcard" data-game="sudoku"><span class="art" style="background:#8e5bd6">${sudokuIcon()}</span><b>Sudoku</b><small>Classic 9 × 9 with 3 × 3 boxes. 5 levels, hints and solution.${sv && !sv.done ? ' Game in progress.' : ''}</small></button>`;
   }
   const sudokuIcon = () => `<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="10" fill="#fff"/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${8 + c * 26}" y="${8 + r * 26}" width="22" height="22" rx="4" fill="${(r + c) % 2 ? '#e2eeff' : '#fde3e3'}"/>`)).join('')}${[['5', 0, 0], ['3', 1, 1], ['9', 2, 2], ['1', 2, 0]].map(([n, r, c]) => `<text x="${19 + c * 26}" y="${26 + r * 26}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44" font-family="system-ui">${n}</text>`).join('')}</svg>`;
   $('gamesHub').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
     if (!b) return;
-    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords() })[b.dataset.game]();
+    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell() })[b.dataset.game]();
   });
 
   // ================= Math (add, subtract, multiply, divide) =================
@@ -4919,6 +5260,86 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     WS = TTWords.guess(WS, e.key);
     afterWordMove(e.key.toLowerCase());
   });
+  // ================= Spelling bee (v1.2) =================
+  /** Hub tile picture: three letter tiles with a bee-yellow background (hoisted for the hub). */
+  function spellIcon() { return `<svg viewBox="0 0 90 90">${[['T', 8], ['C', 34], ['A', 60]].map(([c, x], k) => `<rect x="${x}" y="${28 + (k % 2) * 8}" width="22" height="26" rx="6" fill="#fff"/><text x="${x + 11}" y="${48 + (k % 2) * 8}" font-size="20" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${c}</text>`).join('')}<path d="M20 70 Q45 58 70 70" fill="none" stroke="#1d2a44" stroke-width="4" stroke-linecap="round"/></svg>`; }
+  let SB = null, sbTimer = null;
+  /**
+   * Starts a Spelling bee game: five words at the chosen level (remembered; first time from the age group),
+   * avoiding the last fifteen words played.
+   * @param {string} [level] 'easy' | 'medium' | 'hard' | 'hardest'
+   */
+  function openSpell(level) {
+    clearTimeout(sbTimer);
+    prefs.spellLevel = level || prefs.spellLevel || TTSpelling.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    const recent = state.games.spellRecent || [];
+    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent);
+    state = { ...state, games: { ...state.games, spellRecent: [...SB.words.map((w) => w.word), ...recent].slice(0, 15) } };
+    save(KEY, state);
+    $('sbLevels').innerHTML = TTSpelling.LEVELS.map((l) => `<button class="chipb" data-sbl="${l.id}" aria-pressed="${l.id === SB.level}">${l.title}</button>`).join('');
+    $('sbEnd').hidden = true;
+    show('spell');
+    renderSpell(true);
+  }
+  /** True while a Spelling bee game is on screen (timers check this so nothing runs after leaving). */
+  const spellOpen = () => !!SB && !$('spell').hidden;
+  /** Draws the slots and the letter tray; says the word when a new one starts. */
+  function renderSpell(newWord) {
+    const w = TTSpelling.current(SB), cells = TTSpelling.slots(SB);
+    $('sbCount').textContent = `${SB.i + 1} / ${SB.words.length}`;
+    const box = $('sbSlots');
+    box.style.setProperty('--n', w.word.length);
+    box.className = `sbslots${SB.status === 'wrong' ? ' shake' : ''}`;
+    box.innerHTML = cells.map((c, k) => {
+      const cls = SB.status === 'shown' ? 'full shown' : c.ok === true ? 'full ok' : c.ok === false ? 'full bad' : c.ch ? 'full' : k === SB.typed.length ? 'next' : '';
+      return `<span class="${cls}" aria-label="${c.ch || 'empty'}">${c.ch || ''}</span>`;
+    }).join('');
+    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
+    $('sbUndo').disabled = SB.status !== 'playing' || !SB.typed.length;
+    if (newWord) say(TTSpelling.prompt(SB));
+  }
+  /** After each tap: right → spell it out and move on; wrong → let them try again; shown → read the answer. */
+  function afterSpellTap(letter) {
+    renderSpell(false);
+    const w = TTSpelling.current(SB);
+    if (SB.status === 'playing') { say(letter); return; }
+    if (SB.status === 'wrong') {
+      say('Not quite. Try again!');
+      sbTimer = setTimeout(() => { if (!spellOpen()) return; SB = TTSpelling.retry(SB); renderSpell(false); }, 1100);
+      return;
+    }
+    say(SB.status === 'right' ? TTSpelling.spellOut(w.word) : TTSpelling.showLine(w.word));
+    sbTimer = setTimeout(() => {
+      if (!spellOpen()) return; // the child left (Close or the Back button) before the next word
+      SB = TTSpelling.next(SB);
+      if (SB.status === 'done') endSpell(); else renderSpell(true);
+    }, SB.status === 'right' ? 2400 : 3600);
+  }
+  /** End of a game: stars, then Play again. */
+  function endSpell() {
+    const earned = TTSpelling.stars(SB);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('spell'), earned);
+    $('sbEnd').hidden = false;
+    $('sbEnd').innerHTML = `<h3>Hooray!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="sbAgain">Play again</button></div>`;
+    say(`Hooray! You got ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('sbTray').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sbt]');
+    if (!b || !SB || SB.status !== 'playing') return;
+    const k = Number(b.dataset.sbt);
+    SB = TTSpelling.tap(SB, k);
+    afterSpellTap(TTSpelling.current(SB).tray[k]);
+  });
+  $('sbUndo').addEventListener('click', () => { if (SB) { SB = TTSpelling.undo(SB); renderSpell(false); } });
+  $('sbSay').addEventListener('click', () => { if (SB && SB.status !== 'done') say(TTSpelling.prompt(SB)); });
+  $('sbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-sbl]'); if (b) openSpell(b.dataset.sbl); });
+  $('sbEnd').addEventListener('click', (e) => { if (e.target.closest('#sbAgain')) openSpell(SB.level); });
+  $('sbClose').addEventListener('click', () => { clearTimeout(sbTimer); hush(); SB = null; backFromGame(); });
+
   /** Closing Math or Words returns to where they were opened from (Learn or Games). */
   function backFromGame() { renderHome(); }
 
@@ -5142,7 +5563,7 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     const action = c.action ? `<div class="laction"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5" fill="#3f9a58"/><path d="M12 8v7M12 10l-5-3M12 10l5-3M12 15l-4 6M12 15l4 6" stroke="#3f9a58" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>Move: ${c.action}</span></div>` : '';
     const bigCls = c.big.length > 3 ? 'lbig word' : 'lbig';
     $('lCard').innerHTML = `<div class="lcard" style="${c.color ? `background:${c.color}22` : ''}">
-      <div><div class="${bigCls}" style="${c.color ? `color:${c.color}` : ''}">${c.big}</div><p class="ltitle">${c.title || ''}</p>${c.sub ? `<p class="note" style="text-align:center">${c.sub}</p>` : ''}${words}</div>
+      <div><div class="${bigCls}" style="${c.color ? `color:${c.color}` : ''}">${c.big}</div><p class="ltitle">${c.title || ''}</p>${c.sub ? `<p class="note" style="text-align:center">${c.sub}</p>` : ''}${words}${c.lines ? `<div class="lrhyme">${c.lines.map((l) => `<p>${l}</p>`).join('')}</div>` : ''}</div>
       <div><div class="lpics">${pics}${visual}</div>${action}</div></div>`;
     $('lCount').textContent = `${LS.i + 1} / ${n}`;
     $('lPrev').disabled = LS.i === 0;
@@ -5176,6 +5597,8 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   window.__ttNarr = NARR;
   window.__ttClip = () => clip && { src: clip.src.slice(0, 22), paused: clip.paused, time: clip.currentTime };
   window.__ttSudoku = () => SU && { solution: SU.solution, puzzle: SU.puzzle };
+  /** Test hook: the Spelling bee's current word and tray (read-only copy). */
+  window.__ttSpell = () => SB && { word: TTSpelling.current(SB).word, tray: TTSpelling.current(SB).tray.slice(), status: SB.status };
 
   // Read-only hook for the automated browser test (lets it find the right card); exposes nothing else.
   window.__ttRound = () => (S && S.rounds[S.i]) || null;

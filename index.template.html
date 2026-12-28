@@ -11,7 +11,9 @@
    PICTURE: the map of islands with progress rings, and in play, huge tappable shapes.
    COLOUR and TYPE: sea blue ground, sunny yellow support, coral accent; Baloo 2, round and friendly.
    LAYOUT: top bar → map (left/wide) + today & stickers (right); stacks on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#8fd8f2,#0f2238);--sea:light-dark(#6cc6ea,#173455);--sand:light-dark(#fff6dc,#1d2f4a);--card:light-dark(#ffffff,#22375a);--ink:light-dark(#1d2a44,#f4f1e6);--soft:light-dark(#5a6680,#b9c3d8);--sun:#ffd23f;--coral:#ff6b5b;--grass:#4cbf73}
+/* v1.2 colours come from the Figma design tokens (teeny-tiny-thinkers.tokens.json): sea and sand are the
+   1.0 island colours, softened; --soft is darkened so small text passes WCAG AA (4.5:1) on cards. */
+:root{color-scheme:light dark;--bg:light-dark(#8fd8f2,#0e1c2e);--sea:light-dark(#5cc3ea,#173455);--sand:light-dark(#fff4d6,#22385a);--card:light-dark(#ffffff,#1b2d47);--ink:light-dark(#1d2a44,#f4f1e6);--soft:light-dark(#4f5b73,#b9c3d8);--sun:#ffd23f;--coral:#ff6b5b;--grass:#3dba6a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -191,7 +193,9 @@ body.fs{overflow:hidden}
   .cbar{gap:6px}.cbar h2{font-size:20px}.cview .round{width:46px;height:46px}
   .tools{gap:6px;margin-bottom:6px}
   .tool{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;font-size:13px}.tool svg{width:22px;height:22px}
-  .palette{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,38px);grid-auto-columns:38px;gap:8px;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  /* v1.2: one row of 48 pt colours, swiped sideways, so the picture gets the height a second row took */
+  .palette{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:48px;grid-auto-columns:48px;gap:10px;overflow-x:auto;padding:6px 6px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .palette .sw{scroll-snap-align:start}
   .palette::-webkit-scrollbar{display:none}
   .custom{margin-top:2px}
 }
@@ -268,6 +272,17 @@ body.fs{overflow:hidden}
 .wword span{width:clamp(36px,10vw,60px);height:clamp(48px,13vw,76px);border-bottom:5px solid #1d2a44;display:grid;place-items:center;font-size:clamp(30px,8vw,48px);font-weight:800;text-transform:uppercase;background:#fffaf2;border-radius:10px 10px 0 0}
 .wword span.got{animation:pop .3s}.wword.lost span{color:#e8453c}
 .whints{justify-content:center}.wmean{text-align:center;font-size:20px;font-weight:700;background:#fff4cc;border-radius:16px;padding:10px 14px;max-width:560px;margin:10px auto}
+.sbslots{display:flex;justify-content:center;gap:8px;margin:22px auto 10px;flex-wrap:nowrap}
+.sbslots span{--w:min(calc((100vw - 60px) / var(--n) - 8px),72px);width:var(--w);height:calc(var(--w) * 1.15);border-radius:14px;display:grid;place-items:center;font-size:calc(var(--w) * .6);font-weight:800;background:#f3f8fb;box-shadow:inset 0 0 0 3px #d5e6ef;color:#1d2a44}
+.sbslots span.full{background:#e2eeff;box-shadow:none;color:#2f7de1}.sbslots span.next{box-shadow:inset 0 0 0 4px var(--sun)}
+.sbslots span.ok{background:#d6f5e1;color:#1e7a43}.sbslots span.bad{background:#ffe3df;color:#c2362a}.sbslots span.shown{background:#fff8e1;color:#1d2a44}
+.sbslots.shake{animation:shake .45s}
+.sbtray{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;max-width:620px;margin:16px auto 0;background:#fff4d6;border-radius:26px;padding:14px}
+.sbtray button{width:min(17vw,72px);aspect-ratio:1;border-radius:18px;background:#fff;color:#1d2a44;font-size:min(10vw,40px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.sbtray button:disabled{visibility:hidden}
+.sbask{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.lrhyme{margin:10px auto 0;text-align:center;font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.35}
+.lrhyme p{margin:0}
 .wkeys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;max-width:620px;margin:14px auto 0}
 .wkeys button{min-height:48px;border-radius:12px;background:#e2eeff;color:#1d2a44;font-size:22px;font-weight:800;text-transform:uppercase}
 .wkeys button.hit{background:#3bb273;color:#fff}.wkeys button.miss{background:#eee;color:#bbb;text-decoration:line-through}
@@ -459,6 +474,22 @@ body.fs{overflow:hidden}
   <div class="mend" id="wEnd" hidden></div>
 </main>
 
+<main class="view gview" id="spell" hidden aria-label="Spelling bee">
+  <div class="gbar">
+    <button class="round" id="sbClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Spelling bee</h2>
+    <span class="stat" id="sbCount"></span>
+  </div>
+  <div class="chips" id="sbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="sbask">
+    <button class="chipb" id="sbSay">🔊 Hear the word</button>
+    <button class="chipb" id="sbUndo">↶ Undo</button>
+  </div>
+  <div class="sbslots" id="sbSlots" aria-live="polite"></div>
+  <div class="sbtray" id="sbTray" role="group" aria-label="Letters to put in order"></div>
+  <div class="mend" id="sbEnd" hidden></div>
+</main>
+
 <main class="view gview" id="learn" hidden aria-label="Learn">
   <div class="gbar">
     <button class="round" id="lClose" aria-label="Back to Learn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -598,7 +629,7 @@ body.fs{overflow:hidden}
    * has a recording. Otherwise the most natural device voice (or the grown-up's choice), with a gentle pitch
    * and short phrases with small pauses instead of one long robotic sentence.
    */
-  /** The Games tab (Memory, Sudoku, Math, Words) is played without any voice. */
+  /** The Games tab (Memory, Sudoku, Math, Words) is played without any voice; the Spelling bee speaks, since it is a listening game. */
   const SILENT_VIEWS = ['memory', 'sudoku', 'math', 'words'];
   function say(text) {
     clearTimeout(sayTimer);
@@ -711,9 +742,9 @@ body.fs{overflow:hidden}
 
   // ---------- Views ----------
   /** Activities open full screen over the app (close button top-left); the rest are pages of the app. */
-  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words'];
+  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell'];
   function show(id) {
-    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words']) $(v).hidden = v !== id;
+    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell']) $(v).hidden = v !== id;
     document.body.classList.toggle('fs', FULL_SCREEN.includes(id)); // stops the page behind from scrolling
     if (FULL_SCREEN.includes(id)) $(id).scrollTop = 0;
     window.scrollTo(0, 0);
@@ -1169,14 +1200,15 @@ body.fs{overflow:hidden}
     $('gamesHub').innerHTML = `
       <button class="hcard" data-game="memory"><span class="art tiles">${ART.svg({ t: 'xobj', o: 'sun' }, 'style="width:62%;height:78%;background:#fff;border-radius:22px;padding:8%;transform:rotate(-6deg);box-shadow:0 6px 0 rgba(0,0,0,.15)"')}</span><b>Memory</b><small>Turn over two cards and find the pairs.${Object.keys(best).length ? ` Best: ${Math.min(...Object.values(best))} moves` : ''}</small></button>
       ${ageGroup().id === '2-3' ? '' : `<button class="hcard" data-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math</b><small>Add, subtract, multiply and divide. 4 levels.</small></button>
-      <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>`}
+      <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>
+      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>`}
       <button class="hcard" data-game="sudoku"><span class="art" style="background:#8e5bd6">${sudokuIcon()}</span><b>Sudoku</b><small>Classic 9 × 9 with 3 × 3 boxes. 5 levels, hints and solution.${sv && !sv.done ? ' Game in progress.' : ''}</small></button>`;
   }
   const sudokuIcon = () => `<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="10" fill="#fff"/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${8 + c * 26}" y="${8 + r * 26}" width="22" height="22" rx="4" fill="${(r + c) % 2 ? '#e2eeff' : '#fde3e3'}"/>`)).join('')}${[['5', 0, 0], ['3', 1, 1], ['9', 2, 2], ['1', 2, 0]].map(([n, r, c]) => `<text x="${19 + c * 26}" y="${26 + r * 26}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44" font-family="system-ui">${n}</text>`).join('')}</svg>`;
   $('gamesHub').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
     if (!b) return;
-    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords() })[b.dataset.game]();
+    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell() })[b.dataset.game]();
   });
 
   // ================= Math (add, subtract, multiply, divide) =================
@@ -1333,6 +1365,86 @@ body.fs{overflow:hidden}
     WS = TTWords.guess(WS, e.key);
     afterWordMove(e.key.toLowerCase());
   });
+  // ================= Spelling bee (v1.2) =================
+  /** Hub tile picture: three letter tiles with a bee-yellow background (hoisted for the hub). */
+  function spellIcon() { return `<svg viewBox="0 0 90 90">${[['T', 8], ['C', 34], ['A', 60]].map(([c, x], k) => `<rect x="${x}" y="${28 + (k % 2) * 8}" width="22" height="26" rx="6" fill="#fff"/><text x="${x + 11}" y="${48 + (k % 2) * 8}" font-size="20" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${c}</text>`).join('')}<path d="M20 70 Q45 58 70 70" fill="none" stroke="#1d2a44" stroke-width="4" stroke-linecap="round"/></svg>`; }
+  let SB = null, sbTimer = null;
+  /**
+   * Starts a Spelling bee game: five words at the chosen level (remembered; first time from the age group),
+   * avoiding the last fifteen words played.
+   * @param {string} [level] 'easy' | 'medium' | 'hard' | 'hardest'
+   */
+  function openSpell(level) {
+    clearTimeout(sbTimer);
+    prefs.spellLevel = level || prefs.spellLevel || TTSpelling.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    const recent = state.games.spellRecent || [];
+    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent);
+    state = { ...state, games: { ...state.games, spellRecent: [...SB.words.map((w) => w.word), ...recent].slice(0, 15) } };
+    save(KEY, state);
+    $('sbLevels').innerHTML = TTSpelling.LEVELS.map((l) => `<button class="chipb" data-sbl="${l.id}" aria-pressed="${l.id === SB.level}">${l.title}</button>`).join('');
+    $('sbEnd').hidden = true;
+    show('spell');
+    renderSpell(true);
+  }
+  /** True while a Spelling bee game is on screen (timers check this so nothing runs after leaving). */
+  const spellOpen = () => !!SB && !$('spell').hidden;
+  /** Draws the slots and the letter tray; says the word when a new one starts. */
+  function renderSpell(newWord) {
+    const w = TTSpelling.current(SB), cells = TTSpelling.slots(SB);
+    $('sbCount').textContent = `${SB.i + 1} / ${SB.words.length}`;
+    const box = $('sbSlots');
+    box.style.setProperty('--n', w.word.length);
+    box.className = `sbslots${SB.status === 'wrong' ? ' shake' : ''}`;
+    box.innerHTML = cells.map((c, k) => {
+      const cls = SB.status === 'shown' ? 'full shown' : c.ok === true ? 'full ok' : c.ok === false ? 'full bad' : c.ch ? 'full' : k === SB.typed.length ? 'next' : '';
+      return `<span class="${cls}" aria-label="${c.ch || 'empty'}">${c.ch || ''}</span>`;
+    }).join('');
+    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
+    $('sbUndo').disabled = SB.status !== 'playing' || !SB.typed.length;
+    if (newWord) say(TTSpelling.prompt(SB));
+  }
+  /** After each tap: right → spell it out and move on; wrong → let them try again; shown → read the answer. */
+  function afterSpellTap(letter) {
+    renderSpell(false);
+    const w = TTSpelling.current(SB);
+    if (SB.status === 'playing') { say(letter); return; }
+    if (SB.status === 'wrong') {
+      say('Not quite. Try again!');
+      sbTimer = setTimeout(() => { if (!spellOpen()) return; SB = TTSpelling.retry(SB); renderSpell(false); }, 1100);
+      return;
+    }
+    say(SB.status === 'right' ? TTSpelling.spellOut(w.word) : TTSpelling.showLine(w.word));
+    sbTimer = setTimeout(() => {
+      if (!spellOpen()) return; // the child left (Close or the Back button) before the next word
+      SB = TTSpelling.next(SB);
+      if (SB.status === 'done') endSpell(); else renderSpell(true);
+    }, SB.status === 'right' ? 2400 : 3600);
+  }
+  /** End of a game: stars, then Play again. */
+  function endSpell() {
+    const earned = TTSpelling.stars(SB);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('spell'), earned);
+    $('sbEnd').hidden = false;
+    $('sbEnd').innerHTML = `<h3>Hooray!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="sbAgain">Play again</button></div>`;
+    say(`Hooray! You got ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('sbTray').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sbt]');
+    if (!b || !SB || SB.status !== 'playing') return;
+    const k = Number(b.dataset.sbt);
+    SB = TTSpelling.tap(SB, k);
+    afterSpellTap(TTSpelling.current(SB).tray[k]);
+  });
+  $('sbUndo').addEventListener('click', () => { if (SB) { SB = TTSpelling.undo(SB); renderSpell(false); } });
+  $('sbSay').addEventListener('click', () => { if (SB && SB.status !== 'done') say(TTSpelling.prompt(SB)); });
+  $('sbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-sbl]'); if (b) openSpell(b.dataset.sbl); });
+  $('sbEnd').addEventListener('click', (e) => { if (e.target.closest('#sbAgain')) openSpell(SB.level); });
+  $('sbClose').addEventListener('click', () => { clearTimeout(sbTimer); hush(); SB = null; backFromGame(); });
+
   /** Closing Math or Words returns to where they were opened from (Learn or Games). */
   function backFromGame() { renderHome(); }
 
@@ -1556,7 +1668,7 @@ body.fs{overflow:hidden}
     const action = c.action ? `<div class="laction"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5" fill="#3f9a58"/><path d="M12 8v7M12 10l-5-3M12 10l5-3M12 15l-4 6M12 15l4 6" stroke="#3f9a58" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>Move: ${c.action}</span></div>` : '';
     const bigCls = c.big.length > 3 ? 'lbig word' : 'lbig';
     $('lCard').innerHTML = `<div class="lcard" style="${c.color ? `background:${c.color}22` : ''}">
-      <div><div class="${bigCls}" style="${c.color ? `color:${c.color}` : ''}">${c.big}</div><p class="ltitle">${c.title || ''}</p>${c.sub ? `<p class="note" style="text-align:center">${c.sub}</p>` : ''}${words}</div>
+      <div><div class="${bigCls}" style="${c.color ? `color:${c.color}` : ''}">${c.big}</div><p class="ltitle">${c.title || ''}</p>${c.sub ? `<p class="note" style="text-align:center">${c.sub}</p>` : ''}${words}${c.lines ? `<div class="lrhyme">${c.lines.map((l) => `<p>${l}</p>`).join('')}</div>` : ''}</div>
       <div><div class="lpics">${pics}${visual}</div>${action}</div></div>`;
     $('lCount').textContent = `${LS.i + 1} / ${n}`;
     $('lPrev').disabled = LS.i === 0;
@@ -1590,6 +1702,8 @@ body.fs{overflow:hidden}
   window.__ttNarr = NARR;
   window.__ttClip = () => clip && { src: clip.src.slice(0, 22), paused: clip.paused, time: clip.currentTime };
   window.__ttSudoku = () => SU && { solution: SU.solution, puzzle: SU.puzzle };
+  /** Test hook: the Spelling bee's current word and tray (read-only copy). */
+  window.__ttSpell = () => SB && { word: TTSpelling.current(SB).word, tray: TTSpelling.current(SB).tray.slice(), status: SB.status };
 
   // Read-only hook for the automated browser test (lets it find the right card); exposes nothing else.
   window.__ttRound = () => (S && S.rounds[S.i]) || null;
