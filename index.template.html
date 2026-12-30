@@ -91,6 +91,7 @@ h1,h2{margin:0;line-height:1.05;font-weight:800}
     <div class="book" id="book" hidden></div>
     <div class="hub" id="gamesHub" hidden></div>
     <div class="hub" id="learnHub" hidden></div>
+    <div class="hub rhub" id="readHub" hidden></div>
   </section>
   <aside class="side">
     <section class="panel"><h2>Today's games</h2><div id="tasks"></div></section>
@@ -280,6 +281,46 @@ body.fs{overflow:hidden}
 .sbtray{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;max-width:620px;margin:16px auto 0;background:#fff4d6;border-radius:26px;padding:14px}
 .sbtray button{width:min(17vw,72px);aspect-ratio:1;border-radius:18px;background:#fff;color:#1d2a44;font-size:min(10vw,40px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .sbtray button:disabled{visibility:hidden}
+/* ---- what's in the box ---- */
+.mbstage{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+.mbbox{width:clamp(150px,30vw,230px);aspect-ratio:1;position:relative}
+.mbbox svg.box{width:100%;height:100%}
+.mbbox .inside{position:absolute;left:20%;top:12%;width:60%;height:60%;display:grid;place-items:center}
+.mbbox .inside svg{width:100%;height:100%}
+.mbbox .inside.shadow svg{filter:brightness(0);opacity:.75}
+.mbbox.wobble{animation:shake .5s}
+.mbbox .lid{transition:transform .5s;transform-origin:20% 30%}
+.mbclues{flex:1 1 260px;max-width:460px}
+.mbclues ol{margin:0 0 10px;padding-left:1.4em;font-size:clamp(18px,2.6vw,24px);font-weight:800;color:#1d2a44}
+.mbclues li{margin:4px 0}.mbclues li:last-child{color:#2f7de1}
+.mbclues li.peek{color:#8e5bd6;list-style:none;margin-left:-1.2em}
+.mbopts .ropt.tried{opacity:.3;filter:grayscale(1)}
+/* ---- maze ---- */
+.mzbox{display:flex;justify-content:center;margin-top:8px}
+#mzSvg{width:min(94vw,640px,calc(62vh * var(--ar,1)));height:auto;background:#fff4d6;border-radius:22px;touch-action:none}
+#mzSvg.bump{animation:shake .35s}
+.mzpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-areas:". up ." "left hint right" ". down .";gap:8px;justify-content:center;margin:12px auto 0}
+.mzk{width:64px;height:64px;border-radius:20px;background:#2f7de1;color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mzk svg{width:34px;height:34px}
+.mzk.up{grid-area:up}.mzk.left{grid-area:left}.mzk.right{grid-area:right}.mzk.down{grid-area:down}
+.mzk.hint{grid-area:hint;background:#ffd23f;color:#1d2a44;font-weight:800;font-size:16px}
+.mzk.glow{outline:5px solid #10b981;outline-offset:2px}
+/* ---- word search ---- */
+.wshint{text-align:center;font-weight:700;color:#4f5b73;margin:8px 0 0}
+.wsplay{display:flex;gap:clamp(10px,2.5vw,24px);justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.wsgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(94vw,560px);background:#fff4d6;border-radius:22px;padding:10px;touch-action:manipulation}
+.wsgrid button{aspect-ratio:1;min-width:0;min-height:30px;border-radius:10px;background:#fff;color:#1d2a44;font-weight:800;font-size:clamp(16px,calc(64vw / var(--n)),34px);padding:0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.wsgrid button.sel{background:#1d2a44;color:#fff;animation:rpulse 1.2s ease-in-out infinite}
+.wsgrid button.miss{animation:shake .4s}
+.wslist{list-style:none;margin:0;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;min-width:min(94vw,280px);flex:1 1 220px;max-width:340px}
+.wslist li{display:flex;align-items:center;gap:8px;background:#fff7e8;border-radius:16px;padding:6px 10px;font-weight:800;font-size:20px;text-transform:uppercase;min-height:48px}
+.wslist li svg{width:38px;height:38px;flex:none}
+.wslist li.found{background:#d1fae5;text-decoration:line-through;text-decoration-thickness:3px;color:#4f5b73}
+.wsgrid button.f0{background:#fde68a}.wsgrid button.f1{background:#bfdbfe}.wsgrid button.f2{background:#bbf7d0}.wsgrid button.f3{background:#fbcfe8}
+.wsgrid button.f4{background:#ddd6fe}.wsgrid button.f5{background:#fed7aa}.wsgrid button.f6{background:#a5f3fc}.wsgrid button.f7{background:#fecaca}
+/* No-letters mode: a full a–z keyboard with smaller keys. */
+.sbtray.kbd{gap:6px;max-width:660px;padding:10px}
+.sbtray.kbd button{width:min(11vw,54px);font-size:min(7vw,28px);border-radius:14px}
 .sbask{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .lrhyme{margin:10px auto 0;text-align:center;font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.35}
 .lrhyme p{margin:0}
@@ -481,6 +522,7 @@ body.fs{overflow:hidden}
     <span class="stat" id="sbCount"></span>
   </div>
   <div class="chips" id="sbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="chips" id="sbModes" role="group" aria-label="Letters" style="margin-top:6px"></div>
   <div class="sbask">
     <button class="chipb" id="sbSay">🔊 Hear the word</button>
     <button class="chipb" id="sbUndo">↶ Undo</button>
@@ -488,6 +530,194 @@ body.fs{overflow:hidden}
   <div class="sbslots" id="sbSlots" aria-live="polite"></div>
   <div class="sbtray" id="sbTray" role="group" aria-label="Letters to put in order"></div>
   <div class="mend" id="sbEnd" hidden></div>
+</main>
+
+<!-- ============ READING PATH (v1.3) ============ -->
+<style>
+/* Adaptive state colours: subtle and never punishing. */
+:root{--rg-green:#10b981;--rg-blue:#3b82f6;--rg-yellow:#f59e0b}
+.rhub[hidden],.rview [hidden]{display:none}
+/* The reading hub is one column (the other hubs are card grids). */
+.hub.rhub:not([hidden]){display:block}
+.rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.rtop .ava{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rtop .ava svg{width:84%;height:84%}
+.rtop .pill{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 8px;min-height:48px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rtop .pill svg{width:30px;height:30px}
+.rtop .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.rtop .ring i{width:22px;height:22px;border-radius:50%;background:var(--card)}
+.rtop .say{margin-left:auto;width:56px;height:56px;border-radius:50%;background:#1d2a44;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.rtop .say svg{width:30px;height:30px}
+/* The 2.5D globe: a tilted round world with the 21 stops on a winding trail. */
+.globe{position:relative;margin:56px auto 0;width:100%;max-width:760px;aspect-ratio:1/0.82;perspective:900px}
+.globe .pins{position:absolute;inset:0}
+.globe svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gplane{position:absolute;inset:0;border-radius:50%/46%;background:radial-gradient(circle at 34% 28%,#bdf0ff 0,#5cc3ea 38%,#2a7fc0 100%);box-shadow:inset -24px -30px 0 rgba(0,0,0,.12),0 14px 0 rgba(0,0,0,.12);transform:rotateX(16deg);transform-style:preserve-3d;overflow:hidden}
+.gplane .land{position:absolute;border-radius:46% 54% 50% 50%;background:#7ed36b;opacity:.95}
+.pin{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;display:grid;place-items:center;padding:0;z-index:2}
+.pin .med{width:clamp(34px,6.4vw,46px);height:clamp(34px,6.4vw,46px);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.pin.done .med{background:radial-gradient(circle at 35% 30%,#ffe58a,#f2b500)}
+.pin.open .med{background:var(--rg-green)}
+.pin.locked .med{background:#64748b}
+.pin.locked .med svg,.pin.done .med svg{width:24px;height:24px}
+.pin.active .med{animation:rpulse 1.6s ease-in-out infinite}
+@keyframes rpulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 0 rgba(16,185,129,.55)}50%{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 14px rgba(16,185,129,0)}}
+.gocta{display:flex;justify-content:center;margin-top:14px}
+.preview{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 30px));background:#fff;color:#1d2a44;border-radius:18px;padding:8px 12px;min-width:170px;box-shadow:0 6px 0 rgba(0,0,0,.16);text-align:center;font-weight:800;pointer-events:none}
+.preview small{display:block;font-weight:700;color:#4f5b73}
+.preview::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.rlegend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-weight:700;color:var(--ink)}
+.rlegend span{display:flex;align-items:center;gap:6px}.rlegend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+/* Level scene */
+.rview{color:#1d2a44}
+.rscene{position:relative;border-radius:24px;overflow:hidden;min-height:min(62vh,560px);margin-top:10px;display:flex;flex-direction:column;justify-content:flex-end}
+.rscene .deco{position:absolute;width:clamp(60px,12vw,120px)}
+.rscene .ground{position:absolute;left:-10%;right:-10%;bottom:-30%;height:62%;border-radius:50% 50% 0 0}
+.meds{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.6vw,16px);padding:0 clamp(8px,2vw,20px) clamp(14px,3vw,26px)}
+.medal{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:22px;padding:8px 4px 10px;min-height:48px;box-shadow:0 6px 0 rgba(0,0,0,.14);animation:rfloat 3.6s ease-in-out infinite}
+.medal:nth-child(2n){animation-delay:-1.8s}
+.medal svg{width:clamp(58px,11vw,96px);height:auto}
+.medal b{font-size:clamp(12px,1.8vw,15px);line-height:1.15}
+.medal.done{background:#fff7d6}
+@keyframes rfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.gradepill{font-weight:800;padding:8px 14px;border-radius:999px;background:#e8f7f0;color:#0b6b4f}
+/* In-game canvas */
+.rgame{border:6px solid var(--rg-green);transition:border-color .3s}
+.rgame.BLUE{border-color:var(--rg-blue)}.rgame.YELLOW{border-color:var(--rg-yellow)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;min-width:160px}
+.steps i{height:14px;border-radius:7px;background:#e8e1d4}
+.steps i.ok{background:var(--rg-green)}.steps i.no{background:#cbd5e1}.steps i.now{background:#1d2a44}
+.rprompt{text-align:center;font-weight:800;font-size:clamp(20px,3.2vw,28px);margin:14px auto 6px;max-width:760px}
+.rshow{display:grid;place-items:center;margin:6px auto}
+.rshow svg{width:clamp(96px,18vw,150px);height:auto}
+.ropts{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:clamp(10px,2vw,20px);max-width:calc(var(--cols,4) * 210px);margin:14px auto 0}
+.ropt{aspect-ratio:1;min-width:48px;min-height:48px;border-radius:26px;background:#fff7e8;display:grid;place-items:center;box-shadow:0 7px 0 rgba(0,0,0,.14);border:4px solid transparent;transition:transform .12s,background .2s}
+.ropt svg{width:78%;height:78%}
+.ropt .sc{display:grid;place-items:center;width:100%;height:100%}
+.rgame.BLUE .ropt{border-color:rgba(59,130,246,.35);box-shadow:0 7px 0 rgba(0,0,0,.14),0 0 22px rgba(59,130,246,.45)}
+.ropt.good{background:#d1fae5;border-color:var(--rg-green)}.ropt.bad{animation:shake .45s}.ropt.hint{border-color:var(--rg-green);background:#ecfdf5}
+.rhintline{text-align:center;color:#1e4f9c;font-weight:700;min-height:1.4em}
+@media(max-width:560px){.ropts{--cols:2!important}}
+/* YELLOW: the chalkboard lesson */
+.chalk{position:relative;margin:14px auto 0;max-width:820px;background:#24443a;border:12px solid #a0703c;border-radius:18px;color:#f8fafc;padding:18px clamp(14px,3vw,28px) 22px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.chalk .who{display:flex;gap:12px;align-items:center}
+.chalk .who svg{width:72px;height:72px;flex:none;animation:rfloat 2.4s ease-in-out infinite}
+.chalk p{font-size:clamp(19px,2.8vw,25px);font-weight:700;margin:0;font-family:'Baloo 2',system-ui,sans-serif}
+.chalk .ex{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 4px;flex-wrap:wrap}
+.chalk .tile{width:clamp(90px,16vw,130px);aspect-ratio:1;background:#fff;border-radius:20px;display:grid;place-items:center;outline:5px solid var(--rg-yellow);animation:tglow 1.2s ease-in-out infinite}
+.chalk .tile svg{width:80%;height:80%}
+@keyframes tglow{0%,100%{outline-color:#f59e0b}50%{outline-color:#fde68a}}
+.chalk .q{opacity:.85;font-size:18px}
+.chalk .next{display:flex;justify-content:center;margin-top:14px}
+.chalk .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.chalk .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}.chalk .dots i.on{background:#fde68a}
+/* Warm-up arcade */
+.warm{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.warm .clock{font-size:clamp(44px,9vw,72px);font-weight:800;color:#1d2a44;font-variant-numeric:tabular-nums}
+.warm .trophy{display:flex;align-items:center;gap:8px;font-weight:800}
+.warm .trophy svg{width:34px;height:34px}
+.wgames{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px}
+.wgames .hcard{border:3px solid #e8e1d4}
+/* Grown-ups: reading */
+.rpar .sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gauge{width:120px;height:70px}
+.shelf2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.troph{background:#fff7e0;border-radius:18px;padding:10px;text-align:center;font-weight:800;color:#1d2a44}
+.troph svg{width:56px;height:56px}.troph.off{opacity:.38}
+.troph button{margin-top:6px}
+.homecard{border:3px solid var(--rg-yellow);background:#fffbeb;color:#1d2a44;border-radius:18px;padding:12px 14px;margin:8px 0}
+.homecard .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+/* Printable sheet (certificate / skill builder) */
+.rprint{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px}
+.rprint[hidden]{display:none}
+.sheet{background:#fff;color:#1d2a44;border-radius:18px;max-width:760px;width:100%;max-height:100%;overflow:auto;padding:24px}
+.sheet .cert{border:8px double #f2b500;border-radius:14px;padding:28px;text-align:center}
+.sheet .cert h1{font-size:34px;margin:6px 0}
+.sheet .tools{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+@media print{body>*:not(#rprint){display:none!important}.rprint{position:static;background:none;padding:0}.sheet{max-height:none;box-shadow:none}.sheet .tools{display:none}}
+</style>
+
+<main class="view gview rview" id="rlevel" hidden aria-label="Reading level">
+  <div class="gbar">
+    <button class="round" id="rlClose" aria-label="Back to the reading map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="rlTitle"></h2>
+    <span class="gradepill" id="rlGrade"></span>
+    <button class="round" id="rlSay" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="rscene" id="rlScene"></div>
+</main>
+
+<main class="view gview rview rgame" id="rgame" hidden aria-label="Reading practice">
+  <div class="gbar">
+    <button class="round" id="rgClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="steps" id="rgSteps" aria-hidden="true"></div>
+    <button class="round" id="rgSay" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="rgStage" aria-live="polite"></div>
+  <div class="mend" id="rgEnd" hidden></div>
+</main>
+
+<main class="view gview rview" id="rwarm" hidden aria-label="Warm-up">
+  <div class="gbar">
+    <button class="round" id="rwClose" aria-label="Skip the warm-up"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Warm-up arcade</h2>
+    <span class="stat" id="rwScore"></span>
+  </div>
+  <div class="warm" id="rwBody"></div>
+</main>
+
+<div class="rprint" id="rprint" hidden><div class="sheet"><div id="rpBody"></div><div class="tools"><button class="chipb" id="rpClose">Close</button><button class="chipb go" id="rpPrint">Print or save as PDF</button></div></div></div>
+
+<main class="view gview" id="wsearch" hidden aria-label="Word search">
+  <div class="gbar">
+    <button class="round" id="wsClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Word search</h2>
+    <span class="stat" id="wsCount"></span>
+  </div>
+  <div class="chips" id="wsLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="chips" id="wsThemes" role="group" aria-label="Words" style="margin-top:6px"></div>
+  <p class="wshint">Tap the first letter of a word, then its last letter.</p>
+  <div class="wsplay">
+    <div class="wsgrid" id="wsGrid" role="grid" aria-label="Letters"></div>
+    <ul class="wslist" id="wsList" aria-label="Words to find"></ul>
+  </div>
+  <div class="mend" id="wsEnd" hidden></div>
+</main>
+
+<main class="view gview" id="maze" hidden aria-label="Maze">
+  <div class="gbar">
+    <button class="round" id="mzClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Maze</h2>
+    <span class="stat" id="mzMoves"></span>
+  </div>
+  <div class="chips" id="mzLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <p class="wshint" id="mzSay"></p>
+  <div class="mzbox"><svg id="mzSvg" aria-label="Maze" role="img"></svg></div>
+  <div class="mzpad" role="group" aria-label="Move">
+    <button class="mzk up" data-mz="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 5l7 9H5z" fill="currentColor"/></svg></button>
+    <button class="mzk left" data-mz="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M5 12l9-7v14z" fill="currentColor"/></svg></button>
+    <button class="mzk hint" id="mzHint" aria-label="Hint">Hint</button>
+    <button class="mzk right" data-mz="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M19 12l-9 7V5z" fill="currentColor"/></svg></button>
+    <button class="mzk down" data-mz="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 19l-7-9h14z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="mend" id="mzEnd" hidden></div>
+</main>
+
+<main class="view gview" id="mbox" hidden aria-label="What's in the box?">
+  <div class="gbar">
+    <button class="round" id="mbClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>What's in the box?</h2>
+    <span class="stat" id="mbCount"></span>
+  </div>
+  <div class="chips" id="mbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="mbstage">
+    <div class="mbbox" id="mbBox" aria-live="polite"></div>
+    <div class="mbclues">
+      <ol id="mbClues"></ol>
+      <div class="chips"><button class="chipb go" id="mbHint">💡 Hint</button><button class="chipb" id="mbSay">🔊 Hear the clues</button></div>
+    </div>
+  </div>
+  <div class="ropts mbopts" id="mbOpts" role="group" aria-label="What do you think is inside?"></div>
+  <div class="mend" id="mbEnd" hidden></div>
 </main>
 
 <main class="view gview" id="learn" hidden aria-label="Learn">
@@ -529,6 +759,7 @@ body.fs{overflow:hidden}
 <main class="view panel par" id="parents" hidden>
   <div class="pbar"><button class="round" id="parBack" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 style="margin:0">Grown-ups corner</h2></div>
   <div class="kpis" id="kpis"></div>
+  <div id="readPar"></div>
   <h2 style="font-size:22px">Lessons finished per island</h2>
   <div id="bars"></div>
   <h2 style="font-size:22px;margin-top:18px">Unlock sections</h2>
@@ -578,7 +809,7 @@ body.fs{overflow:hidden}
   }
   /** Map tabs: the two courses plus the coloring book. */
   /** Map tabs for the current age group: its courses, then Games, Learn and the coloring book. */
-  const SPECIAL_TABS = [{ id: 'games', title: 'Games' }, { id: 'learn', title: 'Learn' }, { id: 'color', title: 'Coloring' }];
+  const SPECIAL_TABS = [{ id: 'read', title: 'Reading' }, { id: 'games', title: 'Games' }, { id: 'learn', title: 'Learn' }, { id: 'color', title: 'Coloring' }];
   const tabsNow = () => [...TT.coursesFor(prefs.age || '2-3'), ...SPECIAL_TABS];
 
   const $ = (id) => document.getElementById(id);
@@ -742,9 +973,9 @@ body.fs{overflow:hidden}
 
   // ---------- Views ----------
   /** Activities open full screen over the app (close button top-left); the rest are pages of the app. */
-  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell'];
+  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell', 'mbox', 'maze', 'wsearch', 'rlevel', 'rgame', 'rwarm'];
   function show(id) {
-    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell']) $(v).hidden = v !== id;
+    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell', 'mbox', 'maze', 'wsearch', 'rlevel', 'rgame', 'rwarm']) $(v).hidden = v !== id;
     document.body.classList.toggle('fs', FULL_SCREEN.includes(id)); // stops the page behind from scrolling
     if (FULL_SCREEN.includes(id)) $(id).scrollTop = 0;
     window.scrollTo(0, 0);
@@ -764,9 +995,11 @@ body.fs{overflow:hidden}
     $('book').hidden = prefs.course !== 'color';
     $('gamesHub').hidden = prefs.course !== 'games';
     $('learnHub').hidden = prefs.course !== 'learn';
+    $('readHub').hidden = prefs.course !== 'read';
     if (prefs.course === 'color') renderBook();
     if (prefs.course === 'games') renderGamesHub();
     if (prefs.course === 'learn') renderLearnHub();
+    if (prefs.course === 'read') renderReadHub();
     $('isles').innerHTML = special ? '' : TT.courseGames(prefs.course).map((g) => {
       const open = TT.isUnlocked(state, g.id), p = TT.worldProgress(state, g.id), done = state.lessons[g.id] || 0;
       const ring = `conic-gradient(var(--sun) ${p * 360}deg, rgba(255,255,255,.55) 0)`;
@@ -890,6 +1123,7 @@ body.fs{overflow:hidden}
       const lv = `<small style="display:block;color:var(--soft)">${TT.LEVEL_NAMES[levelOf(g.id)]}</small>`;
       return `<div class="row"><span>${g.title}${lv}</span><div class="bar"><i style="width:${w}%"></i></div><b>${n}</b></div>`;
     }).join('')).join('');
+    renderReadParents();
     renderUnlocks();
     renderContact();
     $('voiceTog').checked = prefs.voice;
@@ -1201,14 +1435,17 @@ body.fs{overflow:hidden}
       <button class="hcard" data-game="memory"><span class="art tiles">${ART.svg({ t: 'xobj', o: 'sun' }, 'style="width:62%;height:78%;background:#fff;border-radius:22px;padding:8%;transform:rotate(-6deg);box-shadow:0 6px 0 rgba(0,0,0,.15)"')}</span><b>Memory</b><small>Turn over two cards and find the pairs.${Object.keys(best).length ? ` Best: ${Math.min(...Object.values(best))} moves` : ''}</small></button>
       ${ageGroup().id === '2-3' ? '' : `<button class="hcard" data-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math</b><small>Add, subtract, multiply and divide. 4 levels.</small></button>
       <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>
-      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>`}
+      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>
+      <button class="hcard" data-game="wsearch"><span class="art" style="background:#f27eb0">${wsIcon()}</span><b>Word search</b><small>Find the hidden words. Animals, food and things. Easy, Medium and Hard.</small></button>`}
+      <button class="hcard" data-game="mbox"><span class="art" style="background:#8e5bd6">${mboxIcon()}</span><b>What's in the box?</b><small>Listen to Pip's clues and guess what's hiding. Hints help!</small></button>
+      <button class="hcard" data-game="maze"><span class="art" style="background:#3bb273">${mazeIcon()}</span><b>Maze</b><small>Help the animal find its food. Tiny to Hard, a new maze every time.</small></button>
       <button class="hcard" data-game="sudoku"><span class="art" style="background:#8e5bd6">${sudokuIcon()}</span><b>Sudoku</b><small>Classic 9 × 9 with 3 × 3 boxes. 5 levels, hints and solution.${sv && !sv.done ? ' Game in progress.' : ''}</small></button>`;
   }
   const sudokuIcon = () => `<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="10" fill="#fff"/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${8 + c * 26}" y="${8 + r * 26}" width="22" height="22" rx="4" fill="${(r + c) % 2 ? '#e2eeff' : '#fde3e3'}"/>`)).join('')}${[['5', 0, 0], ['3', 1, 1], ['9', 2, 2], ['1', 2, 0]].map(([n, r, c]) => `<text x="${19 + c * 26}" y="${26 + r * 26}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44" font-family="system-ui">${n}</text>`).join('')}</svg>`;
   $('gamesHub').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
     if (!b) return;
-    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell() })[b.dataset.game]();
+    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell(), wsearch: () => openWordSearch(), maze: () => openMaze(), mbox: () => openMysteryBox() })[b.dataset.game]();
   });
 
   // ================= Math (add, subtract, multiply, divide) =================
@@ -1368,6 +1605,254 @@ body.fs{overflow:hidden}
   // ================= Spelling bee (v1.2) =================
   /** Hub tile picture: three letter tiles with a bee-yellow background (hoisted for the hub). */
   function spellIcon() { return `<svg viewBox="0 0 90 90">${[['T', 8], ['C', 34], ['A', 60]].map(([c, x], k) => `<rect x="${x}" y="${28 + (k % 2) * 8}" width="22" height="26" rx="6" fill="#fff"/><text x="${x + 11}" y="${48 + (k % 2) * 8}" font-size="20" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${c}</text>`).join('')}<path d="M20 70 Q45 58 70 70" fill="none" stroke="#1d2a44" stroke-width="4" stroke-linecap="round"/></svg>`; }
+  // ================= What's in the box? =================
+  /** The box picture: closed, open (lid tipped back) or cracked open for a peek. */
+  function boxSvg(state) {
+    const lid = state === 'open' ? 'transform="rotate(-38 40 40)"' : state === 'peek' ? 'transform="rotate(-12 40 40)"' : '';
+    return `<svg class="box" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="188" rx="80" ry="8" fill="rgba(0,0,0,.15)"/><rect x="34" y="84" width="132" height="100" rx="10" fill="#d9a066"/><rect x="92" y="84" width="16" height="100" fill="#ffd23f"/><g ${lid} style="transition:transform .5s"><rect x="26" y="62" width="148" height="30" rx="8" fill="#c98a4f"/><rect x="92" y="62" width="16" height="30" fill="#ffd23f"/>${state === 'closed' ? '<path d="M100 62 q-26 -30 -40 -8 q14 12 40 8 q26 4 40 -8 q-14 -22 -40 8z" fill="#ffd23f"/><text x="100" y="146" text-anchor="middle" font-size="54" font-weight="800" fill="#fff" font-family="Baloo 2, sans-serif">?</text>' : ''}</g></svg>`;
+  }
+  /** Games-hub picture. */
+  const mboxIcon = () => boxSvg('closed').replace('class="box" ', '');
+  let MB = null, mbTimer = null;
+  const mbOpen = () => !!MB && !$('mbox').hidden;
+  /** Starts a game of 5 boxes at the chosen level (remembered; first time from the age group). */
+  function openMysteryBox(level) {
+    clearTimeout(mbTimer);
+    prefs.mbLevel = level || prefs.mbLevel || TTMysteryBox.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    const recent = state.games.mbRecent || [];
+    MB = TTMysteryBox.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.mbLevel, recent);
+    state = { ...state, games: { ...state.games, mbRecent: [...MB.rounds.map((r) => r.word), ...recent].slice(0, 15) } };
+    save(KEY, state);
+    $('mbLevels').innerHTML = TTMysteryBox.LEVELS.map((l) => `<button class="chipb" data-mbl="${l.id}" aria-pressed="${l.id === MB.level}">${l.title}</button>`).join('');
+    $('mbEnd').hidden = true;
+    show('mbox');
+    renderMysteryBox();
+    say(`What's in the box? Listen to the clue! ${TTMysteryBox.clues(MB)[0]}`);
+  }
+  /** Draws the box (closed, peek or open), the clues so far and the picture choices. */
+  function renderMysteryBox() {
+    const g = MB, it = TTMysteryBox.current(g), r = g.rounds[g.i];
+    const open = g.status === 'open' || g.status === 'done', peek = TTMysteryBox.peeking(g);
+    $('mbCount').textContent = `Box ${g.i + 1} / ${g.rounds.length}`;
+    $('mbBox').innerHTML = boxSvg(open ? 'open' : peek ? 'peek' : 'closed') + (open || peek ? `<div class="inside${open ? '' : ' shadow'}">${ART.svg(it.art)}</div>` : '');
+    $('mbClues').innerHTML = TTMysteryBox.clues(g).map((c) => `<li>${c}</li>`).join('') + (peek && !open ? '<li class="peek">👀 Take a peek at its shape!</li>' : '') + (open ? `<li class="peek">${TTMysteryBox.reveal(it.word)}</li>` : '');
+    $('mbHint').disabled = open || peek;
+    $('mbOpts').style.setProperty('--cols', Math.min(r.choices.length, 3));
+    $('mbOpts').innerHTML = r.choices.map((w) => {
+      const x = TTMysteryBox.item(w), cls = g.tried.includes(w) ? ' tried' : open && w === r.word ? ' good' : '';
+      return `<button class="ropt${cls}" data-mb="${w}" aria-label="${w}"${g.tried.includes(w) ? ' disabled' : ''}>${ART.svg(x.art)}</button>`;
+    }).join('');
+  }
+  $('mbOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mb]');
+    if (!b || !MB || MB.status !== 'playing') return;
+    MB = TTMysteryBox.guess(MB, b.dataset.mb);
+    renderMysteryBox();
+    if (MB.status === 'open') {
+      celebrate(false, $('mbox'));
+      say(TTMysteryBox.reveal(TTMysteryBox.current(MB).word));
+      mbTimer = setTimeout(() => {
+        if (!mbOpen()) return;
+        MB = TTMysteryBox.next(MB);
+        if (MB.status === 'done') { endMysteryBox(); return; }
+        renderMysteryBox();
+        say(`Here's a new box! ${TTMysteryBox.clues(MB)[0]}`);
+      }, 2200);
+      return;
+    }
+    const box = $('mbBox'); box.classList.remove('wobble'); void box.offsetWidth; box.classList.add('wobble');
+    // A wrong guess brings the next clue, or the peek once the three clues are out.
+    say(TTMysteryBox.peeking(MB) ? 'Not that one. Take a peek!' : `Not that one. Here is another clue. ${TTMysteryBox.clues(MB).slice(-1)[0]}`);
+  });
+  $('mbHint').addEventListener('click', () => {
+    if (!MB || MB.status !== 'playing') return;
+    MB = TTMysteryBox.hint(MB);
+    renderMysteryBox();
+    say(TTMysteryBox.peeking(MB) ? 'Take a peek!' : `Here is another clue. ${TTMysteryBox.clues(MB).slice(-1)[0]}`);
+  });
+  $('mbSay').addEventListener('click', () => { if (MB && MB.status !== 'done') say(TTMysteryBox.clues(MB).join(' ')); });
+  function endMysteryBox() {
+    const earned = TTMysteryBox.stars(MB);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('mbox'), earned);
+    $('mbEnd').hidden = false;
+    $('mbEnd').innerHTML = `<h3>You opened every box!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="mbAgain">Play again</button></div>`;
+    say(`You opened every box! ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('mbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-mbl]'); if (b) openMysteryBox(b.dataset.mbl); });
+  $('mbEnd').addEventListener('click', (e) => { if (e.target.closest('#mbAgain')) openMysteryBox(); });
+  $('mbClose').addEventListener('click', () => { clearTimeout(mbTimer); hush(); MB = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttMB = () => MB;
+
+  // ================= Maze =================
+  /** Games-hub picture: a small maze with a path. */
+  function mazeIcon() {
+    return '<svg viewBox="0 0 90 90"><rect x="10" y="10" width="70" height="70" rx="10" fill="#fff"/><path d="M22 22 H68 V68 H22 V36 H54 V54 H36" fill="none" stroke="#1d2a44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="54" r="6" fill="#e8453c"/><path d="M22 28 h6" stroke="#3bb273" stroke-width="5" stroke-linecap="round"/></svg>';
+  }
+  let MZ = null, mzTimer = null; // the maze on screen
+  const mzOpen = () => !!MZ && !$('maze').hidden;
+  /** Starts a new maze at the chosen level (remembered; first time from the age group). */
+  function openMaze(level) {
+    clearTimeout(mzTimer);
+    prefs.mazeLevel = level || prefs.mazeLevel || TTMaze.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    MZ = TTMaze.newMaze(TT.makeRng(Date.now() & 0x7fffffff), prefs.mazeLevel);
+    $('mzLevels').innerHTML = TTMaze.LEVELS.map((l) => `<button class="chipb" data-mzl="${l.id}" aria-pressed="${l.id === MZ.level}">${l.title}</button>`).join('');
+    $('mzEnd').hidden = true;
+    const line = `Help the ${MZ.pair.whoName} find the ${MZ.pair.goalName}!`;
+    $('mzSay').textContent = line;
+    show('maze');
+    renderMaze();
+    say(line);
+  }
+  /** A picture placed in a maze cell (ART pictures are 100 × 100 SVGs, nested at the cell's spot). */
+  const mzPic = (spec, r, c) => ART.svg(spec).replace(/^<svg/, `<svg x="${c * 10 + 0.6}" y="${r * 10 + 0.6}" width="8.8" height="8.8"`);
+  /** Draws walls, the trail, the food and the animal; cells are invisible tap targets. */
+  function renderMaze() {
+    const g = MZ, W = g.cols * 10, H = g.rows * 10;
+    const svg = $('mzSvg');
+    svg.setAttribute('viewBox', `-1 -1 ${W + 2} ${H + 2}`);
+    svg.style.setProperty('--ar', W / H);
+    let walls = '';
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      const cell = g.cells[r][c], x = c * 10, y = r * 10;
+      if (!cell.n) walls += `M${x} ${y}h10`;
+      if (!cell.w) walls += `M${x} ${y}v10`;
+      if (r === g.rows - 1) walls += `M${x} ${y + 10}h10`;
+      if (c === g.cols - 1) walls += `M${x + 10} ${y}v10`;
+    }
+    const taps = g.cells.map((row, r) => row.map((_, c) => `<rect data-mr="${r}" data-mc="${c}" x="${c * 10}" y="${r * 10}" width="10" height="10" fill="transparent"/>`).join('')).join('');
+    const trail = g.trail.map(([r, c]) => `${c * 10 + 5},${r * 10 + 5}`).join(' ');
+    svg.innerHTML = `${taps}<polyline points="${trail}" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" pointer-events="none"/>
+      <path d="${walls}" stroke="#1d2a44" stroke-width="1.6" stroke-linecap="round" fill="none" pointer-events="none"/>
+      <g pointer-events="none">${mzPic(g.pair.goal, g.goal[0], g.goal[1])}${mzPic(g.pair.who, g.pos[0], g.pos[1])}</g>`;
+    $('mzMoves').textContent = `${g.moves} move${g.moves === 1 ? '' : 's'}`;
+    document.querySelectorAll('#maze .mzk.glow').forEach((b) => b.classList.remove('glow'));
+  }
+  /** Applies a move or a walk, then bump, trail and the end. */
+  function afterMaze(next) {
+    if (!MZ || MZ.status !== 'playing') return;
+    MZ = next;
+    if (MZ.bumped) {
+      const svg = $('mzSvg'); svg.classList.remove('bump'); void svg.getBoundingClientRect(); svg.classList.add('bump');
+      MZ = { ...MZ, bumped: false };
+      return;
+    }
+    renderMaze();
+    if (MZ.status === 'done') mzTimer = setTimeout(() => { if (mzOpen()) endMaze(); }, 400);
+  }
+  function endMaze() {
+    const earned = TTMaze.stars(MZ);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('maze'), earned);
+    $('mzEnd').hidden = false;
+    $('mzEnd').innerHTML = `<h3>Yum! You did it!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="mzAgain">New maze</button></div>`;
+    say(`Yum! The ${MZ.pair.whoName} found the ${MZ.pair.goalName}!`);
+  }
+  $('maze').addEventListener('click', (e) => {
+    const k = e.target.closest('[data-mz]');
+    if (k && MZ) { afterMaze(TTMaze.move(MZ, k.dataset.mz)); return; }
+    const cell = e.target.closest('[data-mr]');
+    if (cell && MZ) afterMaze(TTMaze.walkTo(MZ, Number(cell.dataset.mr), Number(cell.dataset.mc)));
+  });
+  $('mzHint').addEventListener('click', () => {
+    if (!MZ || MZ.status !== 'playing') return;
+    const d = TTMaze.hint(MZ);
+    MZ = TTMaze.usedHint(MZ);
+    const b = document.querySelector(`#maze [data-mz="${d}"]`);
+    if (b) b.classList.add('glow');
+    say('Try this way!');
+  });
+  // Swipe on the maze: one step in the swipe's direction.
+  let mzSwipe = null;
+  $('mzSvg').addEventListener('pointerdown', (e) => { mzSwipe = [e.clientX, e.clientY]; });
+  $('mzSvg').addEventListener('pointerup', (e) => {
+    if (!mzSwipe || !MZ) return;
+    const dx = e.clientX - mzSwipe[0], dy = e.clientY - mzSwipe[1];
+    mzSwipe = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; // a tap, handled by click
+    afterMaze(TTMaze.move(MZ, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!mzOpen()) return;
+    const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (d) { e.preventDefault(); afterMaze(TTMaze.move(MZ, d)); }
+  });
+  $('mzLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-mzl]'); if (b) openMaze(b.dataset.mzl); });
+  $('mzEnd').addEventListener('click', (e) => { if (e.target.closest('#mzAgain')) openMaze(); });
+  $('mzClose').addEventListener('click', () => { clearTimeout(mzTimer); hush(); MZ = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttMaze = () => MZ;
+
+  // ================= Word search =================
+  /** Games-hub picture: a small letter grid with one word circled. */
+  function wsIcon() {
+    const L = ['CAT', 'XDO', 'PIG'];
+    return `<svg viewBox="0 0 90 90"><rect x="12" y="12" width="66" height="66" rx="12" fill="#fff"/>${L.map((row, r) => row.split('').map((ch, c) => `<text x="${25 + c * 20}" y="${36 + r * 20}" font-size="17" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${ch}</text>`).join('')).join('')}<rect x="15" y="22" width="60" height="19" rx="9" fill="none" stroke="#3bb273" stroke-width="3.5"/></svg>`;
+  }
+  let WSG = null, wsTimer = null; // the puzzle on screen
+  /** Starts a puzzle at the chosen level and theme (both remembered). */
+  function openWordSearch(level, theme) {
+    clearTimeout(wsTimer);
+    prefs.wsLevel = level || prefs.wsLevel || TTWordSearch.DEFAULT_FOR_AGE[ageGroup().id];
+    prefs.wsTheme = theme || prefs.wsTheme || 'animals';
+    save(PREF, prefs);
+    WSG = TTWordSearch.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.wsLevel, prefs.wsTheme);
+    $('wsLevels').innerHTML = TTWordSearch.LEVELS.map((l) => `<button class="chipb" data-wsl="${l.id}" aria-pressed="${l.id === WSG.level}">${l.title}</button>`).join('');
+    $('wsThemes').innerHTML = TTWordSearch.THEMES.map((t) => `<button class="chipb" data-wst="${t.id}" aria-pressed="${t.id === WSG.theme}">${t.title}</button>`).join('');
+    $('wsEnd').hidden = true;
+    show('wsearch');
+    renderWordSearch();
+    say('Find the words! Tap the first letter, then the last letter.');
+  }
+  /** Draws the grid (found words coloured, the start letter dark) and the picture word list. */
+  function renderWordSearch(missAt) {
+    const g = WSG;
+    $('wsCount').textContent = `${g.words.filter((w) => w.found).length} / ${g.words.length}`;
+    $('wsGrid').style.setProperty('--n', g.size);
+    $('wsGrid').innerHTML = g.grid.map((row, r) => row.map((ch, c) => {
+      const f = TTWordSearch.foundAt(g, r, c);
+      const cls = g.sel && g.sel[0] === r && g.sel[1] === c ? 'sel' : f >= 0 ? `f${f % 8}` : missAt && missAt[0] === r && missAt[1] === c ? 'miss' : '';
+      return `<button class="${cls}" data-wr="${r}" data-wc="${c}" aria-label="${ch}, row ${r + 1}, column ${c + 1}">${ch}</button>`;
+    }).join('')).join('');
+    $('wsList').innerHTML = g.words.map((w) => `<li class="${w.found ? 'found' : ''}">${ART.svg(w.art)}<span>${w.word}</span></li>`).join('');
+  }
+  $('wsGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wr]');
+    if (!b || !WSG || WSG.status !== 'playing') return;
+    const at = [Number(b.dataset.wr), Number(b.dataset.wc)];
+    WSG = TTWordSearch.tap(WSG, at[0], at[1]);
+    renderWordSearch(WSG.last && WSG.last.miss ? at : null);
+    if (WSG.last && WSG.last.found) {
+      celebrate(false, $('wsearch'));
+      say(`${WSG.last.found}!`); // only the word, never its letters
+      if (WSG.status === 'done') wsTimer = setTimeout(() => { if (WSG && !$('wsearch').hidden) endWordSearch(); }, 900);
+    } else if (WSG.last && WSG.last.miss) say('Keep looking!');
+  });
+  /** End of a puzzle: stars, then Play again. */
+  function endWordSearch() {
+    const earned = TTWordSearch.stars(WSG);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('wsearch'), earned);
+    $('wsEnd').hidden = false;
+    $('wsEnd').innerHTML = `<h3>You found them all!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="wsAgain">Play again</button></div>`;
+    say(`You found them all! ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('wsLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-wsl]'); if (b) openWordSearch(b.dataset.wsl); });
+  $('wsThemes').addEventListener('click', (e) => { const b = e.target.closest('[data-wst]'); if (b) openWordSearch(undefined, b.dataset.wst); });
+  $('wsEnd').addEventListener('click', (e) => { if (e.target.closest('#wsAgain')) openWordSearch(); });
+  $('wsClose').addEventListener('click', () => { clearTimeout(wsTimer); hush(); WSG = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttWS = () => WSG;
+
   let SB = null, sbTimer = null;
   /**
    * Starts a Spelling bee game: five words at the chosen level (remembered; first time from the age group),
@@ -1379,10 +1864,11 @@ body.fs{overflow:hidden}
     prefs.spellLevel = level || prefs.spellLevel || TTSpelling.DEFAULT_FOR_AGE[ageGroup().id];
     save(PREF, prefs);
     const recent = state.games.spellRecent || [];
-    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent);
+    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent, prefs.spellMode || 'letters');
     state = { ...state, games: { ...state.games, spellRecent: [...SB.words.map((w) => w.word), ...recent].slice(0, 15) } };
     save(KEY, state);
     $('sbLevels').innerHTML = TTSpelling.LEVELS.map((l) => `<button class="chipb" data-sbl="${l.id}" aria-pressed="${l.id === SB.level}">${l.title}</button>`).join('');
+    $('sbModes').innerHTML = TTSpelling.MODES.map((m) => `<button class="chipb" data-sbm="${m.id}" aria-pressed="${m.id === SB.mode}">${m.title}</button>`).join('');
     $('sbEnd').hidden = true;
     show('spell');
     renderSpell(true);
@@ -1400,7 +1886,9 @@ body.fs{overflow:hidden}
       const cls = SB.status === 'shown' ? 'full shown' : c.ok === true ? 'full ok' : c.ok === false ? 'full bad' : c.ch ? 'full' : k === SB.typed.length ? 'next' : '';
       return `<span class="${cls}" aria-label="${c.ch || 'empty'}">${c.ch || ''}</span>`;
     }).join('');
-    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
+    const kbd = SB.mode === 'keyboard'; // keys stay on the keyboard; mixed-up tiles disappear once used
+    $('sbTray').className = `sbtray${kbd ? ' kbd' : ''}`;
+    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${!kbd && SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
     $('sbUndo').disabled = SB.status !== 'playing' || !SB.typed.length;
     if (newWord) say(TTSpelling.prompt(SB));
   }
@@ -1408,7 +1896,7 @@ body.fs{overflow:hidden}
   function afterSpellTap(letter) {
     renderSpell(false);
     const w = TTSpelling.current(SB);
-    if (SB.status === 'playing') { say(letter); return; }
+    if (SB.status === 'playing') return; // letters are not read out, only the word
     if (SB.status === 'wrong') {
       say('Not quite. Try again!');
       sbTimer = setTimeout(() => { if (!spellOpen()) return; SB = TTSpelling.retry(SB); renderSpell(false); }, 1100);
@@ -1442,6 +1930,12 @@ body.fs{overflow:hidden}
   $('sbUndo').addEventListener('click', () => { if (SB) { SB = TTSpelling.undo(SB); renderSpell(false); } });
   $('sbSay').addEventListener('click', () => { if (SB && SB.status !== 'done') say(TTSpelling.prompt(SB)); });
   $('sbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-sbl]'); if (b) openSpell(b.dataset.sbl); });
+  $('sbModes').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sbm]');
+    if (!b) return;
+    prefs.spellMode = b.dataset.sbm; save(PREF, prefs);
+    openSpell(SB ? SB.level : undefined);
+  });
   $('sbEnd').addEventListener('click', (e) => { if (e.target.closest('#sbAgain')) openSpell(SB.level); });
   $('sbClose').addEventListener('click', () => { clearTimeout(sbTimer); hush(); SB = null; backFromGame(); });
 
@@ -1614,6 +2108,412 @@ body.fs{overflow:hidden}
       if (mv !== undefined && SU.sel >= 0) { const n = SU.sel + mv; if (n >= 0 && n < 81 && !(Math.abs(mv) === 1 && Math.floor(n / 9) !== Math.floor(SU.sel / 9))) { SU.sel = n; renderSudoku(); e.preventDefault(); } }
     }
   });
+
+  // ================= Reading path (v1.3) =================
+  // Everything runs on the device: the curriculum is generated from unit ids (TTCurriculum), the adaptive
+  // GREEN / BLUE / YELLOW machine is TTReading, and progress is kept in this device's storage only.
+  const RCUR = TTCurriculum, RENG = TTReading;
+  const R_EVENTS = 'tt-read-events-v1'; // telemetry, kept on the device (last 400 events)
+  const PIP_SVG = (document.querySelector('header .pip') || { outerHTML: '' }).outerHTML.replace('class="pip"', '');
+  const SPEAKER = '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#f97316"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 2 0 2-2z" fill="#fde047"/></svg>';
+  const PADLOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';
+  const MEDAL = '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="#fff"/></svg>';
+  const TROPHY = '<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#f2b500"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" stroke="#f2b500" stroke-width="2"/><rect x="10" y="13" width="4" height="4" fill="#d99a00"/><rect x="7" y="17" width="10" height="3" rx="1" fill="#8a6a00"/></svg>';
+
+  /** The child's saved reading data, created on first use. */
+  function rdata() {
+    if (!state.reading) state = { ...state, reading: { progress: {}, ls: {}, warmBest: {} } };
+    return state.reading;
+  }
+  /** Saves reading data back into the app state. */
+  function rsave(next) { state = { ...state, reading: next }; save(KEY, state); }
+  /** Appends telemetry events to the on-device log. */
+  function rlog(events) {
+    if (!events.length) return;
+    const all = (load(R_EVENTS) || []).concat(events).slice(-400);
+    save(R_EVENTS, all);
+  }
+  /** Speaks a reading prompt: phonemes written /b/ are spoken as sounds by the voice. */
+  const rsay = (text) => say(RENG.speakable(text));
+  /** First level for this child's age. */
+  const rStart = () => RCUR.START_LEVEL[ageGroup().id] || 1;
+  /** Level numbers the child can open right now. */
+  const rOpen = () => RENG.openLevels(RCUR.LEVELS, rdata().progress, rStart());
+  /** The level to show as active: the first open one that isn't finished, else the last open one. */
+  function rCurrentLevel() {
+    const open = [...rOpen()];
+    const unfinished = open.find((n) => !RENG.levelComplete(RCUR.LEVELS[n - 1], rdata().progress));
+    return RCUR.LEVELS[(unfinished || open[open.length - 1] || 1) - 1];
+  }
+  /** Grade band for the weekly target, from the active level. */
+  const rBand = () => RENG.bandForGrade(rCurrentLevel().grade);
+
+  // ---------- Hub: top bar + 2.5D globe ----------
+  /** Where each of the 21 pins sits on the globe (percent of width / height), along a winding trail. */
+  const PIN_POS = Array.from({ length: 21 }, (_, i) => {
+    const row = Math.floor(i / 5), k = i % 5, dir = row % 2 ? -1 : 1;
+    const x = 50 + dir * (k - 2) * 17 * (1 - Math.abs(row - 2) * 0.08);
+    return [Math.round(x * 10) / 10, 16 + row * 17 + (k === 2 ? -2 : 0)];
+  });
+  function renderReadHub() {
+    const d = rdata(), ls = d.ls || {}, open = rOpen(), cur = rCurrentLevel();
+    const target = RENG.weeklyTarget(rBand());
+    const week = ls.weekKey === RENG.weekKey(Date.now()) ? Math.round(ls.weeklyUsageMinutes || 0) : 0;
+    const streak = ls.lastDay === RENG.dayKey(Date.now()) || ls.lastDay === RENG.dayKey(Date.now() - 864e5) ? ls.streakDays || 0 : 0;
+    const pct = Math.min(1, week / target);
+    const top = `<div class="rtop">
+      <span class="ava" aria-hidden="true">${ART.svg(AGE_PIC[ageGroup().id])}</span>
+      <span class="pill" aria-label="${streak} day streak">${FLAME}${streak} Day${streak === 1 ? '' : 's'}</span>
+      <span class="pill" aria-label="${week} of ${target} minutes this week"><span class="ring" style="background:conic-gradient(var(--rg-green) ${pct * 360}deg,#e8e1d4 0)"><i></i></span>${week} / ${target} mins</span>
+      <button class="say" id="rhSay" aria-label="Hear it again">${SPEAKER}</button></div>`;
+    const trail = `<svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${PIN_POS.map((p) => p.join(' ')).join(' L')}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="1.6 1.6" opacity=".9"/></svg>`;
+    const lands = [[8, 10, 34, 26], [58, 6, 36, 30], [14, 44, 30, 24], [56, 42, 34, 26], [30, 72, 40, 22]]
+      .map(([l, t, w, h]) => `<span class="land" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></span>`).join('');
+    const pins = RCUR.LEVELS.map((lv, i) => {
+      const [x, y] = PIN_POS[i];
+      const done = RENG.levelComplete(lv, d.progress) && lv.playable;
+      const isOpen = open.has(lv.levelNumber);
+      const cls = done ? 'done' : isOpen ? 'open' : 'locked';
+      const active = lv === cur && !done ? ' active' : '';
+      const label = `${lv.title}${done ? ', finished' : isOpen ? '' : lv.playable ? ', locked' : ', coming soon'}`;
+      return `<button class="pin ${cls}${active}" data-rl="${lv.levelNumber}" style="left:${x}%;top:${y}%" aria-label="${label}"><span class="med">${done ? MEDAL : isOpen ? lv.levelNumber : PADLOCK}</span></button>`;
+    }).join('');
+    const ci = cur.levelNumber - 1;
+    const preview = `<div class="preview" style="left:${PIN_POS[ci][0]}%;top:${PIN_POS[ci][1]}%">${cur.title}<small>${cur.gradeLabel} · tap to go</small></div>`;
+    $('readHub').innerHTML = `${top}<div class="globe"><div class="gplane">${lands}</div>${trail}<div class="pins">${pins}${preview}</div></div>
+      <div class="gocta"><button class="big" data-rl="${cur.levelNumber}">Go to ${esc(cur.title)}</button></div>
+      <div class="rlegend"><span><i style="background:#f2b500"></i>Finished</span><span><i style="background:var(--rg-green)"></i>Open</span><span><i style="background:#64748b"></i>Locked or coming soon</span></div>`;
+  }
+  $('readHub').addEventListener('click', (e) => {
+    if (e.target.closest('#rhSay')) { rsay(`Your next stop is ${rCurrentLevel().title}. Tap it to go!`); return; }
+    const b = e.target.closest('[data-rl]');
+    if (!b) return;
+    const lv = RCUR.LEVELS[Number(b.dataset.rl) - 1];
+    if (rOpen().has(lv.levelNumber)) openReadLevel(lv.levelNumber);
+    else say(lv.playable ? 'Finish the level before this one to open it!' : `${lv.title} is coming soon!`);
+  });
+
+  // ---------- Level scene: 5 activity medallions with Set A / Set B rings ----------
+  let RL = null; // the level number on screen
+  /**
+   * A medallion's ring: Set A dots on the top arc, Set B dots on the bottom arc, filled when completed.
+   * @returns {string} SVG
+   */
+  function dualRing(counts, icon) {
+    const arc = (n, done, top, locked) => Array.from({ length: n }, (_, k) => {
+      const a = Math.PI * (top ? 1 + (k + 1) / (n + 1) : (k + 1) / (n + 1));
+      const x = 50 + 42 * Math.cos(a), y = 50 + 42 * Math.sin(a);
+      const fill = k < done ? (top ? '#10b981' : '#3b82f6') : locked ? '#cbd5e1' : '#fff';
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${fill}" stroke="#1d2a44" stroke-width="2"/>`;
+    }).join('');
+    const bLocked = counts.a.done < counts.a.total;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#e8e1d4" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="#fff7e0"/><g transform="translate(26 26) scale(.48)">${icon}</g>${arc(counts.a.total, counts.a.done, true, false)}${arc(counts.b.total, counts.b.done, false, bLocked)}</svg>`;
+  }
+  /** Picture for each activity medallion: the first picture of its first question. */
+  function activityIcon(a) {
+    const it = RCUR.getUnit(a.units[0]._id).items[0];
+    const o = it.show || it.options.find((x) => x.id === it.correctOptionId);
+    return o.art ? ART.svg(o.art).replace(/^<svg/, '<svg width="100" height="100"') : glyphSvg(o.glyph, o.color || '#2f7de1').replace(/^<svg/, '<svg width="100" height="100"');
+  }
+  function openReadLevel(n) {
+    RL = n;
+    const lv = RCUR.LEVELS[n - 1], st = RENG.unitStatuses(lv, rdata().progress);
+    $('rlTitle').textContent = lv.title;
+    $('rlGrade').textContent = lv.gradeLabel;
+    const [sky, ground] = lv.colors;
+    const deco = lv.activities.flatMap((a) => RCUR.getUnit(a.units[1]._id).items.slice(0, 1).map((it) => it.options[0])).filter((o) => o.art)
+      .map((o, k) => `<span class="deco" style="left:${8 + k * 21}%;top:${12 + (k % 2) * 16}%;transform:rotate(${(k % 2 ? 1 : -1) * 6}deg)">${ART.svg(o.art)}</span>`).join('');
+    const meds = lv.activities.map((a, i) => {
+      const c = RENG.setCounts(a, st), done = c.a.done + c.b.done === c.a.total + c.b.total;
+      const next = RENG.nextUnit(a, st);
+      const note = done ? 'All done!' : next ? `Set ${next.unitSet}` : 'Set B opens soon';
+      return `<button class="medal${done ? ' done' : ''}" data-ra="${i}" aria-label="${a.title}, ${note}">${dualRing(c, activityIcon(a))}<b>${a.title}</b><small>${note}</small></button>`;
+    }).join('');
+    $('rlScene').style.background = `linear-gradient(${sky}, #fff 85%)`;
+    $('rlScene').innerHTML = `<div class="ground" style="background:${ground}"></div>${deco}<div class="meds">${meds}</div>`;
+    show('rlevel');
+    rsay(`${lv.title}. Pick an activity!`);
+  }
+  $('rlScene').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ra]');
+    if (!b) return;
+    const lv = RCUR.LEVELS[RL - 1], a = lv.activities[Number(b.dataset.ra)];
+    const st = RENG.unitStatuses(lv, rdata().progress);
+    const next = RENG.nextUnit(a, st);
+    if (next) startReadUnit(next._id);
+    else if (RENG.setCounts(a, st).b.done === RENG.setCounts(a, st).b.total) { startReadUnit(a.units[a.units.length - 1]._id); }
+    else say('Great job! Finish Set A in the other activities to open Set B.');
+  });
+  $('rlSay').addEventListener('click', () => { if (RL) rsay(`${RCUR.LEVELS[RL - 1].title}. Pick an activity!`); });
+  $('rlClose').addEventListener('click', () => { hush(); RL = null; renderHome(); });
+
+  // ---------- In-game canvas ----------
+  let RG = null; // { unit, s, t0, shownAt, busy, timer }
+  /** True while the reading game is on screen. */
+  const rgOpen = () => !!RG && !$('rgame').hidden;
+  /** Starts a run through one unit (after a warm-up if one is due). */
+  function startReadUnit(id, skipWarm) {
+    const d = rdata();
+    if (!skipWarm && RENG.warmupDue(d.ls || {})) { openWarm(() => startReadUnit(id, true)); return; }
+    const unit = RCUR.getUnit(id);
+    RG = { unit, s: RENG.newSession(unit, d.progress[id], Date.now()), t0: Date.now(), shownAt: Date.now(), busy: false, timer: null };
+    $('rgEnd').hidden = true;
+    show('rgame');
+    renderRG(true);
+  }
+  /** Draws the progress pill, then either the question or the YELLOW lesson. */
+  function renderRG(speak) {
+    const s = RG.s, host = $('rgame');
+    host.className = `view gview rview rgame ${s.fsm}`;
+    $('rgSteps').innerHTML = Array.from({ length: s.total }, (_, k) => `<i class="${k < s.index ? (RG.marks && RG.marks[k] ? 'ok' : 'no') : k === s.index ? 'now' : ''}"></i>`).join('');
+    if (s.fsm === RENG.FSM.YELLOW) { renderLesson(speak); return; }
+    if (s.done) return;
+    const it = RG.unit.items[s.index];
+    const opts = RENG.visibleOptions(s, it);
+    const showHtml = it.show ? `<div class="rshow">${it.show.art ? ART.svg(it.show.art) : glyphSvg(it.show.glyph, it.show.color || '#2f7de1')}</div>` : '';
+    $('rgStage').innerHTML = `<p class="rprompt">${esc(it.promptText)}</p>${showHtml}
+      <div class="ropts" style="--cols:${opts.length}">${opts.map((o) => `<button class="ropt" data-ro="${o.id}" aria-label="${esc(o.label)}">${optSvg(o)}</button>`).join('')}</div>
+      <p class="rhintline">${s.fsm === RENG.FSM.BLUE ? 'Two choices. Look and listen carefully.' : ''}</p>`;
+    RG.shownAt = Date.now();
+    if (speak) rsay(it.promptText);
+  }
+  /** Option picture: a scaled picture, or a letter / word tile. */
+  function optSvg(o) {
+    if (o.glyph) return glyphSvg(o.glyph, o.color || '#2f7de1');
+    const pic = ART.svg(o.art);
+    return o.scale ? `<span class="sc" style="transform:scale(${o.scale})">${pic}</span>` : pic;
+  }
+  /** Escapes text for HTML. */
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /** The YELLOW lesson on the chalkboard: the rule, then two worked examples with the answer highlighted. */
+  function renderLesson(speak) {
+    const di = RG.unit.directInstruction, step = RG.s.lessonStep;
+    let body, words;
+    if (step === 0) {
+      body = `<p>${esc(di.transcript)}</p>`;
+      words = `Let's learn this together. ${di.transcript}`;
+    } else {
+      const ex = di.workedExamples[step - 1];
+      const tile = ex.art ? ART.svg(ex.art) : glyphSvg(ex.glyph, '#2f7de1');
+      body = `<p class="q">${esc(ex.promptText)}</p><div class="ex"><span class="tile" aria-label="${esc(ex.answerLabel)}">${tile}</span></div><p>${esc(ex.explain)}</p>`;
+      words = `${ex.promptText} ${ex.explain}`;
+    }
+    const last = step === RENG.LESSON_STEPS - 1;
+    $('rgStage').innerHTML = `<div class="chalk"><div class="who">${PIP_SVG}<p>${step === 0 ? 'Let\u2019s learn this together!' : `Example ${step}`}</p></div>${body}
+      <div class="dots">${Array.from({ length: RENG.LESSON_STEPS }, (_, k) => `<i class="${k === step ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="next"><button class="big" id="rgNext">${last ? 'Let\u2019s practise' : 'Next'}</button></div></div>`;
+    if (speak) rsay(words);
+  }
+  $('rgStage').addEventListener('click', (e) => {
+    if (!RG) return;
+    if (e.target.closest('#rgNext')) {
+      RG.s = RENG.lessonNext(RG.s, Date.now());
+      if (RG.s.done) { endReadUnit(); return; }
+      renderRG(true);
+      return;
+    }
+    const b = e.target.closest('[data-ro]');
+    if (!b || RG.busy || RG.s.fsm === RENG.FSM.YELLOW) return;
+    const it = RG.unit.items[RG.s.index], right = b.dataset.ro === it.correctOptionId;
+    const before = RG.s.fsm;
+    RG.marks = RG.marks || [];
+    RG.marks[RG.s.index] = right;
+    RG.s = RENG.answer(RG.s, right, Date.now() - RG.shownAt, Date.now());
+    RG.busy = true;
+    if (right) { b.classList.add('good'); celebrate(false, $('rgame')); say(['Yes!', 'Great!', 'You got it!'][RG.s.index % 3]); }
+    else {
+      // Gentle: show the right answer, never a red cross.
+      b.classList.add('bad');
+      const good = $('rgStage').querySelector(`[data-ro="${it.correctOptionId}"]`);
+      if (good) good.classList.add('hint');
+      const ans = it.options.find((o) => o.id === it.correctOptionId);
+      say(`Good try. It's ${ans.label}.`);
+    }
+    const moved = RG.s.fsm !== before;
+    RG.timer = setTimeout(() => {
+      if (!rgOpen()) return;
+      RG.busy = false;
+      if (RG.s.done) { endReadUnit(); return; }
+      if (moved && RG.s.fsm === RENG.FSM.BLUE) say("Let's make it a little easier.");
+      if (moved && RG.s.fsm === RENG.FSM.GREEN) say('Super! Back to four pictures.');
+      renderRG(!moved || RG.s.fsm !== RENG.FSM.GREEN);
+      if (moved && RG.s.fsm === RENG.FSM.GREEN) setTimeout(() => { if (rgOpen()) rsay(RG.unit.items[RG.s.index].promptText); }, 1400);
+    }, right ? 1100 : 1900);
+  });
+  $('rgSay').addEventListener('click', () => {
+    if (!RG || RG.s.done) return;
+    if (RG.s.fsm === RENG.FSM.YELLOW) renderLesson(true); else rsay(RG.unit.items[RG.s.index].promptText);
+  });
+  /** Saves the run: progress, telemetry and reading minutes. */
+  function saveReadRun() {
+    if (!RG || RG.saved) return;
+    RG.saved = true;
+    const d = rdata(), secs = Math.min(20 * 60, (Date.now() - RG.t0) / 1000);
+    const progress = { ...d.progress, [RG.unit._id]: RENG.mergeProgress(d.progress[RG.unit._id], RG.s, secs) };
+    rlog(RG.s.events);
+    rsave({ ...d, progress, ls: RENG.addUsage(d.ls || {}, secs / 60, Date.now()) });
+  }
+  /** End of a run: stars and the next step. */
+  function endReadUnit() {
+    clearTimeout(RG.timer);
+    saveReadRun();
+    const passed = RG.s.passed, earned = passed ? 3 : 1;
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    if (passed) celebrate(true, $('rgame'), earned);
+    const lv = RCUR.LEVELS[RG.unit.levelNumber - 1];
+    const a = lv.activities[RG.unit.activityNumber - 1];
+    const next = RENG.nextUnit(a, RENG.unitStatuses(lv, rdata().progress));
+    $('rgStage').innerHTML = '';
+    $('rgEnd').hidden = false;
+    $('rgEnd').innerHTML = passed
+      ? `<h3>Unit done!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips">${next ? '<button class="big" id="rgMore">Next unit</button>' : ''}<button class="big alt" id="rgBack">Back to ${esc(lv.theme)}</button></div>`
+      : `<h3>Good practice!</h3><div class="mstars">${STAR()}</div><p>Let's play this one again to get even better.</p><div class="chips"><button class="big" id="rgAgain">Play again</button><button class="big alt" id="rgBack">Back to ${esc(lv.theme)}</button></div>`;
+    say(passed ? `Hooray! You finished this unit and got ${earned} stars!` : 'Good practice! Let\u2019s play it again soon.');
+    RG.next = next;
+  }
+  $('rgEnd').addEventListener('click', (e) => {
+    if (e.target.closest('#rgMore') && RG.next) startReadUnit(RG.next._id);
+    else if (e.target.closest('#rgAgain')) startReadUnit(RG.unit._id, true);
+    else if (e.target.closest('#rgBack')) { const n = RG.unit.levelNumber; RG = null; openReadLevel(n); }
+  });
+  $('rgClose').addEventListener('click', () => {
+    if (!RG) return;
+    clearTimeout(RG.timer); hush();
+    if (RG.s.attempts) saveReadRun(); // keep what was played, even part-way
+    const n = RG.unit.levelNumber; RG = null; openReadLevel(n);
+  });
+
+  // ---------- 60-second warm-up arcade (every 4 hours of reading) ----------
+  let RW = null; // { game, items, i, score, end, timer, then }
+  const WARM_GAMES = [
+    { id: 'review', title: 'Speedy review', blurb: 'Questions you already know. How many in a minute?' },
+    { id: 'letters', title: 'Letter pop', blurb: 'Pip says a letter. Tap it as fast as you can!' }
+  ];
+  /** Opens the warm-up chooser; `then` runs when it ends or is skipped. */
+  function openWarm(then) {
+    RW = { then };
+    const best = rdata().warmBest || {};
+    $('rwScore').textContent = '60 s';
+    $('rwBody').innerHTML = `<div class="clock">60</div><p class="rprompt">Warm-up time! Pick a game.</p>
+      <div class="wgames">${WARM_GAMES.map((g) => `<button class="hcard" data-rw="${g.id}"><span class="art" style="background:${g.id === 'review' ? '#10b981' : '#3b82f6'}">${g.id === 'review' ? STAR() : glyphSvg('A', '#f38a24')}</span><b>${g.title}</b><small>${g.blurb}</small><small class="trophy">${TROPHY} Best: ${best[g.id] || 0}</small></button>`).join('')}</div>`;
+    show('rwarm');
+    say('Warm-up time! Pick a game. You have one minute.');
+  }
+  /** Builds the warm-up questions for a game. */
+  function warmItems(game) {
+    const done = Object.entries(rdata().progress).filter(([, p]) => p.status === 'COMPLETED').map(([id]) => id);
+    if (game === 'review') return RCUR.warmupItems(done, Date.now() & 0x7fffffff, 60);
+    const ids = ['L02_A03_U01', 'L02_A03_U02', 'L02_A03_U03', 'L02_A03_U04'];
+    return RCUR.warmupItems(ids, Date.now() & 0x7fffffff, 60);
+  }
+  function startWarm(game) {
+    RW = { ...RW, game, items: warmItems(game), i: 0, score: 0, end: Date.now() + RENG.WARMUP_SECONDS * 1000 };
+    renderWarm(true);
+    RW.timer = setInterval(() => {
+      const left = Math.max(0, Math.ceil((RW.end - Date.now()) / 1000));
+      const c = $('rwBody').querySelector('.clock');
+      if (c) c.textContent = left;
+      if (!left) endWarm();
+    }, 250);
+  }
+  function renderWarm(speak) {
+    const it = RW.items[RW.i];
+    $('rwScore').textContent = `${RW.score} right`;
+    $('rwBody').innerHTML = `<div class="clock">${Math.max(0, Math.ceil((RW.end - Date.now()) / 1000))}</div><p class="rprompt">${esc(it.promptText)}</p>
+      ${it.show ? `<div class="rshow">${it.show.art ? ART.svg(it.show.art) : glyphSvg(it.show.glyph, it.show.color || '#2f7de1')}</div>` : ''}
+      <div class="ropts" style="--cols:4">${it.options.map((o) => `<button class="ropt" data-wo="${o.id}" aria-label="${esc(o.label)}">${optSvg(o)}</button>`).join('')}</div>`;
+    if (speak) rsay(it.promptText);
+  }
+  function endWarm() {
+    clearInterval(RW.timer);
+    const d = rdata(), best = { ...(d.warmBest || {}) }, isBest = RW.score > (best[RW.game] || 0);
+    if (isBest) best[RW.game] = RW.score;
+    rsave({ ...d, warmBest: best, ls: RENG.warmupDone(d.ls || {}) });
+    $('rwBody').innerHTML = `<div class="trophy">${TROPHY}<span>${isBest ? 'New high score!' : `Best: ${best[RW.game] || 0}`}</span></div><p class="rprompt">You got ${RW.score} right in one minute!</p><button class="big" id="rwGo">Let's read!</button>`;
+    say(`Time! You got ${RW.score} right.${isBest ? ' That is a new high score!' : ''}`);
+  }
+  $('rwBody').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-rw]');
+    if (g) { startWarm(g.dataset.rw); return; }
+    if (e.target.closest('#rwGo')) { const then = RW.then; RW = null; then(); return; }
+    const b = e.target.closest('[data-wo]');
+    if (!b || !RW.items || Date.now() > RW.end) return;
+    const it = RW.items[RW.i];
+    if (b.dataset.wo === it.correctOptionId) { RW.score++; b.classList.add('good'); }
+    else b.classList.add('bad');
+    RW.i = (RW.i + 1) % RW.items.length;
+    setTimeout(() => { if (RW && RW.items && Date.now() < RW.end) renderWarm(true); }, 350);
+  });
+  $('rwClose').addEventListener('click', () => {
+    if (!RW) return;
+    clearInterval(RW.timer); hush();
+    // Skipping still counts as the warm-up, so it doesn't come back on every unit.
+    const d = rdata(); rsave({ ...d, ls: RENG.warmupDone(d.ls || {}) });
+    const then = RW.then; RW = null; then();
+  });
+
+  // ---------- Grown-ups: reading summary, trophies, home support ----------
+  function renderReadParents() {
+    const d = rdata(), ls = d.ls || {}, cur = rCurrentLevel(), target = RENG.weeklyTarget(rBand());
+    const week = ls.weekKey === RENG.weekKey(Date.now()) ? Math.round(ls.weeklyUsageMinutes || 0) : 0;
+    const frac = Math.min(1, week / target), ang = Math.PI * (1 - frac);
+    const gauge = `<svg class="gauge" viewBox="0 0 120 70" aria-label="${week} of ${target} minutes this week"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="#e8e1d4" stroke-width="12" stroke-linecap="round"/><path d="M10 64 A50 50 0 0 1 ${(60 + 50 * Math.cos(ang)).toFixed(1)} ${(64 - 50 * Math.sin(ang)).toFixed(1)}" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round"/><text x="60" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${week}/${target}</text></svg>`;
+    const done = RCUR.LEVELS.filter((l) => l.playable && RENG.levelComplete(l, d.progress));
+    const trophies = RCUR.LEVELS.filter((l) => l.playable).map((l) => {
+      const got = done.includes(l);
+      return `<div class="troph${got ? '' : ' off'}">${TROPHY}<div>${esc(l.title)}</div>${got ? `<button class="chipb" data-cert="${l.levelNumber}">Certificate</button>` : '<small>Not finished yet</small>'}</div>`;
+    }).join('');
+    const badges = RCUR.LEVELS.filter((l) => l.playable).flatMap((l) => l.activities.map((a) => {
+      const all = a.units.every((u) => d.progress[u._id] && d.progress[u._id].status === 'COMPLETED');
+      return `<div class="troph${all ? '' : ' off'}">${STAR(all ? '#ffd23f' : '#cbd5e1')}<div>${esc(a.title)}</div><small>Level ${l.levelNumber}</small></div>`;
+    })).join('');
+    const flagged = Object.values(d.progress).filter((p) => p.interventionFlag && p.interventionFlag.needsSkillBuilder);
+    const support = flagged.map((p) => {
+      const u = RCUR.getUnit(p.unitId);
+      if (!u) return '';
+      return `<div class="homecard"><b>${esc(u.activityTitle)} (Level ${u.levelNumber})</b><p>This skill needed Pip's extra lesson twice. That's normal while learning. A few minutes of practice together at home can help: ${esc(u.directInstruction.transcript)}</p>
+        <div class="row2"><button class="chipb go" data-sb="${p.unitId}">Open the 5-minute skill builder</button><label class="tog" style="margin:0"><input type="checkbox" data-sbdone="${p.unitId}"${p.interventionFlag.teacherAcknowledged ? ' checked' : ''}> We practised this</label></div></div>`;
+    }).join('');
+    $('readPar').innerHTML = `<h2 style="font-size:22px">Reading path</h2>
+      <div class="rpar"><div class="sum"><div><b>${esc(cur.title)}</b><br><span class="gradepill">${RCUR.gradeLine(cur.grade)}</span></div>${gauge}<div class="note">Minutes this week. Target for ${cur.gradeLabel}: ${target}.<br>Streak: ${ls.streakDays || 0} day${ls.streakDays === 1 ? '' : 's'}.</div></div>
+      <h3 class="ch">Trophy shelf</h3><div class="shelf2">${trophies}</div>
+      <h3 class="ch">Skill badges</h3><div class="shelf2">${badges}</div>
+      ${support ? `<h3 class="ch">Home support</h3>${support}` : '<p class="note">If a skill needs extra help, a short practice idea for home will show here.</p>'}
+      <p class="note">Levels 1 and 2 are ready to play. Levels 3 to 21 show on the map and open as they're added. Reading progress stays on this device.</p></div>`;
+  }
+  $('readPar').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cert]');
+    if (c) { openCertificate(Number(c.dataset.cert)); return; }
+    const s = e.target.closest('[data-sb]');
+    if (s) openSkillBuilder(s.dataset.sb);
+  });
+  $('readPar').addEventListener('change', (e) => {
+    const t = e.target.closest('[data-sbdone]');
+    if (!t) return;
+    const d = rdata(), id = t.dataset.sbdone;
+    rsave({ ...d, progress: { ...d.progress, [id]: RENG.acknowledgeSkillBuilder(d.progress[id], t.checked) } });
+  });
+  /** Shows a printable sheet (Print or save as PDF uses the device's print dialog). */
+  function openSheet(html) { $('rpBody').innerHTML = html; $('rprint').hidden = false; }
+  function openCertificate(n) {
+    const lv = RCUR.LEVELS[n - 1];
+    openSheet(`<div class="cert">${PIP_SVG.replace('<svg', '<svg width="90" height="90"')}<p>Teeny-tiny Thinkers</p><h1>Level ${n} complete!</h1><p style="font-size:22px">${esc(lv.theme)}</p><p>${lv.activities.map((a) => esc(a.title)).join(' · ')}</p><p>${new Date().toLocaleDateString()}</p><div style="display:flex;justify-content:center;gap:6px">${STAR().repeat(3)}</div></div>`);
+  }
+  function openSkillBuilder(id) {
+    const u = RCUR.getUnit(id), di = u.directInstruction;
+    const ex = di.workedExamples.map((x) => `<li><b>${esc(x.promptText)}</b> ${esc(x.explain)}</li>`).join('');
+    const sample = u.items.slice(0, 3).map((it) => `<li>${esc(RENG.speakable(it.promptText))} <i>(${esc(it.options.find((o) => o.id === it.correctOptionId).label)})</i></li>`).join('');
+    openSheet(`<h1 style="font-size:26px">5-minute skill builder: ${esc(u.activityTitle)}</h1><p><b>The rule:</b> ${esc(di.transcript)}</p><h3>Show it (1 minute)</h3><ol>${ex}</ol><h3>Try it together (3 minutes)</h3><ol>${sample}</ol><h3>Make it a game (1 minute)</h3><p>Point at things around the house and play the same game with them. Cheer every try!</p>`);
+  }
+  $('rpClose').addEventListener('click', () => { $('rprint').hidden = true; });
+  $('rpPrint').addEventListener('click', () => { try { window.print(); } catch (e) { /* printing not available here */ } });
+
+  /** Test hook for the browser smoke test. */
+  window.__ttRead = { get RG() { return RG; }, startReadUnit, openReadLevel, openWarm, renderReadParents, openSkillBuilder, openCertificate };
+
 
   // ================= Recorded letter voice =================
   const LETTER_AUDIO = (typeof TTLetterAudio === 'object' && TTLetterAudio) || {};

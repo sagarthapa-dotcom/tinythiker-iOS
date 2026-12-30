@@ -146,12 +146,67 @@ def check_new_games(p, errors: list) -> None:
         page.wait_for_timeout(2700)
     assert not page.locator("#sbEnd").is_hidden() and "Hooray" in page.inner_text("#sbEnd"), "spelling game ends"
     page.click("#sbClose")
+    # Word search: tap the first and last letter of every word on Medium; the game ends with stars.
+    page.click("#tabs [data-c=games]"); page.click("[data-game=wsearch]")
+    page.click("[data-wsl='medium']")
+    g = page.evaluate("window.__ttWS()")
+    assert len(g["grid"]) == 8 and len(g["words"]) == 6, "medium is 8 x 8 with 6 words"
+    page.screenshot(path=str(SHOTS / "word_search.png"))
+    for w in g["words"]:
+        (r0, c0), (r1, c1) = w["cells"][0], w["cells"][-1]
+        page.click(f"#wsGrid [data-wr='{r0}'][data-wc='{c0}']")
+        page.click(f"#wsGrid [data-wr='{r1}'][data-wc='{c1}']")
+    page.wait_for_timeout(1500)
+    assert "found them all" in page.inner_text("#wsEnd"), "word search ends"
+    page.click("#wsClose")
     # Grown-ups: unlock a section; About shows the privacy note.
     page.focus("#parentBtn"); page.keyboard.press("Enter")
     page.click("[data-unlock=brain]")
     brain = page.locator("#unlocks .unl").nth(1).inner_text()
     assert "10 of 10 islands open" in brain and "unlocked by a grown-up" in brain, brain
     assert "does not collect" in page.inner_text(".about")
+    browser.close()
+
+
+def check_reading(p, errors: list) -> None:
+    """Reading path (v1.3): globe, level scene, GREEN → BLUE → YELLOW → BLUE → GREEN, and a finished unit."""
+    browser = p.chromium.launch()
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
+    ctx.add_init_script("localStorage.setItem('tt-prefs-v1', JSON.stringify({voice:false,text:true,course:'read',age:'2-3',grow:false}))")
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(PAGE.as_uri())
+    page.wait_for_selector("#readHub .pin")
+    assert page.locator("#readHub .pin").count() == 21
+    page.screenshot(path=str(SHOTS / "reading_globe.png"))
+    page.click("#readHub [data-rl='1']")
+    assert page.locator("#rlScene .medal").count() == 5
+    page.screenshot(path=str(SHOTS / "reading_level1.png"))
+    page.click("#rlScene [data-ra='0']")
+
+    def tap(right: bool) -> None:
+        """Taps the right or a wrong choice for the question on screen."""
+        rid = page.evaluate("window.__ttRead.RG.unit.items[window.__ttRead.RG.s.index].correctOptionId")
+        sel = f"#rgStage [data-ro='{rid}']" if right else f"#rgStage .ropt:not([data-ro='{rid}'])"
+        page.locator(sel).first.click()
+        page.wait_for_timeout(2100)
+
+    tap(False); tap(False)
+    assert page.locator("#rgStage .ropt").count() == 2, "BLUE shows 2 choices"
+    page.screenshot(path=str(SHOTS / "reading_blue.png"))
+    tap(False); tap(False)
+    assert page.locator("#rgStage .chalk").count() == 1, "YELLOW lesson"
+    page.screenshot(path=str(SHOTS / "reading_yellow.png"))
+    for _ in range(3):
+        page.click("#rgNext")
+    tap(True); tap(True); tap(True)
+    assert page.locator("#rgStage .ropt").count() == 4, "back to GREEN"
+    page.click("#rgClose")
+    page.evaluate("window.__ttRead.startReadUnit('L01_A02_U01', true)")
+    for _ in range(10):
+        tap(True)
+    assert "Unit done" in page.inner_text("#rgEnd")
+    page.screenshot(path=str(SHOTS / "reading_done.png"))
     browser.close()
 
 
@@ -547,6 +602,7 @@ def main() -> int:
 
         # 13. Math, Words, section unlocks and About (ages 6-8, phone size).
         check_new_games(p, errors)
+        check_reading(p, errors)
 
     assert not errors, errors
     print("UI smoke test passed")

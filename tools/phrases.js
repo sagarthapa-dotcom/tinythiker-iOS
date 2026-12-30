@@ -59,6 +59,14 @@ function collectLines() {
 
   // Spelling bee (v1.2): Pip says each word with a sentence, spells it out, and shows it after two misses.
   require('../spelling.js').lines().forEach(add);
+  require('../wordsearch.js').lines().forEach(add);
+  require('../maze.js').lines().forEach(add);
+  require('../mysterybox.js').lines().forEach(add);
+  // Reading path: every prompt, rule and worked example, with /b/-style phonemes written as the voice says them.
+  const RD = require('../reading.js');
+  require('../curriculum.js').lines().forEach((t) => add(RD.speakable(t)));
+  ["Let's make it a little easier.", 'Super! Back to four pictures.', 'Warm-up time! Pick a game. You have one minute.', 'Yes!', 'Great!', 'You got it!']
+    .forEach(add);
   // Single letters, said as each tile is placed in the Spelling bee.
   'abcdefghijklmnopqrstuvwxyz'.split('').forEach(add);
 

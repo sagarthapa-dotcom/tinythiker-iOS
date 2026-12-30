@@ -32,6 +32,17 @@
     { id: 'hardest', title: 'Hardest', blurb: 'Long words like rainbow and penguin' }
   ];
 
+  /**
+   * How the letters are given. 'letters': only the word's own letters, mixed up. 'keyboard': no letters
+   * are given; the child picks each letter from a full a–z keyboard (keys can be used more than once).
+   */
+  const MODES = [
+    { id: 'letters', title: 'Letters given' },
+    { id: 'keyboard', title: 'No letters (A to Z)' }
+  ];
+  /** The keyboard used when no letters are given. */
+  const KEYBOARD = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
   /** Starting level per age group (the Spelling bee is shown from 4–5 up). */
   const DEFAULT_FOR_AGE = { '2-3': 'easy', '4-5': 'easy', '6-8': 'medium' };
 
@@ -104,22 +115,25 @@
    * @param {() => number} rng
    * @param {string} levelId
    * @param {string[]} [recent] words played lately, newest last
+   * @param {string} [mode] 'letters' (default) or 'keyboard'
    * @returns {object} game state
    */
-  function newGame(rng, levelId, recent = []) {
+  function newGame(rng, levelId, recent = [], mode = 'letters') {
     const level = levelById(levelId);
+    const keyboard = mode === 'keyboard';
     const pool = WORDS[level.id];
     const fresh = pool.filter(([w]) => !recent.includes(w));
     const picked = shuffle(fresh.length >= WORDS_PER_GAME ? fresh : pool, rng).slice(0, WORDS_PER_GAME);
-    const words = picked.map(([word, sentence]) => ({ word, sentence, tray: scramble(word, rng) }));
-    return { level: level.id, words, i: 0, typed: [], tries: 0, misses: 0, firstTry: 0, status: 'playing' };
+    const words = picked.map(([word, sentence]) => ({ word, sentence, tray: keyboard ? KEYBOARD.slice() : scramble(word, rng) }));
+    return { level: level.id, mode: keyboard ? 'keyboard' : 'letters', words, i: 0, typed: [], tries: 0, misses: 0, firstTry: 0, status: 'playing' };
   }
 
   /** The word being spelled now. */
   const current = (s) => s.words[s.i];
 
   /**
-   * Taps tile `k` of the tray: its letter goes into the next empty slot. When every slot is full the
+   * Taps tile `k` of the tray: its letter goes into the next empty slot. With mixed-up letters each tile
+   * is used once; on the keyboard a key can be tapped again (for words like "sheep"). When every slot is full the
    * word is checked: right → 'right'; wrong → 'wrong' (retry() clears the slots) or,
    * on the last try, 'shown' with the answer.
    * @param {object} s state
@@ -128,7 +142,8 @@
    */
   function tap(s, k) {
     const w = current(s);
-    if (s.status !== 'playing' || !w || k < 0 || k >= w.tray.length || s.typed.includes(k)) return s;
+    if (s.status !== 'playing' || !w || k < 0 || k >= w.tray.length) return s;
+    if (s.mode !== 'keyboard' && s.typed.includes(k)) return s;
     const typed = s.typed.concat(k);
     if (typed.length < w.word.length) return { ...s, typed };
     const spelled = typed.map((t) => w.tray[t]).join('');
@@ -180,11 +195,11 @@
   /** What Pip says for the current word: the word, a sentence with it, and the word again. */
   const prompt = (s) => { const w = current(s); return `${w.word}. ${w.sentence} ${w.word}.`; };
 
-  /** What Pip says after a right spelling: the letters one by one, then the word. */
-  const spellOut = (word) => `${word.split('').join(', ')}. ${word}!`;
+  /** What Pip says after a right spelling: only the word (letters are never read out). */
+  const spellOut = (word) => `Yes! ${word}!`;
 
-  /** What Pip says when the answer is shown after the last try. */
-  const showLine = (word) => `This is how we spell ${word}: ${word.split('').join(', ')}.`;
+  /** What Pip says when the answer is shown after the last try: only the word. */
+  const showLine = (word) => `This is how we spell ${word}.`;
 
   /** Every line the Spelling bee can say (for the recorded narrator, tools/phrases.js). */
   function lines() {
@@ -197,7 +212,7 @@
   }
 
   return {
-    LEVELS, WORDS, WORDS_PER_GAME, TRIES, DEFAULT_FOR_AGE, levelById, scramble, newGame, current,
+    LEVELS, MODES, KEYBOARD, WORDS, WORDS_PER_GAME, TRIES, DEFAULT_FOR_AGE, levelById, scramble, newGame, current,
     tap, undo, retry, next, slots, stars, prompt, spellOut, showLine, lines
   };
 });

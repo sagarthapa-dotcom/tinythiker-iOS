@@ -1,5 +1,5 @@
 /**
- * Build step: inlines art.js, bank.js, logic.js, coloring.js, sudoku.js, memory.js, rhymes.js, learn.js, spelling.js
+ * Build step: inlines art.js, bank.js, logic.js, coloring.js, sudoku.js, memory.js, rhymes.js, curriculum.js, reading.js, learn.js, spelling.js, wordsearch.js, maze.js, mysterybox.js
  * and the other game modules into index.template.html → dist/index.html,
  * so the published page is one self-contained file, and exports the question bank for review:
  *   dist/questions.json — full data;  dist/questions.csv — one row per question, plain English.
@@ -10,7 +10,7 @@ const path = require('path');
 
 const tpl = fs.readFileSync(path.join(__dirname, 'index.template.html'), 'utf8');
 // Dependency order: art (drawings) → bank (questions use art) → logic (games use bank) → coloring (pages use art).
-const logic = ['art.js', 'bank.js', 'logic.js', 'coloring.js', 'sudoku.js', 'memory.js', 'rhymes.js', 'learn.js', 'spelling.js', 'sounds.js', 'voice.js', 'narrator.js', 'math.js', 'words.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+const logic = ['art.js', 'bank.js', 'logic.js', 'coloring.js', 'sudoku.js', 'memory.js', 'rhymes.js', 'curriculum.js', 'reading.js', 'learn.js', 'spelling.js', 'wordsearch.js', 'maze.js', 'mysterybox.js', 'sounds.js', 'voice.js', 'narrator.js', 'math.js', 'words.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 if (!tpl.includes('/*__LOGIC__*/')) throw new Error('placeholder missing in template');
 
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

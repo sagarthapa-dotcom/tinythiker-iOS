@@ -91,6 +91,7 @@ h1,h2{margin:0;line-height:1.05;font-weight:800}
     <div class="book" id="book" hidden></div>
     <div class="hub" id="gamesHub" hidden></div>
     <div class="hub" id="learnHub" hidden></div>
+    <div class="hub rhub" id="readHub" hidden></div>
   </section>
   <aside class="side">
     <section class="panel"><h2>Today's games</h2><div id="tasks"></div></section>
@@ -280,6 +281,46 @@ body.fs{overflow:hidden}
 .sbtray{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;max-width:620px;margin:16px auto 0;background:#fff4d6;border-radius:26px;padding:14px}
 .sbtray button{width:min(17vw,72px);aspect-ratio:1;border-radius:18px;background:#fff;color:#1d2a44;font-size:min(10vw,40px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .sbtray button:disabled{visibility:hidden}
+/* ---- what's in the box ---- */
+.mbstage{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+.mbbox{width:clamp(150px,30vw,230px);aspect-ratio:1;position:relative}
+.mbbox svg.box{width:100%;height:100%}
+.mbbox .inside{position:absolute;left:20%;top:12%;width:60%;height:60%;display:grid;place-items:center}
+.mbbox .inside svg{width:100%;height:100%}
+.mbbox .inside.shadow svg{filter:brightness(0);opacity:.75}
+.mbbox.wobble{animation:shake .5s}
+.mbbox .lid{transition:transform .5s;transform-origin:20% 30%}
+.mbclues{flex:1 1 260px;max-width:460px}
+.mbclues ol{margin:0 0 10px;padding-left:1.4em;font-size:clamp(18px,2.6vw,24px);font-weight:800;color:#1d2a44}
+.mbclues li{margin:4px 0}.mbclues li:last-child{color:#2f7de1}
+.mbclues li.peek{color:#8e5bd6;list-style:none;margin-left:-1.2em}
+.mbopts .ropt.tried{opacity:.3;filter:grayscale(1)}
+/* ---- maze ---- */
+.mzbox{display:flex;justify-content:center;margin-top:8px}
+#mzSvg{width:min(94vw,640px,calc(62vh * var(--ar,1)));height:auto;background:#fff4d6;border-radius:22px;touch-action:none}
+#mzSvg.bump{animation:shake .35s}
+.mzpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-areas:". up ." "left hint right" ". down .";gap:8px;justify-content:center;margin:12px auto 0}
+.mzk{width:64px;height:64px;border-radius:20px;background:#2f7de1;color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mzk svg{width:34px;height:34px}
+.mzk.up{grid-area:up}.mzk.left{grid-area:left}.mzk.right{grid-area:right}.mzk.down{grid-area:down}
+.mzk.hint{grid-area:hint;background:#ffd23f;color:#1d2a44;font-weight:800;font-size:16px}
+.mzk.glow{outline:5px solid #10b981;outline-offset:2px}
+/* ---- word search ---- */
+.wshint{text-align:center;font-weight:700;color:#4f5b73;margin:8px 0 0}
+.wsplay{display:flex;gap:clamp(10px,2.5vw,24px);justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.wsgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(94vw,560px);background:#fff4d6;border-radius:22px;padding:10px;touch-action:manipulation}
+.wsgrid button{aspect-ratio:1;min-width:0;min-height:30px;border-radius:10px;background:#fff;color:#1d2a44;font-weight:800;font-size:clamp(16px,calc(64vw / var(--n)),34px);padding:0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.wsgrid button.sel{background:#1d2a44;color:#fff;animation:rpulse 1.2s ease-in-out infinite}
+.wsgrid button.miss{animation:shake .4s}
+.wslist{list-style:none;margin:0;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;min-width:min(94vw,280px);flex:1 1 220px;max-width:340px}
+.wslist li{display:flex;align-items:center;gap:8px;background:#fff7e8;border-radius:16px;padding:6px 10px;font-weight:800;font-size:20px;text-transform:uppercase;min-height:48px}
+.wslist li svg{width:38px;height:38px;flex:none}
+.wslist li.found{background:#d1fae5;text-decoration:line-through;text-decoration-thickness:3px;color:#4f5b73}
+.wsgrid button.f0{background:#fde68a}.wsgrid button.f1{background:#bfdbfe}.wsgrid button.f2{background:#bbf7d0}.wsgrid button.f3{background:#fbcfe8}
+.wsgrid button.f4{background:#ddd6fe}.wsgrid button.f5{background:#fed7aa}.wsgrid button.f6{background:#a5f3fc}.wsgrid button.f7{background:#fecaca}
+/* No-letters mode: a full a–z keyboard with smaller keys. */
+.sbtray.kbd{gap:6px;max-width:660px;padding:10px}
+.sbtray.kbd button{width:min(11vw,54px);font-size:min(7vw,28px);border-radius:14px}
 .sbask{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .lrhyme{margin:10px auto 0;text-align:center;font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.35}
 .lrhyme p{margin:0}
@@ -481,6 +522,7 @@ body.fs{overflow:hidden}
     <span class="stat" id="sbCount"></span>
   </div>
   <div class="chips" id="sbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="chips" id="sbModes" role="group" aria-label="Letters" style="margin-top:6px"></div>
   <div class="sbask">
     <button class="chipb" id="sbSay">🔊 Hear the word</button>
     <button class="chipb" id="sbUndo">↶ Undo</button>
@@ -488,6 +530,194 @@ body.fs{overflow:hidden}
   <div class="sbslots" id="sbSlots" aria-live="polite"></div>
   <div class="sbtray" id="sbTray" role="group" aria-label="Letters to put in order"></div>
   <div class="mend" id="sbEnd" hidden></div>
+</main>
+
+<!-- ============ READING PATH (v1.3) ============ -->
+<style>
+/* Adaptive state colours: subtle and never punishing. */
+:root{--rg-green:#10b981;--rg-blue:#3b82f6;--rg-yellow:#f59e0b}
+.rhub[hidden],.rview [hidden]{display:none}
+/* The reading hub is one column (the other hubs are card grids). */
+.hub.rhub:not([hidden]){display:block}
+.rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.rtop .ava{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rtop .ava svg{width:84%;height:84%}
+.rtop .pill{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 8px;min-height:48px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rtop .pill svg{width:30px;height:30px}
+.rtop .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.rtop .ring i{width:22px;height:22px;border-radius:50%;background:var(--card)}
+.rtop .say{margin-left:auto;width:56px;height:56px;border-radius:50%;background:#1d2a44;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.rtop .say svg{width:30px;height:30px}
+/* The 2.5D globe: a tilted round world with the 21 stops on a winding trail. */
+.globe{position:relative;margin:56px auto 0;width:100%;max-width:760px;aspect-ratio:1/0.82;perspective:900px}
+.globe .pins{position:absolute;inset:0}
+.globe svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gplane{position:absolute;inset:0;border-radius:50%/46%;background:radial-gradient(circle at 34% 28%,#bdf0ff 0,#5cc3ea 38%,#2a7fc0 100%);box-shadow:inset -24px -30px 0 rgba(0,0,0,.12),0 14px 0 rgba(0,0,0,.12);transform:rotateX(16deg);transform-style:preserve-3d;overflow:hidden}
+.gplane .land{position:absolute;border-radius:46% 54% 50% 50%;background:#7ed36b;opacity:.95}
+.pin{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;display:grid;place-items:center;padding:0;z-index:2}
+.pin .med{width:clamp(34px,6.4vw,46px);height:clamp(34px,6.4vw,46px);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.pin.done .med{background:radial-gradient(circle at 35% 30%,#ffe58a,#f2b500)}
+.pin.open .med{background:var(--rg-green)}
+.pin.locked .med{background:#64748b}
+.pin.locked .med svg,.pin.done .med svg{width:24px;height:24px}
+.pin.active .med{animation:rpulse 1.6s ease-in-out infinite}
+@keyframes rpulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 0 rgba(16,185,129,.55)}50%{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 14px rgba(16,185,129,0)}}
+.gocta{display:flex;justify-content:center;margin-top:14px}
+.preview{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 30px));background:#fff;color:#1d2a44;border-radius:18px;padding:8px 12px;min-width:170px;box-shadow:0 6px 0 rgba(0,0,0,.16);text-align:center;font-weight:800;pointer-events:none}
+.preview small{display:block;font-weight:700;color:#4f5b73}
+.preview::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.rlegend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-weight:700;color:var(--ink)}
+.rlegend span{display:flex;align-items:center;gap:6px}.rlegend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+/* Level scene */
+.rview{color:#1d2a44}
+.rscene{position:relative;border-radius:24px;overflow:hidden;min-height:min(62vh,560px);margin-top:10px;display:flex;flex-direction:column;justify-content:flex-end}
+.rscene .deco{position:absolute;width:clamp(60px,12vw,120px)}
+.rscene .ground{position:absolute;left:-10%;right:-10%;bottom:-30%;height:62%;border-radius:50% 50% 0 0}
+.meds{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.6vw,16px);padding:0 clamp(8px,2vw,20px) clamp(14px,3vw,26px)}
+.medal{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:22px;padding:8px 4px 10px;min-height:48px;box-shadow:0 6px 0 rgba(0,0,0,.14);animation:rfloat 3.6s ease-in-out infinite}
+.medal:nth-child(2n){animation-delay:-1.8s}
+.medal svg{width:clamp(58px,11vw,96px);height:auto}
+.medal b{font-size:clamp(12px,1.8vw,15px);line-height:1.15}
+.medal.done{background:#fff7d6}
+@keyframes rfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.gradepill{font-weight:800;padding:8px 14px;border-radius:999px;background:#e8f7f0;color:#0b6b4f}
+/* In-game canvas */
+.rgame{border:6px solid var(--rg-green);transition:border-color .3s}
+.rgame.BLUE{border-color:var(--rg-blue)}.rgame.YELLOW{border-color:var(--rg-yellow)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;min-width:160px}
+.steps i{height:14px;border-radius:7px;background:#e8e1d4}
+.steps i.ok{background:var(--rg-green)}.steps i.no{background:#cbd5e1}.steps i.now{background:#1d2a44}
+.rprompt{text-align:center;font-weight:800;font-size:clamp(20px,3.2vw,28px);margin:14px auto 6px;max-width:760px}
+.rshow{display:grid;place-items:center;margin:6px auto}
+.rshow svg{width:clamp(96px,18vw,150px);height:auto}
+.ropts{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:clamp(10px,2vw,20px);max-width:calc(var(--cols,4) * 210px);margin:14px auto 0}
+.ropt{aspect-ratio:1;min-width:48px;min-height:48px;border-radius:26px;background:#fff7e8;display:grid;place-items:center;box-shadow:0 7px 0 rgba(0,0,0,.14);border:4px solid transparent;transition:transform .12s,background .2s}
+.ropt svg{width:78%;height:78%}
+.ropt .sc{display:grid;place-items:center;width:100%;height:100%}
+.rgame.BLUE .ropt{border-color:rgba(59,130,246,.35);box-shadow:0 7px 0 rgba(0,0,0,.14),0 0 22px rgba(59,130,246,.45)}
+.ropt.good{background:#d1fae5;border-color:var(--rg-green)}.ropt.bad{animation:shake .45s}.ropt.hint{border-color:var(--rg-green);background:#ecfdf5}
+.rhintline{text-align:center;color:#1e4f9c;font-weight:700;min-height:1.4em}
+@media(max-width:560px){.ropts{--cols:2!important}}
+/* YELLOW: the chalkboard lesson */
+.chalk{position:relative;margin:14px auto 0;max-width:820px;background:#24443a;border:12px solid #a0703c;border-radius:18px;color:#f8fafc;padding:18px clamp(14px,3vw,28px) 22px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.chalk .who{display:flex;gap:12px;align-items:center}
+.chalk .who svg{width:72px;height:72px;flex:none;animation:rfloat 2.4s ease-in-out infinite}
+.chalk p{font-size:clamp(19px,2.8vw,25px);font-weight:700;margin:0;font-family:'Baloo 2',system-ui,sans-serif}
+.chalk .ex{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 4px;flex-wrap:wrap}
+.chalk .tile{width:clamp(90px,16vw,130px);aspect-ratio:1;background:#fff;border-radius:20px;display:grid;place-items:center;outline:5px solid var(--rg-yellow);animation:tglow 1.2s ease-in-out infinite}
+.chalk .tile svg{width:80%;height:80%}
+@keyframes tglow{0%,100%{outline-color:#f59e0b}50%{outline-color:#fde68a}}
+.chalk .q{opacity:.85;font-size:18px}
+.chalk .next{display:flex;justify-content:center;margin-top:14px}
+.chalk .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.chalk .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}.chalk .dots i.on{background:#fde68a}
+/* Warm-up arcade */
+.warm{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.warm .clock{font-size:clamp(44px,9vw,72px);font-weight:800;color:#1d2a44;font-variant-numeric:tabular-nums}
+.warm .trophy{display:flex;align-items:center;gap:8px;font-weight:800}
+.warm .trophy svg{width:34px;height:34px}
+.wgames{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px}
+.wgames .hcard{border:3px solid #e8e1d4}
+/* Grown-ups: reading */
+.rpar .sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gauge{width:120px;height:70px}
+.shelf2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.troph{background:#fff7e0;border-radius:18px;padding:10px;text-align:center;font-weight:800;color:#1d2a44}
+.troph svg{width:56px;height:56px}.troph.off{opacity:.38}
+.troph button{margin-top:6px}
+.homecard{border:3px solid var(--rg-yellow);background:#fffbeb;color:#1d2a44;border-radius:18px;padding:12px 14px;margin:8px 0}
+.homecard .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+/* Printable sheet (certificate / skill builder) */
+.rprint{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px}
+.rprint[hidden]{display:none}
+.sheet{background:#fff;color:#1d2a44;border-radius:18px;max-width:760px;width:100%;max-height:100%;overflow:auto;padding:24px}
+.sheet .cert{border:8px double #f2b500;border-radius:14px;padding:28px;text-align:center}
+.sheet .cert h1{font-size:34px;margin:6px 0}
+.sheet .tools{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+@media print{body>*:not(#rprint){display:none!important}.rprint{position:static;background:none;padding:0}.sheet{max-height:none;box-shadow:none}.sheet .tools{display:none}}
+</style>
+
+<main class="view gview rview" id="rlevel" hidden aria-label="Reading level">
+  <div class="gbar">
+    <button class="round" id="rlClose" aria-label="Back to the reading map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="rlTitle"></h2>
+    <span class="gradepill" id="rlGrade"></span>
+    <button class="round" id="rlSay" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="rscene" id="rlScene"></div>
+</main>
+
+<main class="view gview rview rgame" id="rgame" hidden aria-label="Reading practice">
+  <div class="gbar">
+    <button class="round" id="rgClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="steps" id="rgSteps" aria-hidden="true"></div>
+    <button class="round" id="rgSay" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="rgStage" aria-live="polite"></div>
+  <div class="mend" id="rgEnd" hidden></div>
+</main>
+
+<main class="view gview rview" id="rwarm" hidden aria-label="Warm-up">
+  <div class="gbar">
+    <button class="round" id="rwClose" aria-label="Skip the warm-up"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Warm-up arcade</h2>
+    <span class="stat" id="rwScore"></span>
+  </div>
+  <div class="warm" id="rwBody"></div>
+</main>
+
+<div class="rprint" id="rprint" hidden><div class="sheet"><div id="rpBody"></div><div class="tools"><button class="chipb" id="rpClose">Close</button><button class="chipb go" id="rpPrint">Print or save as PDF</button></div></div></div>
+
+<main class="view gview" id="wsearch" hidden aria-label="Word search">
+  <div class="gbar">
+    <button class="round" id="wsClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Word search</h2>
+    <span class="stat" id="wsCount"></span>
+  </div>
+  <div class="chips" id="wsLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="chips" id="wsThemes" role="group" aria-label="Words" style="margin-top:6px"></div>
+  <p class="wshint">Tap the first letter of a word, then its last letter.</p>
+  <div class="wsplay">
+    <div class="wsgrid" id="wsGrid" role="grid" aria-label="Letters"></div>
+    <ul class="wslist" id="wsList" aria-label="Words to find"></ul>
+  </div>
+  <div class="mend" id="wsEnd" hidden></div>
+</main>
+
+<main class="view gview" id="maze" hidden aria-label="Maze">
+  <div class="gbar">
+    <button class="round" id="mzClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>Maze</h2>
+    <span class="stat" id="mzMoves"></span>
+  </div>
+  <div class="chips" id="mzLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <p class="wshint" id="mzSay"></p>
+  <div class="mzbox"><svg id="mzSvg" aria-label="Maze" role="img"></svg></div>
+  <div class="mzpad" role="group" aria-label="Move">
+    <button class="mzk up" data-mz="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 5l7 9H5z" fill="currentColor"/></svg></button>
+    <button class="mzk left" data-mz="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M5 12l9-7v14z" fill="currentColor"/></svg></button>
+    <button class="mzk hint" id="mzHint" aria-label="Hint">Hint</button>
+    <button class="mzk right" data-mz="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M19 12l-9 7V5z" fill="currentColor"/></svg></button>
+    <button class="mzk down" data-mz="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 19l-7-9h14z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="mend" id="mzEnd" hidden></div>
+</main>
+
+<main class="view gview" id="mbox" hidden aria-label="What's in the box?">
+  <div class="gbar">
+    <button class="round" id="mbClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2>What's in the box?</h2>
+    <span class="stat" id="mbCount"></span>
+  </div>
+  <div class="chips" id="mbLevels" role="group" aria-label="Level" style="margin-top:10px"></div>
+  <div class="mbstage">
+    <div class="mbbox" id="mbBox" aria-live="polite"></div>
+    <div class="mbclues">
+      <ol id="mbClues"></ol>
+      <div class="chips"><button class="chipb go" id="mbHint">💡 Hint</button><button class="chipb" id="mbSay">🔊 Hear the clues</button></div>
+    </div>
+  </div>
+  <div class="ropts mbopts" id="mbOpts" role="group" aria-label="What do you think is inside?"></div>
+  <div class="mend" id="mbEnd" hidden></div>
 </main>
 
 <main class="view gview" id="learn" hidden aria-label="Learn">
@@ -529,6 +759,7 @@ body.fs{overflow:hidden}
 <main class="view panel par" id="parents" hidden>
   <div class="pbar"><button class="round" id="parBack" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 style="margin:0">Grown-ups corner</h2></div>
   <div class="kpis" id="kpis"></div>
+  <div id="readPar"></div>
   <h2 style="font-size:22px">Lessons finished per island</h2>
   <div id="bars"></div>
   <h2 style="font-size:22px;margin-top:18px">Unlock sections</h2>
@@ -3316,6 +3547,993 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 });
 
 /**
+ * Teeny-tiny Thinkers — Reading path curriculum: 21 levels from pre-K to grade 5, 5 activities each.
+ *
+ * Every level, theme and activity name here is our own. The skill order follows a structured-literacy
+ * (Orton-Gillingham style) progression: sounds and letters first, then decoding, then words, sentences
+ * and passages.
+ *
+ * Levels 1 and 2 have content and can be played. Levels 3 to 21 show on the map with their activities,
+ * marked as coming soon (playable: false), so the whole path is visible from the start.
+ *
+ * A unit is generated, not stored: the same unit id always makes the same 10 questions (seeded random),
+ * so nothing has to be downloaded and every device agrees. Each unit matches the curriculum_units shape:
+ *   { _id: 'L01_A02_U03', levelNumber, levelTheme, gradeEquivalence, activityNumber, activityTitle,
+ *     unitNumber, unitSet: 'A'|'B', mechanicType, targetSkillTag, masteryConfig, directInstruction, items[10] }
+ * An item: { id, promptText, show?, options: [4 × { id, label, art?|glyph?, scale?, isGuidedDistractor? }],
+ *   correctOptionId }. Exactly one wrong option per item has isGuidedDistractor: true (kept in BLUE mode).
+ * Phonemes in prompts are written /b/, /sh/ … so the page can play a recorded sound instead of the voice.
+ *
+ * Pattern: Strategy — each playable activity names a generator; a generator turns (rng, set) into items.
+ *
+ * UMD: Node (tests) and browser (inlined after rhymes.js).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./rhymes.js'));
+  else root.TTCurriculum = factory(root.TTRhymes);
+})(typeof self !== 'undefined' ? self : this, function (RHYMES) {
+  'use strict';
+
+  // ---------------------------------------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------------------------------------
+
+  const A = (s, extra) => ({ t: 'animal', s, ...extra });
+  const O = (o) => ({ t: 'obj', o });
+  const X = (o) => ({ t: 'xobj', o });
+
+  /** mulberry32 seeded random generator, so a unit id always makes the same questions. */
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /** FNV-1a hash of a string, for seeding. */
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  /** Fisher–Yates shuffle returning a new array. */
+  function shuffle(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+  const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
+  /** Picks n distinct items from a list. */
+  const sample = (arr, n, rng) => shuffle(arr, rng).slice(0, n);
+  /** Two-digit number ("3" → "03"). */
+  const two = (n) => String(n).padStart(2, '0');
+  /** 'a' or 'an' before a word. */
+  const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+
+  // ---------------------------------------------------------------------------------------------
+  // Word bank: every picture the reading path uses, with its sounds and group.
+  // ph = the word's sounds, used for beginning sounds and blending (said aloud, so spelling doesn't matter).
+  // ---------------------------------------------------------------------------------------------
+
+  const WORDS = [
+    ['cat', A('cat'), ['k', 'a', 't'], 'animal'], ['dog', A('dog'), ['d', 'o', 'g'], 'animal'],
+    ['pig', A('pig'), ['p', 'i', 'g'], 'animal'], ['hen', A('hen'), ['h', 'e', 'n'], 'animal'],
+    ['duck', A('duck'), ['d', 'u', 'k'], 'animal'], ['fish', O('fish'), ['f', 'i', 'sh'], 'animal'],
+    ['fox', A('fox'), ['f', 'o', 'ks'], 'animal'], ['cow', A('cow'), ['k', 'ow'], 'animal'],
+    ['bear', A('bear'), ['b', 'air'], 'animal'], ['mouse', A('mouse'), ['m', 'ow', 's'], 'animal'],
+    ['lion', A('lion'), ['l', 'ie', 'n'], 'animal'], ['monkey', A('monkey'), ['m'], 'animal'],
+    ['frog', A('frog'), ['f', 'r', 'o', 'g'], 'animal'], ['owl', A('owl'), ['ow', 'l'], 'animal'],
+    ['elephant', A('elephant'), ['e'], 'animal'], ['penguin', A('penguin'), ['p'], 'animal'],
+    ['panda', A('panda'), ['p'], 'animal'], ['rabbit', A('rabbit'), ['r'], 'animal'],
+    ['sheep', A('sheep'), ['sh', 'ee', 'p'], 'animal'], ['lamb', A('sheep', { baby: true }), ['l', 'a', 'm'], 'animal'],
+    ['bunny', A('rabbit', { baby: true }), ['b'], 'animal'], ['zebra', X('zebra'), ['z'], 'animal'],
+    ['spider', X('spider'), ['s'], 'animal'], ['octopus', X('octopus'), ['o'], 'animal'],
+    ['sun', X('sun'), ['s', 'u', 'n'], 'sky'], ['moon', X('moon'), ['m', 'oo', 'n'], 'sky'],
+    ['star', O('star'), ['s', 't', 'ar'], 'sky'], ['kite', O('kite'), ['k', 'ie', 't'], 'sky'],
+    ['balloon', O('balloon'), ['b'], 'sky'], ['cloud', X('raincloud'), ['k'], 'sky'],
+    ['bun', X('bun'), ['b', 'u', 'n'], 'food'], ['jam', X('jam'), ['j', 'a', 'm'], 'food'],
+    ['apple', O('apple'), ['a'], 'food'], ['banana', O('banana'), ['b'], 'food'],
+    ['carrot', O('carrot'), ['k'], 'food'], ['cookie', O('cookie'), ['k'], 'food'],
+    ['corn', O('corn'), ['k'], 'food'], ['pizza', O('pizza'), ['p'], 'food'],
+    ['egg', O('egg'), ['e', 'g'], 'food'], ['cheese', O('cheese'), ['ch'], 'food'],
+    ['honey', O('honey'), ['h'], 'food'], ['cupcake', O('cupcake'), ['k'], 'food'],
+    ['watermelon', O('watermelon'), ['w'], 'food'],
+    ['ball', O('ball'), ['b', 'aw', 'l'], 'toy'], ['block', O('block'), ['b', 'l', 'o', 'k'], 'toy'],
+    ['yo-yo', X('yoyo'), ['y'], 'toy'], ['gift', O('gift'), ['g', 'i', 'f', 't'], 'toy'],
+    ['car', O('car'), ['k', 'ar'], 'go'], ['van', X('van'), ['v', 'a', 'n'], 'go'], ['boat', X('boat'), ['b', 'oa', 't'], 'go'],
+    ['clock', O('clock'), ['k', 'l', 'o', 'k'], 'thing'], ['tent', O('tent'), ['t', 'e', 'n', 't'], 'thing'],
+    ['umbrella', O('umbrella'), ['u'], 'thing'], ['igloo', X('igloo'), ['i'], 'thing'],
+    ['shoe', X('shoe'), ['sh', 'oo'], 'thing'], ['nest', X('nest'), ['n', 'e', 's', 't'], 'thing'],
+    ['window', O('window'), ['w'], 'thing'], ['pail', X('pail'), ['p', 'ai', 'l'], 'thing'],
+    ['quilt', X('quilt'), ['k'], 'thing'], ['bone', O('bone'), ['b', 'oa', 'n'], 'thing']
+  ].map(([word, art, ph, group]) => ({ word, art, ph, group }));
+
+  const byWord = (w) => WORDS.find((x) => x.word === w);
+  /** The first sound of a word. */
+  const first = (w) => w.ph[0];
+
+  /** What each picture group is called in a question. */
+  const GROUP_NAME = { animal: 'an animal', food: 'something to eat', toy: 'a toy', sky: 'something up in the sky', go: 'something that goes', thing: 'a thing' };
+  /** Groups used for sorting questions (thing is too broad to ask about). */
+  const SORT_GROUPS = ['animal', 'food', 'toy', 'sky', 'go'];
+
+  /** Pairs of pictured words that rhyme. */
+  const RHYME_PAIRS = [['dog', 'frog'], ['star', 'car'], ['bun', 'sun'], ['jam', 'lamb'], ['block', 'clock'], ['honey', 'bunny']];
+  /** The rhyming part of each word in a pair (for the lesson). */
+  const RIME = { dog: 'og', frog: 'og', star: 'ar', car: 'ar', bun: 'un', sun: 'un', jam: 'am', lamb: 'am', block: 'ock', clock: 'ock', honey: 'unny', bunny: 'unny' };
+  /** Words that are in a rhyme pair (never used as "doesn't rhyme" options against their partner). */
+  const rhymesWith = (a, b) => RHYME_PAIRS.some((p) => p.includes(a) && p.includes(b));
+
+  /** Words with 3 clear sounds, for blending. */
+  const CVC = WORDS.filter((w) => w.ph.length === 3);
+
+  /** Letters for letter games, with the ones that look alike kept apart in BLUE mode. */
+  const LETTERS = 'ABCDEFGHIJKLMNOPRSTUW'.split('');
+  /** Bright tile colours for letters. */
+  const TILE = ['#e8453c', '#2f7de1', '#3bb273', '#8e5bd6', '#f38a24', '#e0479e'];
+
+  /** Riddles for listening to a little story and picking its picture. */
+  const RIDDLES = [
+    ['I am round and red. You can kick me or throw me.', 'ball'],
+    ['I say quack. I swim on the pond.', 'duck'],
+    ['I shine at night. I am up in the dark sky.', 'moon'],
+    ['I am hot and bright. I wake you up in the morning.', 'sun'],
+    ['I have a long trunk and big ears.', 'elephant'],
+    ['I am a fruit. I am long and yellow.', 'banana'],
+    ['I hop. I say ribbit.', 'frog'],
+    ['I have wheels. I take you to the shops.', 'car'],
+    ['You wear me on your foot.', 'shoe'],
+    ['I float on the water. You can row me.', 'boat'],
+    ['I fly in the wind on a long string.', 'kite'],
+    ['I am a house made of snow.', 'igloo'],
+    ['I keep the rain off your head.', 'umbrella'],
+    ['I have eight legs. I spin a web.', 'spider'],
+    ['I have black and white stripes.', 'zebra'],
+    ['I tell you the time. I go tick tock.', 'clock'],
+    ['A hen lays me. I can be boiled for breakfast.', 'egg'],
+    ['Bees make me. I am sweet and sticky.', 'honey'],
+    ['A bird lives in me up in the tree.', 'nest'],
+    ['I have a curly tail. I say oink.', 'pig']
+  ];
+
+  // ---------------------------------------------------------------------------------------------
+  // Option builders
+  // ---------------------------------------------------------------------------------------------
+
+  /** A picture option. */
+  const pic = (w, id) => ({ id, label: w.word, art: w.art });
+  /** A letter or word tile option. */
+  const glyph = (text, id, color) => ({ id, label: text, glyph: text, color });
+
+  /**
+   * Builds one item: shuffles the answer in among the distractors, gives ids, and marks one
+   * distractor as the guided one kept in BLUE mode.
+   * @param {string} promptText what Pip asks (phonemes as /x/)
+   * @param {object} answer option without id
+   * @param {Array} wrong 3 options without ids; wrong[0] becomes the guided distractor
+   * @param {object} rng
+   * @param {object} [show] picture or letter shown above the choices
+   */
+  function makeItem(promptText, answer, wrong, rng, show) {
+    const opts = [{ ...answer, _right: true }, { ...wrong[0], isGuidedDistractor: true }, wrong[1], wrong[2]];
+    const placed = shuffle(opts, rng).map((o, i) => ({ ...o, id: `o${i + 1}` }));
+    const correct = placed.find((o) => o._right);
+    return {
+      promptText,
+      ...(show ? { show } : {}),
+      options: placed.map(({ _right, ...o }) => o),
+      correctOptionId: correct.id
+    };
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Generators (one per playable activity). Each returns { make(rng, set) → item, lesson }.
+  // lesson: { rule, examples: [ { promptText, show?, answerLabel, explain } ×2 ] }
+  // ---------------------------------------------------------------------------------------------
+
+  const GEN = {
+    /** L1 A1 — Rhyming: which picture rhymes with the one shown? */
+    rhyming: {
+      make(rng) {
+        const pair = shuffle(pick(RHYME_PAIRS, rng), rng);
+        const target = byWord(pair[0]), answer = byWord(pair[1]);
+        const others = sample(WORDS.filter((w) => !rhymesWith(w.word, target.word) && w !== target && w !== answer), 3, rng);
+        return makeItem(`Which one rhymes with ${target.word}?`, pic(answer), others.map((w) => pic(w)), rng, { art: target.art, label: target.word });
+      },
+      lesson: {
+        rule: 'Words rhyme when they sound the same at the end. Listen to the end of each word.',
+        examples: [
+          { promptText: 'Dog. Frog.', answerLabel: 'frog', art: A('frog'), explain: 'Dog and frog both end with og. They rhyme!' },
+          { promptText: 'Star. Car.', answerLabel: 'car', art: O('car'), explain: 'Star and car both end with ar. They rhyme!' }
+        ]
+      }
+    },
+
+    /** L1 A2 — Letter matching: Set A finds the same capital; Set B matches a capital to its small letter. */
+    letterMatch: {
+      make(rng, set) {
+        const L = pick(LETTERS, rng);
+        const others = sample(LETTERS.filter((x) => x !== L), 3, rng);
+        const lower = set === 'B';
+        const color = pick(TILE, rng);
+        const show = { glyph: L, color, label: L };
+        const prompt = lower ? `Find the small letter that goes with big ${L}.` : `Find the letter that matches ${L}.`;
+        const t = (x) => (lower ? x.toLowerCase() : x);
+        return makeItem(prompt, glyph(t(L), '', pick(TILE, rng)), others.map((x) => glyph(t(x), '', pick(TILE, rng))), rng, show);
+      },
+      lesson: {
+        rule: 'Letters match when they have the same shape. Look at the lines and curves.',
+        examples: [
+          { promptText: 'Find the letter that matches B.', answerLabel: 'B', glyph: 'B', explain: 'This B has a straight line and two bumps, just like the other B.' },
+          { promptText: 'Find the small letter that goes with big A.', answerLabel: 'a', glyph: 'a', explain: 'Big A and small a are the same letter. They both say ah.' }
+        ]
+      }
+    },
+
+    /** L1 A3 — Sorting pictures: Set A asks for one kind of thing; Set B finds the one that doesn't belong. */
+    categories: {
+      make(rng, set) {
+        const g = pick(SORT_GROUPS, rng);
+        const inGroup = WORDS.filter((w) => w.group === g), outGroup = WORDS.filter((w) => w.group !== g && w.group !== 'thing');
+        if (set === 'B') {
+          const same = sample(inGroup, 3, rng), odd = pick(outGroup, rng);
+          return makeItem('Which one does not belong?', pic(odd), same.map((w) => pic(w)), rng);
+        }
+        const answer = pick(inGroup, rng);
+        const wrong = sample(outGroup, 3, rng);
+        return makeItem(`Which one is ${GROUP_NAME[g]}?`, pic(answer), wrong.map((w) => pic(w)), rng);
+      },
+      lesson: {
+        rule: 'Things go together when they are the same kind: animals, food, toys, or things that go.',
+        examples: [
+          { promptText: 'Which one is an animal?', answerLabel: 'cat', art: A('cat'), explain: 'A cat is an animal. A ball, an apple and a car are not.' },
+          { promptText: 'Which one does not belong?', answerLabel: 'car', art: O('car'), explain: 'A pig, a hen and a cow are animals. A car is not an animal.' }
+        ]
+      }
+    },
+
+    /** L1 A4 — Nursery rhymes: hear the first lines, pick the picture that is in the rhyme. */
+    nurseryRhymes: {
+      make(rng) {
+        const r = pick(RHYMES.RHYMES, rng);
+        const opening = r.lines.slice(0, 2).join(' ').replace(/[,;:]$/, '.');
+        // Leave out any picture of the same thing (a sheep is too close to Mary's lamb).
+        const key = (a) => a && (a.s || a.o);
+        const inRhyme = [key(r.pic), key(r.pic2)];
+        const wrong = sample(WORDS.filter((w) => !inRhyme.includes(key(w.art))), 3, rng);
+        const named = WORDS.find((w) => JSON.stringify(w.art) === JSON.stringify(r.pic));
+        return makeItem(`${opening} Which picture is in this rhyme?`, { label: named ? named.word : r.title, art: r.pic }, wrong.map((w) => pic(w)), rng);
+      },
+      lesson: {
+        rule: 'Listen to the words of the rhyme. The picture shows something the rhyme talks about.',
+        examples: [
+          { promptText: 'Twinkle, twinkle, little star.', answerLabel: 'star', art: O('star'), explain: 'The rhyme says star, so the star picture goes with it.' },
+          { promptText: 'Humpty Dumpty sat on a wall.', answerLabel: 'egg', art: O('egg'), explain: 'Humpty Dumpty is an egg, so the egg picture goes with it.' }
+        ]
+      }
+    },
+
+    /** L1 A5 — Print concepts: tell letters, numbers, words and pictures apart. */
+    printConcepts: {
+      make(rng) {
+        const L = pick(LETTERS, rng), n = String(2 + Math.floor(rng() * 8));
+        const w = pick(['cat', 'dog', 'sun', 'pig', 'hen', 'bun'], rng);
+        const p = pick(WORDS.filter((x) => x.word !== w), rng); // the picture is never the written word
+        const kinds = {
+          letter: glyph(L, '', pick(TILE, rng)),
+          number: glyph(n, '', pick(TILE, rng)),
+          word: glyph(w, '', pick(TILE, rng)),
+          picture: pic(p)
+        };
+        const ask = pick(Object.keys(kinds), rng);
+        // The guided distractor is the most different kind, so BLUE mode is a clear choice.
+        const far = { letter: 'picture', number: 'picture', word: 'picture', picture: 'letter' }[ask];
+        const wrong = [kinds[far], ...Object.keys(kinds).filter((k) => k !== ask && k !== far).map((k) => kinds[k])];
+        return makeItem(`Which one is ${an(ask)}?`, kinds[ask], wrong, rng);
+      },
+      lesson: {
+        rule: 'A letter is one mark, like B. A word is letters together, like cat. A number tells how many.',
+        examples: [
+          { promptText: 'Which one is a word?', answerLabel: 'cat', glyph: 'cat', explain: 'C, a and t are letters. Together they make the word cat.' },
+          { promptText: 'Which one is a number?', answerLabel: '5', glyph: '5', explain: 'Five is a number. It tells us how many.' }
+        ]
+      }
+    },
+
+    /** L2 A1 — Blending: hear 3 sounds, pick the word. Set B's distractors start with the same sound. */
+    blending: {
+      make(rng, set) {
+        const target = pick(CVC, rng);
+        const pool = WORDS.filter((w) => w !== target && w.ph.join() !== target.ph.join());
+        const sameStart = pool.filter((w) => first(w) === first(target));
+        const differentStart = pool.filter((w) => first(w) !== first(target));
+        const wrong = set === 'B' && sameStart.length >= 2
+          ? [pick(differentStart, rng), ...sample(sameStart, 2, rng)]
+          : sample(differentStart, 3, rng);
+        const sounds = target.ph.map((p) => `/${p}/`).join(' ');
+        return makeItem(`${sounds}. Put the sounds together. What word is it?`, pic(target), wrong.map((w) => pic(w)), rng);
+      },
+      lesson: {
+        rule: 'Say each sound, then say them faster and faster until they make a word.',
+        examples: [
+          { promptText: '/k/ /a/ /t/', answerLabel: 'cat', art: A('cat'), explain: '/k/ /a/ /t/, k-a-t, cat!' },
+          { promptText: '/s/ /u/ /n/', answerLabel: 'sun', art: X('sun'), explain: '/s/ /u/ /n/, s-u-n, sun!' }
+        ]
+      }
+    },
+
+    /** L2 A2 — Beginning sounds: Set A hears the sound; Set B matches the first sound of a shown picture. */
+    beginningSounds: {
+      make(rng, set) {
+        const target = pick(WORDS.filter((w) => !['ow', 'air', 'aw'].includes(first(w))), rng);
+        const pool = WORDS.filter((w) => w !== target);
+        const answer = pick(pool.filter((w) => first(w) === first(target)).concat(set === 'A' ? [target] : []), rng);
+        if (!answer) return null; // no other picture starts with that sound; the caller tries again
+        const wrong = sample(pool.filter((w) => first(w) !== first(target) && w !== answer), 3, rng);
+        if (set === 'B') return makeItem(`Which one starts with the same sound as ${target.word}?`, pic(answer), wrong.map((w) => pic(w)), rng, { art: target.art, label: target.word });
+        return makeItem(`Which one starts with /${first(target)}/?`, pic(answer), wrong.map((w) => pic(w)), rng);
+      },
+      lesson: {
+        rule: 'Say the word slowly and listen to the very first sound you make.',
+        examples: [
+          { promptText: 'Which one starts with /b/?', answerLabel: 'ball', art: O('ball'), explain: 'Ball starts with /b/. B, b, ball!' },
+          { promptText: 'Which one starts with the same sound as moon?', answerLabel: 'mouse', art: A('mouse'), explain: 'Moon and mouse both start with /m/.' }
+        ]
+      }
+    },
+
+    /** L2 A3 — Letter names: hear a letter's name and find it. Set B uses small letters. */
+    letterNames: {
+      make(rng, set) {
+        const L = pick(LETTERS, rng);
+        const others = sample(LETTERS.filter((x) => x !== L), 3, rng);
+        const t = (x) => (set === 'B' ? x.toLowerCase() : x);
+        const ask = set === 'B' ? `Find the small letter ${L}.` : `Find the letter ${L}.`;
+        return makeItem(ask, glyph(t(L), '', pick(TILE, rng)), others.map((x) => glyph(t(x), '', pick(TILE, rng))), rng);
+      },
+      lesson: {
+        rule: 'Every letter has a name. Look at its shape and say its name.',
+        examples: [
+          { promptText: 'Find the letter M.', answerLabel: 'M', glyph: 'M', explain: 'M has two mountains in the middle. This is M.' },
+          { promptText: 'Find the small letter d.', answerLabel: 'd', glyph: 'd', explain: 'Small d has a circle with a tall line on its right side.' }
+        ]
+      }
+    },
+
+    /** L2 A4 — Big and small: the same picture at 4 sizes. Set A finds the biggest, Set B the smallest. */
+    sizes: {
+      make(rng, set) {
+        const w = pick(WORDS, rng);
+        const scales = [1, 0.78, 0.6, 0.42];
+        const biggest = set !== 'B';
+        const NAME = { 1: 'biggest', 0.78: 'big', 0.6: 'small', 0.42: 'smallest' };
+        const size = (s) => ({ label: `${NAME[s]} ${w.word}`, art: w.art, scale: s });
+        const answer = size(biggest ? 1 : 0.42);
+        // The guided distractor is the opposite end, so BLUE mode shows the biggest next to the smallest.
+        const wrong = [size(biggest ? 0.42 : 1), size(0.78), size(0.6)];
+        return makeItem(`Which ${w.word} is the ${biggest ? 'biggest' : 'smallest'}?`, answer, wrong, rng);
+      },
+      lesson: {
+        rule: 'Big things take up lots of room. Small things take up only a little room.',
+        examples: [
+          { promptText: 'Which ball is the biggest?', answerLabel: 'biggest ball', art: O('ball'), explain: 'This ball takes up the most room, so it is the biggest.' },
+          { promptText: 'Which star is the smallest?', answerLabel: 'smallest star', art: O('star'), explain: 'This star takes up the least room, so it is the smallest.' }
+        ]
+      }
+    },
+
+    /** L2 A5 — Picturing stories: listen to a short riddle and pick its picture. Sets use different riddles. */
+    stories: {
+      make(rng, set) {
+        const half = Math.ceil(RIDDLES.length / 2);
+        const list = set === 'B' ? RIDDLES.slice(half) : RIDDLES.slice(0, half);
+        const [text, word] = pick(list, rng);
+        const answer = byWord(word);
+        const wrong = sample(WORDS.filter((w) => w !== answer && w.group !== answer.group), 1, rng)
+          .concat(sample(WORDS.filter((w) => w !== answer && w.group === answer.group), 2, rng));
+        return makeItem(`${text} What am I?`, pic(answer), wrong.map((w) => pic(w)), rng);
+      },
+      lesson: {
+        rule: 'Listen to every clue. Picture it in your head, then find the picture that fits all the clues.',
+        examples: [
+          { promptText: 'I say moo. I give milk.', answerLabel: 'cow', art: A('cow'), explain: 'A cow says moo and gives milk, so the answer is cow.' },
+          { promptText: 'I am cold and sweet. I melt in the sun.', answerLabel: 'ice cream', art: O('icecream'), explain: 'Ice cream is cold and sweet, and it melts in the sun.' }
+        ]
+      }
+    }
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // The 21 levels. Activities: [title, mechanicType, skill tag, generator id (playable ones only)].
+  // ---------------------------------------------------------------------------------------------
+
+  const M = {
+    MATCH: 'AUDIO_VISUAL_MATCH', SORT: 'DRAG_DROP_SORT', TILES: 'ELKONIN_TILE_BUILD',
+    CLOZE: 'TIMED_CLOZE', SEQ: 'STORY_SEQUENCE', PASSAGE: 'PASSAGE_COMPREHENSION'
+  };
+  const MECHANICS = Object.values(M);
+
+  /** [number, grade (-1 = pre-K, 0 = K), theme, scene colours [sky, ground], activities] */
+  const LEVEL_DATA = [
+    [1, -1, 'Teddy Bear Meadow', ['#bfe9ff', '#8fd46b'], [
+      ['Rhyming', M.MATCH, 'phonological.rhyme', 'rhyming'], ['Letter Matching', M.MATCH, 'alphabet.match', 'letterMatch'],
+      ['Sorting Pictures', M.SORT, 'vocabulary.categories', 'categories'], ['Nursery Rhymes', M.MATCH, 'listening.rhymes', 'nurseryRhymes'],
+      ['Print Concepts', M.MATCH, 'print.concepts', 'printConcepts']]],
+    [2, 0, 'Seashell Bay', ['#9fdcff', '#f6dd9a'], [
+      ['Blending Sounds 1', M.MATCH, 'phonological.blend', 'blending'], ['Beginning Sounds', M.MATCH, 'phonological.initial', 'beginningSounds'],
+      ['Letter Names', M.MATCH, 'alphabet.names', 'letterNames'], ['Big and Small', M.MATCH, 'vocabulary.concepts', 'sizes'],
+      ['Story Pictures 1', M.MATCH, 'comprehension.listening', 'stories']]],
+    [3, 0, 'Snowflake Village', ['#dceeff', '#ffffff'], [['Blending Sounds 2', M.TILES], ['Consonant Sounds', M.MATCH], ['Sight Words 1', M.MATCH], ['Describing Words', M.SORT], ['Story Pictures 2', M.SEQ]]],
+    [4, 0, 'Parrot River Jungle', ['#a8e6cf', '#3e9b5f'], [['Ending Sounds', M.MATCH], ['Sounds and Letters', M.MATCH], ['Short Vowels', M.TILES], ['Joining Describing Words', M.SORT], ['Putting in Order 1', M.SEQ]]],
+    [5, 0, 'Lighthouse Rocks', ['#b3d9ff', '#a89f91'], [['Word Chains 1', M.TILES], ['Middle Vowels', M.TILES], ['Picture and Word 1', M.MATCH], ['Sight Words 2', M.MATCH], ['Putting in Order 2', M.SEQ]]],
+    [6, 1, 'Bakery Lane', ['#ffe0c2', '#d9a066'], [['Building Words', M.TILES], ['Sh, Ch and Th', M.MATCH], ['Sight Words 3', M.MATCH], ['Word Groups 1', M.SORT], ['Picture and Phrase', M.MATCH]]],
+    [7, 1, 'Giraffe Grasslands', ['#ffe9a8', '#c9b458'], [['Magic E 1', M.MATCH], ['b, d and p', M.SORT], ['Short Forms and Word Families', M.SORT], ['Picture and Word 2', M.MATCH], ['Sentence Meaning 1', M.CLOZE]]],
+    [8, 1, 'Penguin Iceberg', ['#cfe8ff', '#eaf6ff'], [['Magic E 2', M.TILES], ['Vowel Teams', M.MATCH], ['Two-Part Words', M.TILES], ['Words with Two Meanings 1', M.MATCH], ['Sentence Meaning 2', M.CLOZE]]],
+    [9, 1, 'Camel Dunes', ['#ffd9a0', '#e9b96e'], [['Vowel Pairs', M.MATCH], ['Bossy R', M.MATCH], ['Sight Words 4', M.MATCH], ['Word Groups 2', M.SORT], ['Sentences in Order', M.SEQ]]],
+    [10, 2, 'Butterfly Garden', ['#e5d4ff', '#9fd67a'], [['Word Endings', M.TILES], ['Word Chains 2', M.TILES], ['Longer Words', M.TILES], ['Sight Words 5', M.MATCH], ['Building Sentences', M.SEQ]]],
+    [11, 2, 'Cable Car Mountains', ['#c7e3ff', '#8aa1b1'], [['Hard and Soft C and G', M.SORT], ['Splitting Syllables', M.TILES], ['Spelling Rules 1', M.CLOZE], ['Same and Opposite', M.MATCH], ['Linking Ideas 1', M.PASSAGE]]],
+    [12, 2, 'Carnival Night', ['#2b2d6b', '#5a3d8a'], [['Word Beginnings 1', M.MATCH], ['Odd Plurals and Verbs', M.CLOZE], ['Reading Smoothly 1', M.CLOZE], ['Like and As', M.MATCH], ['Story Questions 1', M.PASSAGE]]],
+    [13, 3, 'Tiger Trail', ['#ffe3b3', '#6fa36b'], [['Word Endings 2', M.MATCH], ['Spelling Rules 2', M.CLOZE], ['Reading Smoothly 2', M.CLOZE], ['Sayings 1', M.MATCH], ['Story Questions 2', M.PASSAGE]]],
+    [14, 3, 'Lantern Pond', ['#ffd6e0', '#7fb8a4'], [['What Word Beginnings Mean', M.MATCH], ['Sight Words 6', M.MATCH], ['Reading Smoothly 3', M.CLOZE], ['Word Puzzles 1', M.MATCH], ['Story Questions 3', M.PASSAGE]]],
+    [15, 3, 'Kite Festival', ['#bfe3ff', '#f2c94c'], [['Word Detective 1', M.CLOZE], ['Fluent Reading 1', M.PASSAGE], ['School Words 1', M.MATCH], ['Grammar 1', M.SORT], ['Linking Ideas 2', M.PASSAGE]]],
+    [16, 4, 'Turtle Reef', ['#9ee7f0', '#2b9fb8'], [['Word Roots', M.MATCH], ['Sight Words 7', M.MATCH], ['Reading Smoothly 4', M.CLOZE], ['Words with Two Meanings 2', M.MATCH], ['Story Questions 4', M.PASSAGE]]],
+    [17, 4, 'Volcano Island', ['#ffc4a8', '#6b4a3a'], [['Spelling Rules 3', M.CLOZE], ['Changing Word Beginnings', M.TILES], ['Reading Smoothly 5', M.CLOZE], ['Sayings 2', M.MATCH], ['Story Questions 5', M.PASSAGE]]],
+    [18, 4, 'Cactus Canyon', ['#ffd8b0', '#c97b4a'], [['Word Detective 2', M.CLOZE], ['Fluent Reading 2', M.PASSAGE], ['School Words 2', M.MATCH], ['Grammar 2', M.SORT], ['Linking Ideas 3', M.PASSAGE]]],
+    [19, 5, 'Starry Observatory', ['#1d2a5c', '#3c4a7a'], [['Greek Word Parts 1', M.MATCH], ['Reading Smoothly 6', M.CLOZE], ['Shades of Meaning', M.SORT], ['Signal Words', M.CLOZE], ['Story Questions 6', M.PASSAGE]]],
+    [20, 5, 'Olive Hill Ruins', ['#e8f0d0', '#a3b36b'], [['Greek Word Parts 2', M.MATCH], ['Stress in Long Words', M.TILES], ['Reading Smoothly 7', M.CLOZE], ['Word Puzzles 2', M.MATCH], ['Story Questions 7', M.PASSAGE]]],
+    [21, 5, 'River Kingdom Library', ['#d9ecff', '#8c6b4f'], [['Word Detective 3', M.CLOZE], ['Fluent Reading 3', M.PASSAGE], ['School Words 3', M.MATCH], ['Grammar 3', M.SORT], ['Linking Ideas 4', M.PASSAGE]]]
+  ];
+
+  /** Units per playable activity: 2 in Set A and 2 in Set B. */
+  const UNITS_PER_ACTIVITY = 4;
+  /** Questions per unit. */
+  const ITEMS_PER_UNIT = 10;
+
+  /** Grade label for the grown-ups page. */
+  const gradeLabel = (g) => (g < 0 ? 'Pre-K' : g === 0 ? 'Kindergarten' : `Grade ${g}`);
+  /** "Working in … material" line. */
+  const gradeLine = (g) => (g < 0 ? 'Working in Pre-K material' : g === 0 ? 'Working in Kindergarten material' : `Working in Grade ${g} material`);
+
+  /** Unit id, e.g. L06_A02_U01. */
+  const unitId = (lv, act, u) => `L${two(lv)}_A${two(act)}_U${two(u)}`;
+
+  /**
+   * Generates one unit's 10 questions (and its lesson) from its id. Same id → same questions.
+   * @returns {object} a curriculum unit
+   */
+  function buildUnit(level, activityNumber, unitNumber) {
+    const act = level.activities[activityNumber - 1];
+    const set = unitNumber <= UNITS_PER_ACTIVITY / 2 ? 'A' : 'B';
+    const id = unitId(level.levelNumber, activityNumber, unitNumber);
+    const gen = GEN[act.generator];
+    const rng = makeRng(hashStr(id));
+    const items = [];
+    const seen = new Set();
+    for (let tries = 0; items.length < ITEMS_PER_UNIT && tries < 400; tries++) {
+      const it = gen.make(rng, set);
+      if (!it) continue;
+      // Avoid the same question twice in a unit when the generator has enough variety.
+      const key = it.promptText + it.options.map((o) => o.label).sort().join();
+      if (seen.has(key) && tries < 200) continue;
+      seen.add(key);
+      items.push({ id: `${id}_I${two(items.length + 1)}`, ...it });
+    }
+    return {
+      _id: id,
+      levelNumber: level.levelNumber,
+      levelTheme: level.theme,
+      gradeEquivalence: Math.max(0, level.grade),
+      activityNumber,
+      activityTitle: act.title,
+      unitNumber,
+      unitSet: set,
+      mechanicType: act.mechanicType,
+      targetSkillTag: act.skill,
+      audioSpriteUrl: null, // offline: the app speaks with the recorded voice pack or the device voice
+      audioSpriteMap: {},
+      masteryConfig: { passAccuracy: 0.9, itemsPerUnit: ITEMS_PER_UNIT },
+      directInstruction: { animationAssetId: `pip-chalkboard-${act.generator}`, transcript: gen.lesson.rule, workedExamples: gen.lesson.examples },
+      items
+    };
+  }
+
+  /** All 21 levels, with units generated for the playable ones (lazily, on first use). */
+  const LEVELS = LEVEL_DATA.map(([levelNumber, grade, theme, colors, acts]) => {
+    const level = {
+      levelNumber, grade, theme, colors,
+      title: `Level ${levelNumber}: ${theme}`,
+      gradeLabel: gradeLabel(grade),
+      playable: acts.every((a) => !!a[3]),
+      activities: []
+    };
+    level.activities = acts.map(([title, mechanicType, skill, generator], i) => {
+      const activity = { activityNumber: i + 1, title, mechanicType, skill: skill || `level${levelNumber}.activity${i + 1}`, generator: generator || null, units: [] };
+      if (generator) activity.units = Array.from({ length: UNITS_PER_ACTIVITY }, (_, k) => ({ _id: unitId(levelNumber, i + 1, k + 1), unitNumber: k + 1, unitSet: k < UNITS_PER_ACTIVITY / 2 ? 'A' : 'B' }));
+      return activity;
+    });
+    return level;
+  });
+
+  /** Cache of built units by id. */
+  const cache = new Map();
+  /**
+   * A full unit (with its questions) by id, e.g. 'L01_A02_U03'. Returns null for unknown or not-yet-playable ids.
+   */
+  function getUnit(id) {
+    if (cache.has(id)) return cache.get(id);
+    const m = /^L(\d\d)_A(\d\d)_U(\d\d)$/.exec(id);
+    if (!m) return null;
+    const level = LEVELS[Number(m[1]) - 1];
+    const act = level && level.activities[Number(m[2]) - 1];
+    if (!act || !act.generator || Number(m[3]) < 1 || Number(m[3]) > UNITS_PER_ACTIVITY) return null;
+    const unit = buildUnit(level, Number(m[2]), Number(m[3]));
+    cache.set(id, unit);
+    return unit;
+  }
+
+  /** The level a child of an age group starts on. */
+  const START_LEVEL = { '2-3': 1, '4-5': 2, '6-8': 2 };
+
+  /**
+   * Questions for the 60-second warm-up, drawn from units the child has completed (review only).
+   * Falls back to Level 1 letter and rhyme questions when nothing is completed yet.
+   * @param {string[]} completedIds completed unit ids
+   * @param {number} seed
+   * @param {number} [n] how many
+   */
+  function warmupItems(completedIds, seed, n = 30) {
+    const ids = completedIds.length ? completedIds : ['L01_A01_U01', 'L01_A02_U01'];
+    const rng = makeRng(seed >>> 0);
+    const pool = ids.map(getUnit).filter(Boolean).flatMap((u) => u.items);
+    return Array.from({ length: n }, () => pick(pool, rng));
+  }
+
+  /** Every line the reading path speaks, for the recorded voice pack (tools/phrases.js). */
+  function lines() {
+    const out = new Set();
+    for (const lv of LEVELS) {
+      out.add(lv.title);
+      for (const a of lv.activities) {
+        out.add(a.title);
+        if (!a.generator) continue;
+        const g = GEN[a.generator];
+        out.add(g.lesson.rule);
+        for (const ex of g.lesson.examples) { out.add(ex.promptText); out.add(ex.explain); }
+        for (const u of a.units) for (const it of getUnit(u._id).items) out.add(it.promptText);
+      }
+    }
+    return [...out];
+  }
+
+  return {
+    LEVELS, WORDS, MECHANICS, RHYME_PAIRS, RIME, RIDDLES, UNITS_PER_ACTIVITY, ITEMS_PER_UNIT, START_LEVEL,
+    getUnit, unitId, gradeLabel, gradeLine, warmupItems, lines, makeRng, hashStr
+  };
+});
+
+/**
+ * Teeny-tiny Thinkers — Reading path engine. Pure logic, no DOM, no network: everything runs on the device.
+ *
+ * Three parts:
+ *  1. UnitSessionEngine — the three-state adaptive machine for one unit (10 questions):
+ *       GREEN  (standard)          4 picture choices. 2 mistakes in the last 4 GREEN questions → BLUE.
+ *       BLUE   (guided practice)   2 choices (the answer + the item's guided distractor). 3 right in a row → GREEN.
+ *                                  2 mistakes in BLUE → YELLOW.
+ *       YELLOW (direct instruction) play stops; Pip teaches the rule and walks through 2 worked examples,
+ *                                  then the child goes back to BLUE.
+ *     Entering YELLOW twice on the same unit (across tries) sets needsSkillBuilder, which the grown-ups
+ *     page shows with a printable practice sheet. A unit is COMPLETED when a run of 10 ends with ≥ 90%.
+ *  2. Progress rules — unit status, Set A / Set B gating, level unlocking, the 60-second warm-up every
+ *     4 hours of reading, weekly minutes targets and the daily streak.
+ *  3. Speech helpers — phonemes are written /b/, /sh/ … in prompts. When a recorded phoneme clip exists
+ *     the page plays it (never text-to-speech, which adds a "uh"); otherwise a written-out sound is used.
+ *
+ * Pattern: Reducer / finite state machine — every action returns a NEW state, and the page only renders
+ * the state it holds. Telemetry events are appended to state.events for the page to store locally.
+ *
+ * UMD: Node (tests) and browser (inlined).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTReading = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------------------------------
+  // Constants
+  // ---------------------------------------------------------------------------------------------
+
+  /** The three adaptive states. */
+  const FSM = Object.freeze({ GREEN: 'GREEN', BLUE: 'BLUE', YELLOW: 'YELLOW' });
+  /** Unit statuses, as stored in the child's progress. */
+  const STATUS = Object.freeze({ LOCKED: 'LOCKED', IN_PROGRESS: 'IN_PROGRESS', STRUGGLING: 'STRUGGLING', COMPLETED: 'COMPLETED' });
+  /** Telemetry event types. */
+  const EVENT = Object.freeze({ ITEM_ANSWERED: 'ITEM_ANSWERED', STATE_TRANSITION: 'STATE_TRANSITION', UNIT_COMPLETED: 'UNIT_COMPLETED' });
+
+  /** The tuning of the state machine; units can override any of these in masteryConfig. */
+  const DEFAULT_MASTERY = Object.freeze({
+    itemsPerUnit: 10,
+    passAccuracy: 0.9, // ≥ 90% right in a run completes the unit
+    greenWindow: 4, // look at the last 4 GREEN answers…
+    greenErrorsToBlue: 2, // …2 mistakes among them → BLUE
+    blueStreakToGreen: 3, // 3 right in a row in BLUE → back to GREEN
+    blueErrorsToYellow: 2, // 2 mistakes in BLUE → YELLOW
+    yellowForSkillBuilder: 2 // YELLOW twice on one unit → skill builder flag
+  });
+
+  /** Steps of the YELLOW lesson: the rule, then the two worked examples. */
+  const LESSON_STEPS = 3;
+
+  /** Minutes of reading between mandatory 60-second warm-ups (4 hours). */
+  const WARMUP_EVERY_MIN = 240;
+  /** How long a warm-up lasts, in seconds. */
+  const WARMUP_SECONDS = 60;
+  /** Weekly reading targets, in minutes, by grade band. */
+  const WEEKLY_TARGET_MIN = Object.freeze({ PRE_K: 40, K_2: 60, G3_5: 80 });
+
+  // ---------------------------------------------------------------------------------------------
+  // 1. UnitSessionEngine
+  // ---------------------------------------------------------------------------------------------
+
+  /**
+   * Starts a run through one unit.
+   * @param {object} unit a curriculum unit ({ _id, items[], masteryConfig? })
+   * @param {object} [progress] the child's saved progress for this unit (carries yellowStateEntries across runs)
+   * @param {number} [now] start time in ms (tests pass a fixed clock)
+   * @returns {object} session state
+   */
+  function newSession(unit, progress, now) {
+    const cfg = Object.assign({}, DEFAULT_MASTERY, unit.masteryConfig || {});
+    const m = (progress && progress.metrics) || {};
+    return {
+      unitId: unit._id,
+      cfg,
+      total: Math.min(cfg.itemsPerUnit, unit.items.length),
+      index: 0, // the question being asked (0-based)
+      fsm: FSM.GREEN,
+      greenRecent: [], // last GREEN answers, true = right, newest last
+      blueStreak: 0,
+      blueErrors: 0,
+      lessonStep: 0, // 0..LESSON_STEPS-1 while in YELLOW
+      attempts: 0,
+      correct: 0,
+      blueEntries: m.blueStateEntries || 0,
+      yellowEntries: m.yellowStateEntries || 0, // across runs, so the second YELLOW on a unit can raise the flag
+      needsSkillBuilder: !!(progress && progress.interventionFlag && progress.interventionFlag.needsSkillBuilder),
+      startedAt: now || 0,
+      done: false,
+      passed: false,
+      events: []
+    };
+  }
+
+  /**
+   * Builds a telemetry event.
+   * @param {string} type one of EVENT
+   * @param {object} s the state it describes
+   * @param {number} now timestamp in ms
+   * @param {object} data extra fields
+   */
+  const event = (type, s, now, data) => ({ type, timestamp: now, meta: { unitId: s.unitId }, ...data });
+
+  /**
+   * Moves the machine to a new state and records the transition.
+   * @param {object} s current state (already copied)
+   * @param {string} to target FSM state
+   * @param {number} now timestamp
+   * @returns {object} new state
+   */
+  function moveTo(s, to, now) {
+    const from = s.fsm;
+    const next = { ...s, fsm: to, events: [...s.events, event(EVENT.STATE_TRANSITION, s, now, { from, to })] };
+    if (to === FSM.BLUE) {
+      next.blueStreak = 0;
+      next.blueErrors = 0;
+      if (from === FSM.GREEN) next.blueEntries = s.blueEntries + 1;
+    }
+    if (to === FSM.GREEN) next.greenRecent = [];
+    if (to === FSM.YELLOW) {
+      next.lessonStep = 0;
+      next.yellowEntries = s.yellowEntries + 1;
+      if (next.yellowEntries >= s.cfg.yellowForSkillBuilder) next.needsSkillBuilder = true;
+    }
+    return next;
+  }
+
+  /**
+   * Ends the run when every question has been answered and no lesson is showing.
+   * @param {object} s state after an answer or a finished lesson
+   * @param {number} now timestamp
+   */
+  function maybeFinish(s, now) {
+    if (s.index < s.total || s.fsm === FSM.YELLOW) return s;
+    const accuracy = s.attempts ? s.correct / s.attempts : 0;
+    const passed = accuracy >= s.cfg.passAccuracy;
+    const events = passed ? [...s.events, event(EVENT.UNIT_COMPLETED, s, now, { accuracy })] : s.events;
+    return { ...s, done: true, passed, events };
+  }
+
+  /**
+   * Records one answer and applies the GREEN / BLUE / YELLOW rules.
+   * Answers are ignored while a YELLOW lesson is showing or after the run has ended.
+   * @param {object} s session state
+   * @param {boolean} isRight whether the child picked the right answer
+   * @param {number} [responseTimeMs] how long they took
+   * @param {number} [now] timestamp in ms
+   * @returns {object} new state
+   */
+  function answer(s, isRight, responseTimeMs, now) {
+    if (s.done || s.fsm === FSM.YELLOW) return s;
+    const t = now || 0;
+    let n = {
+      ...s,
+      index: s.index + 1,
+      attempts: s.attempts + 1,
+      correct: s.correct + (isRight ? 1 : 0),
+      events: [...s.events, event(EVENT.ITEM_ANSWERED, s, t, { itemIndex: s.index, correct: !!isRight, fsm: s.fsm, responseTimeMs: responseTimeMs || 0 })]
+    };
+    if (s.fsm === FSM.GREEN) {
+      n.greenRecent = [...s.greenRecent, !!isRight].slice(-s.cfg.greenWindow);
+      const errors = n.greenRecent.filter((r) => !r).length;
+      if (errors >= s.cfg.greenErrorsToBlue) n = moveTo(n, FSM.BLUE, t);
+    } else if (isRight) {
+      n.blueStreak = s.blueStreak + 1;
+      if (n.blueStreak >= s.cfg.blueStreakToGreen) n = moveTo(n, FSM.GREEN, t);
+    } else {
+      n.blueStreak = 0;
+      n.blueErrors = s.blueErrors + 1;
+      if (n.blueErrors >= s.cfg.blueErrorsToYellow) n = moveTo(n, FSM.YELLOW, t);
+    }
+    return maybeFinish(n, t);
+  }
+
+  /**
+   * Moves the YELLOW lesson forward: rule → example 1 → example 2 → back to BLUE.
+   * @param {object} s session state
+   * @param {number} [now] timestamp
+   * @returns {object} new state (unchanged outside YELLOW)
+   */
+  function lessonNext(s, now) {
+    if (s.fsm !== FSM.YELLOW) return s;
+    if (s.lessonStep < LESSON_STEPS - 1) return { ...s, lessonStep: s.lessonStep + 1 };
+    return maybeFinish(moveTo(s, FSM.BLUE, now || 0), now || 0);
+  }
+
+  /**
+   * The options the child sees for an item in the current state: all 4 in GREEN, and in BLUE only the
+   * answer and the distractor marked isGuidedDistractor (kept in their original order).
+   * @param {object} s session state
+   * @param {object} item { options[], correctOptionId }
+   */
+  function visibleOptions(s, item) {
+    if (s.fsm !== FSM.BLUE) return item.options;
+    return item.options.filter((o) => o.id === item.correctOptionId || o.isGuidedDistractor);
+  }
+
+  /**
+   * Folds a finished (or abandoned) run into the saved progress record for the unit.
+   * @param {object|undefined} prev saved progress
+   * @param {object} s the session state
+   * @param {number} seconds time spent in this run
+   * @returns {object} new progress record
+   */
+  function mergeProgress(prev, s, seconds) {
+    const p = prev || {};
+    const m = p.metrics || {};
+    const attemptsTotal = (m.attemptsTotal || 0) + s.attempts;
+    const correctTotal = (m.correctTotal || 0) + s.correct;
+    const completed = p.status === STATUS.COMPLETED || (s.done && s.passed);
+    // Struggling: a full run ended under 90%, a lesson was needed, or they left while in BLUE/YELLOW.
+    const struggling = !completed && ((s.done && !s.passed) || s.yellowEntries > 0 || s.fsm !== FSM.GREEN);
+    return {
+      unitId: s.unitId,
+      status: completed ? STATUS.COMPLETED : struggling ? STATUS.STRUGGLING : STATUS.IN_PROGRESS,
+      currentFsmState: s.done ? FSM.GREEN : s.fsm,
+      metrics: {
+        attemptsTotal,
+        correctTotal,
+        accuracy: attemptsTotal ? Math.round((correctTotal / attemptsTotal) * 100) / 100 : 0,
+        timeSpentSeconds: (m.timeSpentSeconds || 0) + Math.max(0, Math.round(seconds || 0)),
+        blueStateEntries: s.blueEntries,
+        yellowStateEntries: s.yellowEntries
+      },
+      interventionFlag: {
+        needsSkillBuilder: s.needsSkillBuilder,
+        // A grown-up's "done" mark stays only for a flag that was already raised; a new flag starts unmarked.
+        teacherAcknowledged: !!(p.interventionFlag && p.interventionFlag.needsSkillBuilder && p.interventionFlag.teacherAcknowledged)
+      }
+    };
+  }
+
+  /**
+   * Marks a unit's skill builder as practised at home (the "Mark done" box on the grown-ups page).
+   * @param {object} progress the unit's progress record
+   * @param {boolean} done ticked or not
+   */
+  function acknowledgeSkillBuilder(progress, done) {
+    const f = progress.interventionFlag || {};
+    return { ...progress, interventionFlag: { ...f, teacherAcknowledged: !!done } };
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // 2. Progress rules
+  // ---------------------------------------------------------------------------------------------
+
+  /**
+   * Status of every unit in a level, applying the Set B rule: Set B units of ALL activities stay
+   * locked until every Set A unit of the level is COMPLETED.
+   * @param {object} level { activities: [{ units: [{ _id, unitSet }] }] }
+   * @param {object} progress map unitId → progress record
+   * @returns {object} map unitId → status
+   */
+  function unitStatuses(level, progress) {
+    const all = level.activities.flatMap((a) => a.units);
+    const saved = (u) => (progress[u._id] && progress[u._id].status) || STATUS.IN_PROGRESS;
+    const setADone = all.filter((u) => u.unitSet === 'A').every((u) => saved(u) === STATUS.COMPLETED);
+    const out = {};
+    for (const u of all) out[u._id] = u.unitSet === 'B' && !setADone ? STATUS.LOCKED : saved(u);
+    return out;
+  }
+
+  /**
+   * The next unit to play in an activity: the first one not COMPLETED and not LOCKED.
+   * @returns {object|null} the unit, or null when the activity is finished (or only locked units remain)
+   */
+  function nextUnit(activity, statuses) {
+    return activity.units.find((u) => statuses[u._id] !== STATUS.COMPLETED && statuses[u._id] !== STATUS.LOCKED) || null;
+  }
+
+  /** True when every unit of the level is COMPLETED. */
+  function levelComplete(level, progress) {
+    return level.activities.every((a) => a.units.every((u) => progress[u._id] && progress[u._id].status === STATUS.COMPLETED));
+  }
+
+  /**
+   * Counts of completed units per set, for the dual-arc medallions (Set A on top, Set B below).
+   * @returns {{ a: {done, total}, b: {done, total} }}
+   */
+  function setCounts(activity, statuses) {
+    const count = (set) => {
+      const us = activity.units.filter((u) => u.unitSet === set);
+      return { done: us.filter((u) => statuses[u._id] === STATUS.COMPLETED).length, total: us.length };
+    };
+    return { a: count('A'), b: count('B') };
+  }
+
+  /**
+   * Which levels are open: the starting level for the child's age and below, plus one past the last
+   * completed level. Levels without content yet (playable false) are never open.
+   * @param {Array} levels the 21 levels
+   * @param {object} progress map unitId → progress
+   * @param {number} startLevel first level for the child's age
+   * @returns {Set<number>} open level numbers
+   */
+  function openLevels(levels, progress, startLevel) {
+    const open = new Set();
+    for (const lv of levels) {
+      if (!lv.playable) continue;
+      const prev = levels.find((l) => l.levelNumber === lv.levelNumber - 1);
+      if (lv.levelNumber <= startLevel || (prev && prev.playable && levelComplete(prev, progress))) open.add(lv.levelNumber);
+    }
+    return open;
+  }
+
+  /**
+   * True when a warm-up is due: once every WARMUP_EVERY_MIN minutes of reading.
+   * @param {{ totalUsageMinutes: number, lastWarmupAtMinutes?: number }} ls learning state
+   */
+  function warmupDue(ls) {
+    const total = ls.totalUsageMinutes || 0;
+    const last = ls.lastWarmupAtMinutes || 0;
+    return total - last >= WARMUP_EVERY_MIN;
+  }
+
+  /** Weekly target for a grade band: 'PRE_K', 'K_2' or 'G3_5'. */
+  const weeklyTarget = (band) => WEEKLY_TARGET_MIN[band] || WEEKLY_TARGET_MIN.K_2;
+
+  /** Grade band for a grade (0 = kindergarten, -1 = pre-K). */
+  const bandForGrade = (grade) => (grade < 0 ? 'PRE_K' : grade <= 2 ? 'K_2' : 'G3_5');
+
+  /** Local date key (YYYY-MM-DD) for a time in ms. */
+  function dayKey(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Monday-based week key for a time in ms (the Monday's day key). */
+  function weekKey(ms) {
+    const d = new Date(ms);
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return dayKey(d.getTime());
+  }
+
+  /**
+   * Adds reading time to the learning state: total, this week's minutes and the daily streak.
+   * @param {object} ls { totalUsageMinutes, weekKey, weeklyUsageMinutes, lastDay, streakDays, lastWarmupAtMinutes }
+   * @param {number} minutes minutes to add (fractions allowed)
+   * @param {number} now time in ms
+   * @returns {object} new learning state
+   */
+  function addUsage(ls, minutes, now) {
+    const s = Object.assign({ totalUsageMinutes: 0, weeklyUsageMinutes: 0, streakDays: 0, lastWarmupAtMinutes: 0 }, ls);
+    const wk = weekKey(now), day = dayKey(now);
+    const weekly = s.weekKey === wk ? s.weeklyUsageMinutes : 0;
+    let streak = s.streakDays;
+    if (s.lastDay !== day) {
+      const yesterday = dayKey(now - 864e5);
+      streak = s.lastDay === yesterday ? streak + 1 : 1;
+    }
+    return { ...s, totalUsageMinutes: s.totalUsageMinutes + minutes, weekKey: wk, weeklyUsageMinutes: weekly + minutes, lastDay: day, streakDays: streak };
+  }
+
+  /** Records that a warm-up was played now. */
+  const warmupDone = (ls) => ({ ...ls, lastWarmupAtMinutes: ls.totalUsageMinutes || 0 });
+
+  // ---------------------------------------------------------------------------------------------
+  // 3. Speech helpers
+  // ---------------------------------------------------------------------------------------------
+
+  /**
+   * How each phoneme is written out for the device voice when no recording exists. Stop sounds get a
+   * short "uh" (unavoidable with text-to-speech); continuous sounds are held, which has no "uh".
+   */
+  const SOUND_TEXT = Object.freeze({
+    a: 'ah', b: 'buh', c: 'kuh', k: 'kuh', d: 'duh', e: 'eh', f: 'fff', g: 'guh', h: 'hh', i: 'ih', j: 'juh',
+    l: 'lll', m: 'mmm', n: 'nnn', o: 'aw', p: 'puh', r: 'rrr', s: 'sss', t: 'tuh', u: 'uh', v: 'vvv', w: 'wuh',
+    y: 'yuh', z: 'zzz', sh: 'shh', ch: 'chuh', th: 'thh', oo: 'oo', ks: 'ks', ai: 'ay', ee: 'ee', ie: 'eye', oa: 'oh',
+    ow: 'ow', aw: 'aw', ar: 'ar', air: 'air'
+  });
+
+  /** Matches a phoneme token such as /b/, /sh/ or /ă/ in a prompt. */
+  const PHONEME_RE = /\/([a-zăĕĭŏŭ]{1,3})\//gi;
+  /** Short-vowel marks → plain letter keys. */
+  const PLAIN = { ă: 'a', ĕ: 'e', ĭ: 'i', ŏ: 'o', ŭ: 'u' };
+  /** Phoneme key for a token's inside ("ă" → "a"). */
+  const phKey = (p) => p.toLowerCase().split('').map((c) => PLAIN[c] || c).join('');
+
+  /**
+   * Splits a prompt into speech segments: text for the voice, and phoneme clips.
+   * "Find the picture that starts with /sh/." → [{say:'Find the picture that starts with'}, {ph:'sh'}, {say:'.'}]
+   * @param {string} text
+   * @returns {Array<{say?: string, ph?: string}>}
+   */
+  function segments(text) {
+    const out = [];
+    let last = 0;
+    String(text).replace(PHONEME_RE, (m, p, at) => {
+      const before = text.slice(last, at).trim();
+      if (before) out.push({ say: before });
+      out.push({ ph: phKey(p) });
+      last = at + m.length;
+      return m;
+    });
+    const rest = text.slice(last).trim();
+    if (rest) out.push({ say: rest });
+    return out;
+  }
+
+  /**
+   * The prompt as plain text for the device voice, phonemes written out ("/b/" → "buh").
+   * Used when a phoneme has no recorded clip.
+   */
+  function speakable(text) {
+    return String(text).replace(PHONEME_RE, (m, p) => SOUND_TEXT[phKey(p)] || phKey(p)).replace(/\s+([.,!?])/g, '$1');
+  }
+
+  return {
+    FSM, STATUS, EVENT, DEFAULT_MASTERY, LESSON_STEPS, WARMUP_EVERY_MIN, WARMUP_SECONDS, WEEKLY_TARGET_MIN, SOUND_TEXT,
+    newSession, answer, lessonNext, visibleOptions, mergeProgress, acknowledgeSkillBuilder,
+    unitStatuses, nextUnit, levelComplete, setCounts, openLevels, warmupDue, warmupDone, weeklyTarget, bandForGrade,
+    dayKey, weekKey, addUsage,
+    segments, speakable, phKey
+  };
+});
+
+/**
  * Tiny Thinkers — Learn section: flashcard topics for each age group.
  *
  * Alphabet & phonics follow the format of the "A–Z main letter sounds with movements" lesson the parent
@@ -3521,6 +4739,17 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     { id: 'hardest', title: 'Hardest', blurb: 'Long words like rainbow and penguin' }
   ];
 
+  /**
+   * How the letters are given. 'letters': only the word's own letters, mixed up. 'keyboard': no letters
+   * are given; the child picks each letter from a full a–z keyboard (keys can be used more than once).
+   */
+  const MODES = [
+    { id: 'letters', title: 'Letters given' },
+    { id: 'keyboard', title: 'No letters (A to Z)' }
+  ];
+  /** The keyboard used when no letters are given. */
+  const KEYBOARD = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
   /** Starting level per age group (the Spelling bee is shown from 4–5 up). */
   const DEFAULT_FOR_AGE = { '2-3': 'easy', '4-5': 'easy', '6-8': 'medium' };
 
@@ -3593,22 +4822,25 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
    * @param {() => number} rng
    * @param {string} levelId
    * @param {string[]} [recent] words played lately, newest last
+   * @param {string} [mode] 'letters' (default) or 'keyboard'
    * @returns {object} game state
    */
-  function newGame(rng, levelId, recent = []) {
+  function newGame(rng, levelId, recent = [], mode = 'letters') {
     const level = levelById(levelId);
+    const keyboard = mode === 'keyboard';
     const pool = WORDS[level.id];
     const fresh = pool.filter(([w]) => !recent.includes(w));
     const picked = shuffle(fresh.length >= WORDS_PER_GAME ? fresh : pool, rng).slice(0, WORDS_PER_GAME);
-    const words = picked.map(([word, sentence]) => ({ word, sentence, tray: scramble(word, rng) }));
-    return { level: level.id, words, i: 0, typed: [], tries: 0, misses: 0, firstTry: 0, status: 'playing' };
+    const words = picked.map(([word, sentence]) => ({ word, sentence, tray: keyboard ? KEYBOARD.slice() : scramble(word, rng) }));
+    return { level: level.id, mode: keyboard ? 'keyboard' : 'letters', words, i: 0, typed: [], tries: 0, misses: 0, firstTry: 0, status: 'playing' };
   }
 
   /** The word being spelled now. */
   const current = (s) => s.words[s.i];
 
   /**
-   * Taps tile `k` of the tray: its letter goes into the next empty slot. When every slot is full the
+   * Taps tile `k` of the tray: its letter goes into the next empty slot. With mixed-up letters each tile
+   * is used once; on the keyboard a key can be tapped again (for words like "sheep"). When every slot is full the
    * word is checked: right → 'right'; wrong → 'wrong' (retry() clears the slots) or,
    * on the last try, 'shown' with the answer.
    * @param {object} s state
@@ -3617,7 +4849,8 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
    */
   function tap(s, k) {
     const w = current(s);
-    if (s.status !== 'playing' || !w || k < 0 || k >= w.tray.length || s.typed.includes(k)) return s;
+    if (s.status !== 'playing' || !w || k < 0 || k >= w.tray.length) return s;
+    if (s.mode !== 'keyboard' && s.typed.includes(k)) return s;
     const typed = s.typed.concat(k);
     if (typed.length < w.word.length) return { ...s, typed };
     const spelled = typed.map((t) => w.tray[t]).join('');
@@ -3669,11 +4902,11 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   /** What Pip says for the current word: the word, a sentence with it, and the word again. */
   const prompt = (s) => { const w = current(s); return `${w.word}. ${w.sentence} ${w.word}.`; };
 
-  /** What Pip says after a right spelling: the letters one by one, then the word. */
-  const spellOut = (word) => `${word.split('').join(', ')}. ${word}!`;
+  /** What Pip says after a right spelling: only the word (letters are never read out). */
+  const spellOut = (word) => `Yes! ${word}!`;
 
-  /** What Pip says when the answer is shown after the last try. */
-  const showLine = (word) => `This is how we spell ${word}: ${word.split('').join(', ')}.`;
+  /** What Pip says when the answer is shown after the last try: only the word. */
+  const showLine = (word) => `This is how we spell ${word}.`;
 
   /** Every line the Spelling bee can say (for the recorded narrator, tools/phrases.js). */
   function lines() {
@@ -3686,9 +4919,528 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   }
 
   return {
-    LEVELS, WORDS, WORDS_PER_GAME, TRIES, DEFAULT_FOR_AGE, levelById, scramble, newGame, current,
+    LEVELS, MODES, KEYBOARD, WORDS, WORDS_PER_GAME, TRIES, DEFAULT_FOR_AGE, levelById, scramble, newGame, current,
     tap, undo, retry, next, slots, stars, prompt, spellOut, showLine, lines
   };
+});
+
+/**
+ * Teeny-tiny Thinkers — Word search: find the hidden words in a grid of letters. Pure logic, no DOM.
+ *
+ * Each word in the list has a picture beside it, so children who can't read every word yet can still
+ * play. To mark a word the child taps its first letter, then its last letter (either end first works);
+ * tapping is easier than dragging for small fingers. A found word is coloured in the grid, crossed off
+ * the list, and Pip says it.
+ *
+ * Levels: Easy (6 × 6, 4 words, across and down), Medium (8 × 8, 6 words, across and down) and
+ * Hard (10 × 10, 8 words, across, down and the two forward diagonals). Words always read forwards,
+ * left to right or top to bottom, never backwards, so a young reader sees them the right way round.
+ *
+ * Pattern: Reducer — every action returns a NEW state; the page only renders the state it holds.
+ *
+ * UMD: Node (tests) and browser (inlined).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTWordSearch = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const A = (s) => ({ t: 'animal', s });
+  const O = (o) => ({ t: 'obj', o });
+  const X = (o) => ({ t: 'xobj', o });
+
+  /** Directions as [row step, column step]. */
+  const ACROSS = [0, 1], DOWN = [1, 0], DIAG_DOWN = [1, 1], DIAG_UP = [-1, 1];
+
+  /** The three levels. */
+  const LEVELS = [
+    { id: 'easy', title: 'Easy', size: 6, count: 4, dirs: [ACROSS, DOWN] },
+    { id: 'medium', title: 'Medium', size: 8, count: 6, dirs: [ACROSS, DOWN] },
+    { id: 'hard', title: 'Hard', size: 10, count: 8, dirs: [ACROSS, DOWN, DIAG_DOWN, DIAG_UP] }
+  ];
+
+  /** Starting level per age group (shown from 4–5 up). */
+  const DEFAULT_FOR_AGE = { '2-3': 'easy', '4-5': 'easy', '6-8': 'medium' };
+
+  /** Word lists by theme; every word has a picture. [word, art] */
+  const THEMES = [
+    { id: 'animals', title: 'Animals', words: [['cat', A('cat')], ['dog', A('dog')], ['pig', A('pig')], ['cow', A('cow')], ['hen', A('hen')], ['duck', A('duck')], ['fox', A('fox')], ['owl', A('owl')], ['fish', O('fish')], ['frog', A('frog')], ['bear', A('bear')], ['lion', A('lion')], ['sheep', A('sheep')], ['mouse', A('mouse')], ['zebra', X('zebra')], ['panda', A('panda')]] },
+    { id: 'food', title: 'Food', words: [['egg', O('egg')], ['jam', X('jam')], ['bun', X('bun')], ['corn', O('corn')], ['apple', O('apple')], ['pizza', O('pizza')], ['honey', O('honey')], ['cheese', O('cheese')], ['banana', O('banana')], ['carrot', O('carrot')], ['cookie', O('cookie')], ['cupcake', O('cupcake')]] },
+    { id: 'things', title: 'Things', words: [['sun', X('sun')], ['car', O('car')], ['van', X('van')], ['kite', O('kite')], ['boat', X('boat')], ['ball', O('ball')], ['moon', X('moon')], ['star', O('star')], ['shoe', X('shoe')], ['tent', O('tent')], ['clock', O('clock')], ['igloo', X('igloo')], ['window', O('window')], ['balloon', O('balloon')], ['umbrella', O('umbrella')]] }
+  ];
+
+  const levelById = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+  const themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+
+  /** Fisher–Yates shuffle of a copy. */
+  function shuffle(list, rng) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /**
+   * Tries to place every word in an empty grid.
+   * @returns {{grid: string[][], placed: Array}|null} null when the words didn't fit this time
+   */
+  function tryPlace(words, size, dirs, rng) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(''));
+    const placed = [];
+    for (const [word, art] of words) {
+      const W = word.toUpperCase();
+      let ok = false;
+      for (let attempt = 0; attempt < 200 && !ok; attempt++) {
+        const [dr, dc] = dirs[Math.floor(rng() * dirs.length)];
+        const r0 = Math.floor(rng() * size), c0 = Math.floor(rng() * size);
+        const cells = W.split('').map((_, k) => [r0 + dr * k, c0 + dc * k]);
+        if (!cells.every(([r, c]) => r >= 0 && r < size && c >= 0 && c < size)) continue;
+        // A cell may be shared only when both words need the same letter there.
+        if (!cells.every(([r, c], k) => grid[r][c] === '' || grid[r][c] === W[k])) continue;
+        cells.forEach(([r, c], k) => { grid[r][c] = W[k]; });
+        placed.push({ word, art, cells, found: false });
+        ok = true;
+      }
+      if (!ok) return null;
+    }
+    return { grid, placed };
+  }
+
+  /** How many times a word reads forwards in the grid along the given directions. */
+  function countWord(grid, W, dirs) {
+    const n = grid.length;
+    let count = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (const [dr, dc] of dirs) {
+      let k = 0;
+      while (k < W.length) {
+        const y = r + dr * k, x = c + dc * k;
+        if (y < 0 || x < 0 || y >= n || x >= n || grid[y][x] !== W[k]) break;
+        k++;
+      }
+      if (k === W.length) count++;
+    }
+    return count;
+  }
+
+  /**
+   * Makes a new puzzle.
+   * @param {() => number} rng random source in [0, 1)
+   * @param {string} levelId easy | medium | hard
+   * @param {string} themeId animals | food | things
+   * @returns {object} game state
+   */
+  function newGame(rng, levelId, themeId) {
+    const level = levelById(levelId), theme = themeById(themeId);
+    const fits = theme.words.filter(([w]) => w.length <= level.size);
+    for (let round = 0; round < 100; round++) {
+      // Longest words go in first; they are the hardest to fit.
+      const picked = shuffle(fits, rng).slice(0, level.count).sort((a, b) => b[0].length - a[0].length);
+      const res = tryPlace(picked, level.size, level.dirs, rng);
+      if (!res) continue;
+      const letters = 'ABCDEFGHIJKLMNOPRSTUW';
+      const grid = res.grid.map((row) => row.map((ch) => ch || letters[Math.floor(rng() * letters.length)]));
+      // The random letters must not spell a list word a second time somewhere else.
+      if (res.placed.some((p) => countWord(grid, p.word.toUpperCase(), level.dirs) > 1)) continue;
+      return { level: level.id, theme: theme.id, size: level.size, grid, words: res.placed, sel: null, misses: 0, last: null, status: 'playing' };
+    }
+    throw new Error('Could not build a word search');
+  }
+
+  /**
+   * The cells on the straight line from a to b (across, down or diagonal), or null if a and b
+   * aren't on one line.
+   */
+  function lineCells(a, b) {
+    const dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]);
+    const len = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+    const straight = a[0] === b[0] || a[1] === b[1] || Math.abs(b[0] - a[0]) === Math.abs(b[1] - a[1]);
+    if (!straight) return null;
+    return Array.from({ length: len + 1 }, (_, k) => [a[0] + dr * k, a[1] + dc * k]);
+  }
+
+  const sameCells = (x, y) => x.length === y.length && x.every(([r, c], k) => r === y[k][0] && c === y[k][1]);
+
+  /**
+   * Taps a letter. The first tap marks a start; the second marks the end and checks the line between
+   * them against the words not found yet (from either end). Tapping the start again clears it.
+   * @param {object} s state
+   * @param {number} r row
+   * @param {number} c column
+   * @returns {object} new state; `last` is { found: word } or { miss: true } after a second tap
+   */
+  function tap(s, r, c) {
+    if (s.status !== 'playing' || r < 0 || c < 0 || r >= s.size || c >= s.size) return s;
+    if (!s.sel) return { ...s, sel: [r, c], last: null };
+    if (s.sel[0] === r && s.sel[1] === c) return { ...s, sel: null, last: null };
+    const line = lineCells(s.sel, [r, c]);
+    const hit = line && s.words.find((w) => !w.found && (sameCells(w.cells, line) || sameCells(w.cells, line.slice().reverse())));
+    if (!hit) return { ...s, sel: null, misses: s.misses + 1, last: { miss: true } };
+    const words = s.words.map((w) => (w === hit ? { ...w, found: true } : w));
+    const done = words.every((w) => w.found);
+    return { ...s, words, sel: null, last: { found: hit.word }, status: done ? 'done' : 'playing' };
+  }
+
+  /** Index of the found word covering a cell (for colouring), or -1. */
+  function foundAt(s, r, c) {
+    return s.words.findIndex((w) => w.found && w.cells.some(([y, x]) => y === r && x === c));
+  }
+
+  /** Stars for a finished puzzle: 3 with at most 1 miss, 2 with up to 4, else 1. */
+  const stars = (s) => (s.misses <= 1 ? 3 : s.misses <= 4 ? 2 : 1);
+
+  /** Every line the game can say (for the recorded narrator, tools/phrases.js). */
+  function lines() {
+    const out = ['Find the words! Tap the first letter, then the last letter.', 'Keep looking!'];
+    for (const t of THEMES) for (const [w] of t.words) out.push(`${w}!`);
+    for (const n of [1, 2, 3]) out.push(`You found them all! ${n} star${n > 1 ? 's' : ''}!`);
+    return out;
+  }
+
+  return { LEVELS, THEMES, DEFAULT_FOR_AGE, levelById, themeById, newGame, countWord, lineCells, tap, foundAt, stars, lines };
+});
+
+/**
+ * Teeny-tiny Thinkers — Maze: help an animal find its way to its food. Pure logic, no DOM.
+ *
+ * Every maze is made fresh (a "perfect" maze: exactly one path between any two cells, so there is
+ * always a way and never a loop). The animal starts top-left and its food waits bottom-right.
+ *
+ * Moving is made for small hands: arrow buttons, a swipe, the keyboard, or a tap on a cell in the same
+ * row or column (the animal walks there in a straight line until a wall stops it). A Hint button lights
+ * up the next step on the way. Stars count how close the walk was to the shortest way.
+ *
+ * Pattern: Reducer — every action returns a NEW state; the page only renders the state it holds.
+ * Maze building: iterative depth-first search ("recursive backtracker").
+ *
+ * UMD: Node (tests) and browser (inlined).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTMaze = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /** Levels, smallest first. Size is rows × columns. */
+  const LEVELS = [
+    { id: 'tiny', title: 'Tiny', rows: 3, cols: 4 },
+    { id: 'easy', title: 'Easy', rows: 5, cols: 6 },
+    { id: 'medium', title: 'Medium', rows: 8, cols: 9 },
+    { id: 'hard', title: 'Hard', rows: 12, cols: 12 }
+  ];
+
+  /** Starting level per age group. */
+  const DEFAULT_FOR_AGE = { '2-3': 'tiny', '4-5': 'easy', '6-8': 'medium' };
+
+  /** Who walks the maze and what they are looking for. [animal, food art, food word] */
+  const PAIRS = [
+    [{ t: 'animal', s: 'dog', baby: true }, { t: 'obj', o: 'bone' }, 'puppy', 'bone'],
+    [{ t: 'animal', s: 'rabbit', baby: true }, { t: 'obj', o: 'carrot' }, 'bunny', 'carrot'],
+    [{ t: 'animal', s: 'monkey' }, { t: 'obj', o: 'banana' }, 'monkey', 'banana'],
+    [{ t: 'animal', s: 'mouse' }, { t: 'obj', o: 'cheese' }, 'mouse', 'cheese'],
+    [{ t: 'animal', s: 'bear' }, { t: 'obj', o: 'honey' }, 'bear', 'honey'],
+    [{ t: 'animal', s: 'panda' }, { t: 'obj', o: 'bamboo' }, 'panda', 'bamboo']
+  ].map(([who, goal, whoName, goalName]) => ({ who, goal, whoName, goalName }));
+
+  /** The four directions: row step, column step, the wall it goes through and the wall on the other side. */
+  const DIRS = {
+    up: { dr: -1, dc: 0, wall: 'n', back: 's' },
+    right: { dr: 0, dc: 1, wall: 'e', back: 'w' },
+    down: { dr: 1, dc: 0, wall: 's', back: 'n' },
+    left: { dr: 0, dc: -1, wall: 'w', back: 'e' }
+  };
+
+  const levelById = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+
+  /**
+   * Builds a perfect maze: every cell starts walled in, then a random walk knocks walls down,
+   * backing up when it gets stuck, until every cell has been visited.
+   * @returns {Array<Array<{n:boolean,e:boolean,s:boolean,w:boolean}>>} cells; true = open (no wall)
+   */
+  function carve(rows, cols, rng) {
+    const cells = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ n: false, e: false, s: false, w: false })));
+    const seen = Array.from({ length: rows }, () => Array(cols).fill(false));
+    const stack = [[0, 0]];
+    seen[0][0] = true;
+    while (stack.length) {
+      const [r, c] = stack[stack.length - 1];
+      const options = Object.values(DIRS).filter((d) => {
+        const y = r + d.dr, x = c + d.dc;
+        return y >= 0 && x >= 0 && y < rows && x < cols && !seen[y][x];
+      });
+      if (!options.length) { stack.pop(); continue; }
+      const d = options[Math.floor(rng() * options.length)];
+      const y = r + d.dr, x = c + d.dc;
+      cells[r][c][d.wall] = true;
+      cells[y][x][d.back] = true;
+      seen[y][x] = true;
+      stack.push([y, x]);
+    }
+    return cells;
+  }
+
+  /**
+   * Shortest path between two cells (breadth-first search through open walls).
+   * @returns {number[][]} cells from `from` to `to`, both included
+   */
+  function shortestPath(cells, from, to) {
+    const rows = cells.length, cols = cells[0].length;
+    const prev = new Map();
+    const key = (r, c) => r * cols + c;
+    const queue = [from];
+    prev.set(key(...from), null);
+    while (queue.length) {
+      const [r, c] = queue.shift();
+      if (r === to[0] && c === to[1]) break;
+      for (const d of Object.values(DIRS)) {
+        if (!cells[r][c][d.wall]) continue;
+        const y = r + d.dr, x = c + d.dc;
+        if (y < 0 || x < 0 || y >= rows || x >= cols || prev.has(key(y, x))) continue;
+        prev.set(key(y, x), [r, c]);
+        queue.push([y, x]);
+      }
+    }
+    const path = [];
+    for (let at = to; at; at = prev.get(key(...at))) path.unshift(at);
+    return path;
+  }
+
+  /**
+   * Makes a new maze game.
+   * @param {() => number} rng random source in [0, 1)
+   * @param {string} levelId tiny | easy | medium | hard
+   * @returns {object} game state
+   */
+  function newMaze(rng, levelId) {
+    const level = levelById(levelId);
+    const cells = carve(level.rows, level.cols, rng);
+    const start = [0, 0], goal = [level.rows - 1, level.cols - 1];
+    const pair = PAIRS[Math.floor(rng() * PAIRS.length)];
+    const shortest = shortestPath(cells, start, goal).length - 1;
+    return { level: level.id, rows: level.rows, cols: level.cols, cells, pos: start, goal, pair, trail: [start], moves: 0, shortest, hints: 0, status: 'playing' };
+  }
+
+  /** True when the animal can step from its cell in direction `dir`. */
+  const canMove = (s, dir) => !!DIRS[dir] && s.cells[s.pos[0]][s.pos[1]][DIRS[dir].wall];
+
+  /**
+   * One step in a direction. A wall means nothing happens (bumped: true, so the page can wobble).
+   * @param {object} s state
+   * @param {string} dir up | right | down | left
+   * @returns {object} new state
+   */
+  function move(s, dir) {
+    if (s.status !== 'playing' || !DIRS[dir]) return s;
+    if (!canMove(s, dir)) return { ...s, bumped: true };
+    const pos = [s.pos[0] + DIRS[dir].dr, s.pos[1] + DIRS[dir].dc];
+    // Walking back over the trail shortens it, so the trail always shows the way from the start.
+    const back = s.trail.length > 1 && s.trail[s.trail.length - 2][0] === pos[0] && s.trail[s.trail.length - 2][1] === pos[1];
+    const trail = back ? s.trail.slice(0, -1) : [...s.trail, pos];
+    const done = pos[0] === s.goal[0] && pos[1] === s.goal[1];
+    return { ...s, pos, trail, moves: s.moves + 1, bumped: false, status: done ? 'done' : 'playing' };
+  }
+
+  /**
+   * Walks toward a tapped cell in the same row or column, step by step, until it arrives or a wall
+   * is in the way. A tap anywhere else does nothing.
+   */
+  function walkTo(s, r, c) {
+    if (s.status !== 'playing') return s;
+    let dir = null;
+    if (r === s.pos[0] && c !== s.pos[1]) dir = c > s.pos[1] ? 'right' : 'left';
+    else if (c === s.pos[1] && r !== s.pos[0]) dir = r > s.pos[0] ? 'down' : 'up';
+    if (!dir) return s;
+    let n = s;
+    while (n.status === 'playing' && (n.pos[0] !== r || n.pos[1] !== c) && canMove(n, dir)) n = move(n, dir);
+    return n === s ? { ...s, bumped: true } : n;
+  }
+
+  /** The direction of the next step on the shortest way to the food (for the Hint button). */
+  function hint(s) {
+    const path = shortestPath(s.cells, s.pos, s.goal);
+    if (path.length < 2) return null;
+    const [r, c] = path[1];
+    return Object.keys(DIRS).find((k) => s.pos[0] + DIRS[k].dr === r && s.pos[1] + DIRS[k].dc === c) || null;
+  }
+
+  /** Records that a hint was used. */
+  const usedHint = (s) => ({ ...s, hints: s.hints + 1 });
+
+  /** Stars: 3 for (nearly) the shortest way with no hints, 2 for a good walk, else 1. */
+  function stars(s) {
+    const extra = s.moves - s.shortest;
+    if (extra <= Math.max(2, s.shortest * 0.2) && s.hints === 0) return 3;
+    if (extra <= s.shortest) return 2;
+    return 1;
+  }
+
+  /** Every line the game can say (for the recorded narrator, tools/phrases.js). */
+  function lines() {
+    const out = ['Oops, a wall!', 'Try this way!'];
+    for (const p of PAIRS) out.push(`Help the ${p.whoName} find the ${p.goalName}!`, `Yum! The ${p.whoName} found the ${p.goalName}!`);
+    return out;
+  }
+
+  return { LEVELS, DEFAULT_FOR_AGE, PAIRS, DIRS, levelById, carve, shortestPath, newMaze, canMove, move, walkTo, hint, usedHint, stars, lines };
+});
+
+/**
+ * Teeny-tiny Thinkers — What's in the box? Pip hides something in a box and gives clues; the child
+ * picks the picture they think is inside. Pure logic, no DOM.
+ *
+ * Each round starts with one clue. The Hint button (or a wrong guess) shows the next clue; clues go
+ * from general ("It is an animal") to specific ("It says moo"). After the three clues comes a peek:
+ * the box opens a crack and shows the thing's shape. A right guess opens the box.
+ *
+ * Child-friendly on purpose: a wrong guess just greys out that picture and gives another clue, so
+ * every round ends with the box open and the thing named.
+ *
+ * Levels: Easy (3 pictures to choose from), Medium (4) and Hard (6). A game is 5 boxes.
+ *
+ * Pattern: Reducer — every action returns a NEW state; the page only renders the state it holds.
+ *
+ * UMD: Node (tests) and browser (inlined).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TTMysteryBox = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const A = (s) => ({ t: 'animal', s });
+  const O = (o) => ({ t: 'obj', o });
+  const X = (o) => ({ t: 'xobj', o });
+
+  /** Boxes per game. */
+  const ROUNDS = 5;
+  /** Hints per box: 3 clues, then the peek. */
+  const MAX_HINTS = 4;
+
+  const LEVELS = [
+    { id: 'easy', title: 'Easy', choices: 3 },
+    { id: 'medium', title: 'Medium', choices: 4 },
+    { id: 'hard', title: 'Hard', choices: 6 }
+  ];
+  /** Starting level per age group. */
+  const DEFAULT_FOR_AGE = { '2-3': 'easy', '4-5': 'medium', '6-8': 'hard' };
+
+  /** What can be in the box: [word, picture, group, three clues from general to specific]. */
+  const ITEMS = [
+    ['cow', A('cow'), 'animal', ['It is an animal.', 'It lives on a farm.', 'It says moo.']],
+    ['dog', A('dog'), 'animal', ['It is an animal.', 'It is a pet that wags its tail.', 'It says woof.']],
+    ['cat', A('cat'), 'animal', ['It is an animal.', 'It is a pet with soft fur and whiskers.', 'It says meow.']],
+    ['duck', A('duck'), 'animal', ['It is an animal with feathers.', 'It swims on the pond.', 'It says quack.']],
+    ['frog', A('frog'), 'animal', ['It is an animal.', 'It is green and hops.', 'It says ribbit.']],
+    ['elephant', A('elephant'), 'animal', ['It is an animal.', 'It is very, very big.', 'It has a long trunk.']],
+    ['lion', A('lion'), 'animal', ['It is a wild animal.', 'It has a big fluffy mane.', 'It roars.']],
+    ['fish', O('fish'), 'animal', ['It is an animal.', 'It lives in the water.', 'It has fins and swims.']],
+    ['owl', A('owl'), 'animal', ['It is a bird.', 'It is awake at night.', 'It says hoo, hoo.']],
+    ['apple', O('apple'), 'food', ['You can eat it.', 'It is a fruit that grows on a tree.', 'It is round and red.']],
+    ['banana', O('banana'), 'food', ['You can eat it.', 'It is a fruit.', 'It is long and yellow, and you peel it.']],
+    ['carrot', O('carrot'), 'food', ['You can eat it.', 'It grows under the ground.', 'It is orange, and rabbits love it.']],
+    ['egg', O('egg'), 'food', ['You can eat it.', 'A hen lays it.', 'It has a shell that can crack.']],
+    ['pizza', O('pizza'), 'food', ['You can eat it.', 'It is cut into slices.', 'It has cheese and tomato on top.']],
+    ['ice cream', O('icecream'), 'food', ['You can eat it.', 'It is very cold and sweet.', 'It comes in a cone.']],
+    ['ball', O('ball'), 'toy', ['You can play with it.', 'It is round.', 'You can kick it or throw it.']],
+    ['kite', O('kite'), 'toy', ['You can play with it outside.', 'It flies high in the wind.', 'You hold it on a long string.']],
+    ['balloon', O('balloon'), 'toy', ['You can play with it.', 'It is full of air and floats up.', 'It can go pop!']],
+    ['car', O('car'), 'go', ['It can go.', 'It has four wheels.', 'You ride in it on the road.']],
+    ['boat', X('boat'), 'go', ['It can go.', 'It floats on the water.', 'It has a sail.']],
+    ['umbrella', O('umbrella'), 'thing', ['You use it outside.', 'You open it when it rains.', 'It keeps you dry.']],
+    ['clock', O('clock'), 'thing', ['It hangs on the wall.', 'It has hands but no fingers.', 'It tells the time.']],
+    ['shoe', X('shoe'), 'thing', ['You wear it.', 'You put it on your foot.', 'They come in pairs.']],
+    ['star', O('star'), 'sky', ['It is up in the sky.', 'You see it at night.', 'It twinkles.']],
+    ['sun', X('sun'), 'sky', ['It is up in the sky.', 'You see it in the daytime.', 'It is hot and bright.']],
+    ['moon', X('moon'), 'sky', ['It is up in the sky.', 'You see it at night.', 'It can be round or thin like a smile.']],
+    ['igloo', X('igloo'), 'thing', ['It is a kind of house.', 'It is very cold outside it.', 'It is made of snow.']],
+    ['present', O('gift'), 'thing', ['Something is hidden inside it.', 'It is wrapped with a bow.', 'You get it on your birthday.']],
+    ['tent', O('tent'), 'thing', ['You can sleep in it.', 'You take it camping.', 'It is made of cloth and poles.']]
+  ].map(([word, art, group, clues]) => ({ word, art, group, clues }));
+
+  const levelById = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+
+  /** Fisher–Yates shuffle of a copy. */
+  function shuffle(list, rng) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /**
+   * Picks the choices for a box: the hidden thing plus others. On Hard, some choices share its group
+   * (other animals for an animal), so the later clues matter.
+   */
+  function choicesFor(item, n, level, rng) {
+    const others = ITEMS.filter((x) => x !== item);
+    const same = shuffle(others.filter((x) => x.group === item.group), rng);
+    const diff = shuffle(others.filter((x) => x.group !== item.group), rng);
+    const nSame = level === 'hard' ? Math.min(same.length, Math.floor((n - 1) / 2)) : level === 'medium' ? Math.min(same.length, 1) : 0;
+    return shuffle([item, ...same.slice(0, nSame), ...diff.slice(0, n - 1 - nSame)], rng).map((x) => x.word);
+  }
+
+  /**
+   * Makes a new game of 5 boxes, preferring things not seen recently.
+   * @param {() => number} rng random source in [0, 1)
+   * @param {string} levelId easy | medium | hard
+   * @param {string[]} [recent] words shown lately
+   */
+  function newGame(rng, levelId, recent = []) {
+    const level = levelById(levelId);
+    const fresh = ITEMS.filter((x) => !recent.includes(x.word));
+    const picked = shuffle(fresh.length >= ROUNDS ? fresh : ITEMS, rng).slice(0, ROUNDS);
+    const rounds = picked.map((item) => ({ word: item.word, choices: choicesFor(item, level.choices, level.id, rng) }));
+    return { level: level.id, rounds, i: 0, hints: 1, tried: [], extra: 0, status: 'playing' };
+  }
+
+  /** The item for a word. */
+  const item = (word) => ITEMS.find((x) => x.word === word);
+  /** The hidden thing in the current box. */
+  const current = (s) => item(s.rounds[s.i].word);
+  /** The clues showing now (1 to 3). */
+  const clues = (s) => current(s).clues.slice(0, Math.min(s.hints, 3));
+  /** True when the peek (the thing's shape) is showing. */
+  const peeking = (s) => s.hints >= MAX_HINTS;
+
+  /** Shows the next clue, or the peek after the third clue. */
+  function hint(s) {
+    if (s.status !== 'playing' || s.hints >= MAX_HINTS) return s;
+    return { ...s, hints: s.hints + 1, extra: s.extra + 1 };
+  }
+
+  /**
+   * A guess. Right → the box opens ('open'). Wrong → that picture is greyed out and the next clue shows.
+   * @param {object} s state
+   * @param {string} word the picture tapped
+   */
+  function guess(s, word) {
+    if (s.status !== 'playing' || s.tried.includes(word) || !s.rounds[s.i].choices.includes(word)) return s;
+    if (word === s.rounds[s.i].word) return { ...s, status: 'open' };
+    const more = hint({ ...s, extra: s.extra + 1 });
+    return { ...more, tried: [...s.tried, word] };
+  }
+
+  /** After an open box: the next box, or the end of the game. */
+  function next(s) {
+    if (s.status !== 'open') return s;
+    const i = s.i + 1;
+    if (i >= s.rounds.length) return { ...s, status: 'done' };
+    return { ...s, i, hints: 1, tried: [], status: 'playing' };
+  }
+
+  /** Stars: 3 when few extra clues or wrong guesses were needed, then 2, then 1. */
+  const stars = (s) => (s.extra <= 3 ? 3 : s.extra <= 8 ? 2 : 1);
+
+  /** Every line the game can say (for the recorded narrator, tools/phrases.js). */
+  function lines() {
+    const out = ["What's in the box? Listen to the clue!", 'Here is another clue.', 'Take a peek!', 'Not that one. Here is another clue.'];
+    for (const x of ITEMS) { out.push(...x.clues); out.push(`It's ${/^[aeiou]/.test(x.word) ? 'an' : 'a'} ${x.word}!`); }
+    for (const n of [1, 2, 3]) out.push(`You opened every box! ${n} star${n > 1 ? 's' : ''}!`);
+    return out;
+  }
+
+  /** What Pip says when the box opens. */
+  const reveal = (word) => `It's ${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}!`;
+
+  return { LEVELS, ITEMS, ROUNDS, MAX_HINTS, DEFAULT_FOR_AGE, levelById, newGame, item, current, clues, peeking, hint, guess, next, stars, reveal, lines };
 });
 
 /**
@@ -4473,7 +6225,7 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   }
   /** Map tabs: the two courses plus the coloring book. */
   /** Map tabs for the current age group: its courses, then Games, Learn and the coloring book. */
-  const SPECIAL_TABS = [{ id: 'games', title: 'Games' }, { id: 'learn', title: 'Learn' }, { id: 'color', title: 'Coloring' }];
+  const SPECIAL_TABS = [{ id: 'read', title: 'Reading' }, { id: 'games', title: 'Games' }, { id: 'learn', title: 'Learn' }, { id: 'color', title: 'Coloring' }];
   const tabsNow = () => [...TT.coursesFor(prefs.age || '2-3'), ...SPECIAL_TABS];
 
   const $ = (id) => document.getElementById(id);
@@ -4637,9 +6389,9 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 
   // ---------- Views ----------
   /** Activities open full screen over the app (close button top-left); the rest are pages of the app. */
-  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell'];
+  const FULL_SCREEN = ['play', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell', 'mbox', 'maze', 'wsearch', 'rlevel', 'rgame', 'rwarm'];
   function show(id) {
-    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell']) $(v).hidden = v !== id;
+    for (const v of ['home', 'play', 'parents', 'color', 'memory', 'sudoku', 'learn', 'math', 'words', 'spell', 'mbox', 'maze', 'wsearch', 'rlevel', 'rgame', 'rwarm']) $(v).hidden = v !== id;
     document.body.classList.toggle('fs', FULL_SCREEN.includes(id)); // stops the page behind from scrolling
     if (FULL_SCREEN.includes(id)) $(id).scrollTop = 0;
     window.scrollTo(0, 0);
@@ -4659,9 +6411,11 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     $('book').hidden = prefs.course !== 'color';
     $('gamesHub').hidden = prefs.course !== 'games';
     $('learnHub').hidden = prefs.course !== 'learn';
+    $('readHub').hidden = prefs.course !== 'read';
     if (prefs.course === 'color') renderBook();
     if (prefs.course === 'games') renderGamesHub();
     if (prefs.course === 'learn') renderLearnHub();
+    if (prefs.course === 'read') renderReadHub();
     $('isles').innerHTML = special ? '' : TT.courseGames(prefs.course).map((g) => {
       const open = TT.isUnlocked(state, g.id), p = TT.worldProgress(state, g.id), done = state.lessons[g.id] || 0;
       const ring = `conic-gradient(var(--sun) ${p * 360}deg, rgba(255,255,255,.55) 0)`;
@@ -4785,6 +6539,7 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
       const lv = `<small style="display:block;color:var(--soft)">${TT.LEVEL_NAMES[levelOf(g.id)]}</small>`;
       return `<div class="row"><span>${g.title}${lv}</span><div class="bar"><i style="width:${w}%"></i></div><b>${n}</b></div>`;
     }).join('')).join('');
+    renderReadParents();
     renderUnlocks();
     renderContact();
     $('voiceTog').checked = prefs.voice;
@@ -5096,14 +6851,17 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
       <button class="hcard" data-game="memory"><span class="art tiles">${ART.svg({ t: 'xobj', o: 'sun' }, 'style="width:62%;height:78%;background:#fff;border-radius:22px;padding:8%;transform:rotate(-6deg);box-shadow:0 6px 0 rgba(0,0,0,.15)"')}</span><b>Memory</b><small>Turn over two cards and find the pairs.${Object.keys(best).length ? ` Best: ${Math.min(...Object.values(best))} moves` : ''}</small></button>
       ${ageGroup().id === '2-3' ? '' : `<button class="hcard" data-game="math"><span class="art" style="background:#2f7de1">${mathIcon()}</span><b>Math</b><small>Add, subtract, multiply and divide. 4 levels.</small></button>
       <button class="hcard" data-game="words"><span class="art" style="background:#3bb273">${wordsIcon()}</span><b>Words</b><small>Guess the letters to find the word. Hints tell you what it means.</small></button>
-      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>`}
+      <button class="hcard" data-game="spell"><span class="art" style="background:#ffd23f">${spellIcon()}</span><b>Spelling bee</b><small>Pip says a word; put its mixed-up letters in order. Easy to Hardest.</small></button>
+      <button class="hcard" data-game="wsearch"><span class="art" style="background:#f27eb0">${wsIcon()}</span><b>Word search</b><small>Find the hidden words. Animals, food and things. Easy, Medium and Hard.</small></button>`}
+      <button class="hcard" data-game="mbox"><span class="art" style="background:#8e5bd6">${mboxIcon()}</span><b>What's in the box?</b><small>Listen to Pip's clues and guess what's hiding. Hints help!</small></button>
+      <button class="hcard" data-game="maze"><span class="art" style="background:#3bb273">${mazeIcon()}</span><b>Maze</b><small>Help the animal find its food. Tiny to Hard, a new maze every time.</small></button>
       <button class="hcard" data-game="sudoku"><span class="art" style="background:#8e5bd6">${sudokuIcon()}</span><b>Sudoku</b><small>Classic 9 × 9 with 3 × 3 boxes. 5 levels, hints and solution.${sv && !sv.done ? ' Game in progress.' : ''}</small></button>`;
   }
   const sudokuIcon = () => `<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="10" fill="#fff"/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${8 + c * 26}" y="${8 + r * 26}" width="22" height="22" rx="4" fill="${(r + c) % 2 ? '#e2eeff' : '#fde3e3'}"/>`)).join('')}${[['5', 0, 0], ['3', 1, 1], ['9', 2, 2], ['1', 2, 0]].map(([n, r, c]) => `<text x="${19 + c * 26}" y="${26 + r * 26}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44" font-family="system-ui">${n}</text>`).join('')}</svg>`;
   $('gamesHub').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
     if (!b) return;
-    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell() })[b.dataset.game]();
+    ({ memory: () => openMemory(), sudoku: () => openSudoku(), math: () => openMath(), words: () => openWords(), spell: () => openSpell(), wsearch: () => openWordSearch(), maze: () => openMaze(), mbox: () => openMysteryBox() })[b.dataset.game]();
   });
 
   // ================= Math (add, subtract, multiply, divide) =================
@@ -5263,6 +7021,254 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   // ================= Spelling bee (v1.2) =================
   /** Hub tile picture: three letter tiles with a bee-yellow background (hoisted for the hub). */
   function spellIcon() { return `<svg viewBox="0 0 90 90">${[['T', 8], ['C', 34], ['A', 60]].map(([c, x], k) => `<rect x="${x}" y="${28 + (k % 2) * 8}" width="22" height="26" rx="6" fill="#fff"/><text x="${x + 11}" y="${48 + (k % 2) * 8}" font-size="20" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${c}</text>`).join('')}<path d="M20 70 Q45 58 70 70" fill="none" stroke="#1d2a44" stroke-width="4" stroke-linecap="round"/></svg>`; }
+  // ================= What's in the box? =================
+  /** The box picture: closed, open (lid tipped back) or cracked open for a peek. */
+  function boxSvg(state) {
+    const lid = state === 'open' ? 'transform="rotate(-38 40 40)"' : state === 'peek' ? 'transform="rotate(-12 40 40)"' : '';
+    return `<svg class="box" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="188" rx="80" ry="8" fill="rgba(0,0,0,.15)"/><rect x="34" y="84" width="132" height="100" rx="10" fill="#d9a066"/><rect x="92" y="84" width="16" height="100" fill="#ffd23f"/><g ${lid} style="transition:transform .5s"><rect x="26" y="62" width="148" height="30" rx="8" fill="#c98a4f"/><rect x="92" y="62" width="16" height="30" fill="#ffd23f"/>${state === 'closed' ? '<path d="M100 62 q-26 -30 -40 -8 q14 12 40 8 q26 4 40 -8 q-14 -22 -40 8z" fill="#ffd23f"/><text x="100" y="146" text-anchor="middle" font-size="54" font-weight="800" fill="#fff" font-family="Baloo 2, sans-serif">?</text>' : ''}</g></svg>`;
+  }
+  /** Games-hub picture. */
+  const mboxIcon = () => boxSvg('closed').replace('class="box" ', '');
+  let MB = null, mbTimer = null;
+  const mbOpen = () => !!MB && !$('mbox').hidden;
+  /** Starts a game of 5 boxes at the chosen level (remembered; first time from the age group). */
+  function openMysteryBox(level) {
+    clearTimeout(mbTimer);
+    prefs.mbLevel = level || prefs.mbLevel || TTMysteryBox.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    const recent = state.games.mbRecent || [];
+    MB = TTMysteryBox.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.mbLevel, recent);
+    state = { ...state, games: { ...state.games, mbRecent: [...MB.rounds.map((r) => r.word), ...recent].slice(0, 15) } };
+    save(KEY, state);
+    $('mbLevels').innerHTML = TTMysteryBox.LEVELS.map((l) => `<button class="chipb" data-mbl="${l.id}" aria-pressed="${l.id === MB.level}">${l.title}</button>`).join('');
+    $('mbEnd').hidden = true;
+    show('mbox');
+    renderMysteryBox();
+    say(`What's in the box? Listen to the clue! ${TTMysteryBox.clues(MB)[0]}`);
+  }
+  /** Draws the box (closed, peek or open), the clues so far and the picture choices. */
+  function renderMysteryBox() {
+    const g = MB, it = TTMysteryBox.current(g), r = g.rounds[g.i];
+    const open = g.status === 'open' || g.status === 'done', peek = TTMysteryBox.peeking(g);
+    $('mbCount').textContent = `Box ${g.i + 1} / ${g.rounds.length}`;
+    $('mbBox').innerHTML = boxSvg(open ? 'open' : peek ? 'peek' : 'closed') + (open || peek ? `<div class="inside${open ? '' : ' shadow'}">${ART.svg(it.art)}</div>` : '');
+    $('mbClues').innerHTML = TTMysteryBox.clues(g).map((c) => `<li>${c}</li>`).join('') + (peek && !open ? '<li class="peek">👀 Take a peek at its shape!</li>' : '') + (open ? `<li class="peek">${TTMysteryBox.reveal(it.word)}</li>` : '');
+    $('mbHint').disabled = open || peek;
+    $('mbOpts').style.setProperty('--cols', Math.min(r.choices.length, 3));
+    $('mbOpts').innerHTML = r.choices.map((w) => {
+      const x = TTMysteryBox.item(w), cls = g.tried.includes(w) ? ' tried' : open && w === r.word ? ' good' : '';
+      return `<button class="ropt${cls}" data-mb="${w}" aria-label="${w}"${g.tried.includes(w) ? ' disabled' : ''}>${ART.svg(x.art)}</button>`;
+    }).join('');
+  }
+  $('mbOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mb]');
+    if (!b || !MB || MB.status !== 'playing') return;
+    MB = TTMysteryBox.guess(MB, b.dataset.mb);
+    renderMysteryBox();
+    if (MB.status === 'open') {
+      celebrate(false, $('mbox'));
+      say(TTMysteryBox.reveal(TTMysteryBox.current(MB).word));
+      mbTimer = setTimeout(() => {
+        if (!mbOpen()) return;
+        MB = TTMysteryBox.next(MB);
+        if (MB.status === 'done') { endMysteryBox(); return; }
+        renderMysteryBox();
+        say(`Here's a new box! ${TTMysteryBox.clues(MB)[0]}`);
+      }, 2200);
+      return;
+    }
+    const box = $('mbBox'); box.classList.remove('wobble'); void box.offsetWidth; box.classList.add('wobble');
+    // A wrong guess brings the next clue, or the peek once the three clues are out.
+    say(TTMysteryBox.peeking(MB) ? 'Not that one. Take a peek!' : `Not that one. Here is another clue. ${TTMysteryBox.clues(MB).slice(-1)[0]}`);
+  });
+  $('mbHint').addEventListener('click', () => {
+    if (!MB || MB.status !== 'playing') return;
+    MB = TTMysteryBox.hint(MB);
+    renderMysteryBox();
+    say(TTMysteryBox.peeking(MB) ? 'Take a peek!' : `Here is another clue. ${TTMysteryBox.clues(MB).slice(-1)[0]}`);
+  });
+  $('mbSay').addEventListener('click', () => { if (MB && MB.status !== 'done') say(TTMysteryBox.clues(MB).join(' ')); });
+  function endMysteryBox() {
+    const earned = TTMysteryBox.stars(MB);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('mbox'), earned);
+    $('mbEnd').hidden = false;
+    $('mbEnd').innerHTML = `<h3>You opened every box!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="mbAgain">Play again</button></div>`;
+    say(`You opened every box! ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('mbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-mbl]'); if (b) openMysteryBox(b.dataset.mbl); });
+  $('mbEnd').addEventListener('click', (e) => { if (e.target.closest('#mbAgain')) openMysteryBox(); });
+  $('mbClose').addEventListener('click', () => { clearTimeout(mbTimer); hush(); MB = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttMB = () => MB;
+
+  // ================= Maze =================
+  /** Games-hub picture: a small maze with a path. */
+  function mazeIcon() {
+    return '<svg viewBox="0 0 90 90"><rect x="10" y="10" width="70" height="70" rx="10" fill="#fff"/><path d="M22 22 H68 V68 H22 V36 H54 V54 H36" fill="none" stroke="#1d2a44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="54" r="6" fill="#e8453c"/><path d="M22 28 h6" stroke="#3bb273" stroke-width="5" stroke-linecap="round"/></svg>';
+  }
+  let MZ = null, mzTimer = null; // the maze on screen
+  const mzOpen = () => !!MZ && !$('maze').hidden;
+  /** Starts a new maze at the chosen level (remembered; first time from the age group). */
+  function openMaze(level) {
+    clearTimeout(mzTimer);
+    prefs.mazeLevel = level || prefs.mazeLevel || TTMaze.DEFAULT_FOR_AGE[ageGroup().id];
+    save(PREF, prefs);
+    MZ = TTMaze.newMaze(TT.makeRng(Date.now() & 0x7fffffff), prefs.mazeLevel);
+    $('mzLevels').innerHTML = TTMaze.LEVELS.map((l) => `<button class="chipb" data-mzl="${l.id}" aria-pressed="${l.id === MZ.level}">${l.title}</button>`).join('');
+    $('mzEnd').hidden = true;
+    const line = `Help the ${MZ.pair.whoName} find the ${MZ.pair.goalName}!`;
+    $('mzSay').textContent = line;
+    show('maze');
+    renderMaze();
+    say(line);
+  }
+  /** A picture placed in a maze cell (ART pictures are 100 × 100 SVGs, nested at the cell's spot). */
+  const mzPic = (spec, r, c) => ART.svg(spec).replace(/^<svg/, `<svg x="${c * 10 + 0.6}" y="${r * 10 + 0.6}" width="8.8" height="8.8"`);
+  /** Draws walls, the trail, the food and the animal; cells are invisible tap targets. */
+  function renderMaze() {
+    const g = MZ, W = g.cols * 10, H = g.rows * 10;
+    const svg = $('mzSvg');
+    svg.setAttribute('viewBox', `-1 -1 ${W + 2} ${H + 2}`);
+    svg.style.setProperty('--ar', W / H);
+    let walls = '';
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      const cell = g.cells[r][c], x = c * 10, y = r * 10;
+      if (!cell.n) walls += `M${x} ${y}h10`;
+      if (!cell.w) walls += `M${x} ${y}v10`;
+      if (r === g.rows - 1) walls += `M${x} ${y + 10}h10`;
+      if (c === g.cols - 1) walls += `M${x + 10} ${y}v10`;
+    }
+    const taps = g.cells.map((row, r) => row.map((_, c) => `<rect data-mr="${r}" data-mc="${c}" x="${c * 10}" y="${r * 10}" width="10" height="10" fill="transparent"/>`).join('')).join('');
+    const trail = g.trail.map(([r, c]) => `${c * 10 + 5},${r * 10 + 5}`).join(' ');
+    svg.innerHTML = `${taps}<polyline points="${trail}" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" pointer-events="none"/>
+      <path d="${walls}" stroke="#1d2a44" stroke-width="1.6" stroke-linecap="round" fill="none" pointer-events="none"/>
+      <g pointer-events="none">${mzPic(g.pair.goal, g.goal[0], g.goal[1])}${mzPic(g.pair.who, g.pos[0], g.pos[1])}</g>`;
+    $('mzMoves').textContent = `${g.moves} move${g.moves === 1 ? '' : 's'}`;
+    document.querySelectorAll('#maze .mzk.glow').forEach((b) => b.classList.remove('glow'));
+  }
+  /** Applies a move or a walk, then bump, trail and the end. */
+  function afterMaze(next) {
+    if (!MZ || MZ.status !== 'playing') return;
+    MZ = next;
+    if (MZ.bumped) {
+      const svg = $('mzSvg'); svg.classList.remove('bump'); void svg.getBoundingClientRect(); svg.classList.add('bump');
+      MZ = { ...MZ, bumped: false };
+      return;
+    }
+    renderMaze();
+    if (MZ.status === 'done') mzTimer = setTimeout(() => { if (mzOpen()) endMaze(); }, 400);
+  }
+  function endMaze() {
+    const earned = TTMaze.stars(MZ);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('maze'), earned);
+    $('mzEnd').hidden = false;
+    $('mzEnd').innerHTML = `<h3>Yum! You did it!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="mzAgain">New maze</button></div>`;
+    say(`Yum! The ${MZ.pair.whoName} found the ${MZ.pair.goalName}!`);
+  }
+  $('maze').addEventListener('click', (e) => {
+    const k = e.target.closest('[data-mz]');
+    if (k && MZ) { afterMaze(TTMaze.move(MZ, k.dataset.mz)); return; }
+    const cell = e.target.closest('[data-mr]');
+    if (cell && MZ) afterMaze(TTMaze.walkTo(MZ, Number(cell.dataset.mr), Number(cell.dataset.mc)));
+  });
+  $('mzHint').addEventListener('click', () => {
+    if (!MZ || MZ.status !== 'playing') return;
+    const d = TTMaze.hint(MZ);
+    MZ = TTMaze.usedHint(MZ);
+    const b = document.querySelector(`#maze [data-mz="${d}"]`);
+    if (b) b.classList.add('glow');
+    say('Try this way!');
+  });
+  // Swipe on the maze: one step in the swipe's direction.
+  let mzSwipe = null;
+  $('mzSvg').addEventListener('pointerdown', (e) => { mzSwipe = [e.clientX, e.clientY]; });
+  $('mzSvg').addEventListener('pointerup', (e) => {
+    if (!mzSwipe || !MZ) return;
+    const dx = e.clientX - mzSwipe[0], dy = e.clientY - mzSwipe[1];
+    mzSwipe = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; // a tap, handled by click
+    afterMaze(TTMaze.move(MZ, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!mzOpen()) return;
+    const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (d) { e.preventDefault(); afterMaze(TTMaze.move(MZ, d)); }
+  });
+  $('mzLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-mzl]'); if (b) openMaze(b.dataset.mzl); });
+  $('mzEnd').addEventListener('click', (e) => { if (e.target.closest('#mzAgain')) openMaze(); });
+  $('mzClose').addEventListener('click', () => { clearTimeout(mzTimer); hush(); MZ = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttMaze = () => MZ;
+
+  // ================= Word search =================
+  /** Games-hub picture: a small letter grid with one word circled. */
+  function wsIcon() {
+    const L = ['CAT', 'XDO', 'PIG'];
+    return `<svg viewBox="0 0 90 90"><rect x="12" y="12" width="66" height="66" rx="12" fill="#fff"/>${L.map((row, r) => row.split('').map((ch, c) => `<text x="${25 + c * 20}" y="${36 + r * 20}" font-size="17" font-weight="800" text-anchor="middle" fill="#1d2a44" font-family="Baloo 2, sans-serif">${ch}</text>`).join('')).join('')}<rect x="15" y="22" width="60" height="19" rx="9" fill="none" stroke="#3bb273" stroke-width="3.5"/></svg>`;
+  }
+  let WSG = null, wsTimer = null; // the puzzle on screen
+  /** Starts a puzzle at the chosen level and theme (both remembered). */
+  function openWordSearch(level, theme) {
+    clearTimeout(wsTimer);
+    prefs.wsLevel = level || prefs.wsLevel || TTWordSearch.DEFAULT_FOR_AGE[ageGroup().id];
+    prefs.wsTheme = theme || prefs.wsTheme || 'animals';
+    save(PREF, prefs);
+    WSG = TTWordSearch.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.wsLevel, prefs.wsTheme);
+    $('wsLevels').innerHTML = TTWordSearch.LEVELS.map((l) => `<button class="chipb" data-wsl="${l.id}" aria-pressed="${l.id === WSG.level}">${l.title}</button>`).join('');
+    $('wsThemes').innerHTML = TTWordSearch.THEMES.map((t) => `<button class="chipb" data-wst="${t.id}" aria-pressed="${t.id === WSG.theme}">${t.title}</button>`).join('');
+    $('wsEnd').hidden = true;
+    show('wsearch');
+    renderWordSearch();
+    say('Find the words! Tap the first letter, then the last letter.');
+  }
+  /** Draws the grid (found words coloured, the start letter dark) and the picture word list. */
+  function renderWordSearch(missAt) {
+    const g = WSG;
+    $('wsCount').textContent = `${g.words.filter((w) => w.found).length} / ${g.words.length}`;
+    $('wsGrid').style.setProperty('--n', g.size);
+    $('wsGrid').innerHTML = g.grid.map((row, r) => row.map((ch, c) => {
+      const f = TTWordSearch.foundAt(g, r, c);
+      const cls = g.sel && g.sel[0] === r && g.sel[1] === c ? 'sel' : f >= 0 ? `f${f % 8}` : missAt && missAt[0] === r && missAt[1] === c ? 'miss' : '';
+      return `<button class="${cls}" data-wr="${r}" data-wc="${c}" aria-label="${ch}, row ${r + 1}, column ${c + 1}">${ch}</button>`;
+    }).join('')).join('');
+    $('wsList').innerHTML = g.words.map((w) => `<li class="${w.found ? 'found' : ''}">${ART.svg(w.art)}<span>${w.word}</span></li>`).join('');
+  }
+  $('wsGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wr]');
+    if (!b || !WSG || WSG.status !== 'playing') return;
+    const at = [Number(b.dataset.wr), Number(b.dataset.wc)];
+    WSG = TTWordSearch.tap(WSG, at[0], at[1]);
+    renderWordSearch(WSG.last && WSG.last.miss ? at : null);
+    if (WSG.last && WSG.last.found) {
+      celebrate(false, $('wsearch'));
+      say(`${WSG.last.found}!`); // only the word, never its letters
+      if (WSG.status === 'done') wsTimer = setTimeout(() => { if (WSG && !$('wsearch').hidden) endWordSearch(); }, 900);
+    } else if (WSG.last && WSG.last.miss) say('Keep looking!');
+  });
+  /** End of a puzzle: stars, then Play again. */
+  function endWordSearch() {
+    const earned = TTWordSearch.stars(WSG);
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    celebrate(true, $('wsearch'), earned);
+    $('wsEnd').hidden = false;
+    $('wsEnd').innerHTML = `<h3>You found them all!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips"><button class="big" id="wsAgain">Play again</button></div>`;
+    say(`You found them all! ${earned} star${earned > 1 ? 's' : ''}!`);
+  }
+  $('wsLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-wsl]'); if (b) openWordSearch(b.dataset.wsl); });
+  $('wsThemes').addEventListener('click', (e) => { const b = e.target.closest('[data-wst]'); if (b) openWordSearch(undefined, b.dataset.wst); });
+  $('wsEnd').addEventListener('click', (e) => { if (e.target.closest('#wsAgain')) openWordSearch(); });
+  $('wsClose').addEventListener('click', () => { clearTimeout(wsTimer); hush(); WSG = null; backFromGame(); });
+  /** Test hook for the browser smoke test. */
+  window.__ttWS = () => WSG;
+
   let SB = null, sbTimer = null;
   /**
    * Starts a Spelling bee game: five words at the chosen level (remembered; first time from the age group),
@@ -5274,10 +7280,11 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
     prefs.spellLevel = level || prefs.spellLevel || TTSpelling.DEFAULT_FOR_AGE[ageGroup().id];
     save(PREF, prefs);
     const recent = state.games.spellRecent || [];
-    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent);
+    SB = TTSpelling.newGame(TT.makeRng(Date.now() & 0x7fffffff), prefs.spellLevel, recent, prefs.spellMode || 'letters');
     state = { ...state, games: { ...state.games, spellRecent: [...SB.words.map((w) => w.word), ...recent].slice(0, 15) } };
     save(KEY, state);
     $('sbLevels').innerHTML = TTSpelling.LEVELS.map((l) => `<button class="chipb" data-sbl="${l.id}" aria-pressed="${l.id === SB.level}">${l.title}</button>`).join('');
+    $('sbModes').innerHTML = TTSpelling.MODES.map((m) => `<button class="chipb" data-sbm="${m.id}" aria-pressed="${m.id === SB.mode}">${m.title}</button>`).join('');
     $('sbEnd').hidden = true;
     show('spell');
     renderSpell(true);
@@ -5295,7 +7302,9 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
       const cls = SB.status === 'shown' ? 'full shown' : c.ok === true ? 'full ok' : c.ok === false ? 'full bad' : c.ch ? 'full' : k === SB.typed.length ? 'next' : '';
       return `<span class="${cls}" aria-label="${c.ch || 'empty'}">${c.ch || ''}</span>`;
     }).join('');
-    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
+    const kbd = SB.mode === 'keyboard'; // keys stay on the keyboard; mixed-up tiles disappear once used
+    $('sbTray').className = `sbtray${kbd ? ' kbd' : ''}`;
+    $('sbTray').innerHTML = w.tray.map((ch, k) => `<button data-sbt="${k}" aria-label="Letter ${ch}" ${!kbd && SB.typed.includes(k) ? 'disabled' : ''}>${ch}</button>`).join('');
     $('sbUndo').disabled = SB.status !== 'playing' || !SB.typed.length;
     if (newWord) say(TTSpelling.prompt(SB));
   }
@@ -5303,7 +7312,7 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   function afterSpellTap(letter) {
     renderSpell(false);
     const w = TTSpelling.current(SB);
-    if (SB.status === 'playing') { say(letter); return; }
+    if (SB.status === 'playing') return; // letters are not read out, only the word
     if (SB.status === 'wrong') {
       say('Not quite. Try again!');
       sbTimer = setTimeout(() => { if (!spellOpen()) return; SB = TTSpelling.retry(SB); renderSpell(false); }, 1100);
@@ -5337,6 +7346,12 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
   $('sbUndo').addEventListener('click', () => { if (SB) { SB = TTSpelling.undo(SB); renderSpell(false); } });
   $('sbSay').addEventListener('click', () => { if (SB && SB.status !== 'done') say(TTSpelling.prompt(SB)); });
   $('sbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-sbl]'); if (b) openSpell(b.dataset.sbl); });
+  $('sbModes').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sbm]');
+    if (!b) return;
+    prefs.spellMode = b.dataset.sbm; save(PREF, prefs);
+    openSpell(SB ? SB.level : undefined);
+  });
   $('sbEnd').addEventListener('click', (e) => { if (e.target.closest('#sbAgain')) openSpell(SB.level); });
   $('sbClose').addEventListener('click', () => { clearTimeout(sbTimer); hush(); SB = null; backFromGame(); });
 
@@ -5509,6 +7524,412 @@ self.TTLetterAudio = {"A":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
       if (mv !== undefined && SU.sel >= 0) { const n = SU.sel + mv; if (n >= 0 && n < 81 && !(Math.abs(mv) === 1 && Math.floor(n / 9) !== Math.floor(SU.sel / 9))) { SU.sel = n; renderSudoku(); e.preventDefault(); } }
     }
   });
+
+  // ================= Reading path (v1.3) =================
+  // Everything runs on the device: the curriculum is generated from unit ids (TTCurriculum), the adaptive
+  // GREEN / BLUE / YELLOW machine is TTReading, and progress is kept in this device's storage only.
+  const RCUR = TTCurriculum, RENG = TTReading;
+  const R_EVENTS = 'tt-read-events-v1'; // telemetry, kept on the device (last 400 events)
+  const PIP_SVG = (document.querySelector('header .pip') || { outerHTML: '' }).outerHTML.replace('class="pip"', '');
+  const SPEAKER = '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#f97316"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 2 0 2-2z" fill="#fde047"/></svg>';
+  const PADLOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';
+  const MEDAL = '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="#fff"/></svg>';
+  const TROPHY = '<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#f2b500"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" stroke="#f2b500" stroke-width="2"/><rect x="10" y="13" width="4" height="4" fill="#d99a00"/><rect x="7" y="17" width="10" height="3" rx="1" fill="#8a6a00"/></svg>';
+
+  /** The child's saved reading data, created on first use. */
+  function rdata() {
+    if (!state.reading) state = { ...state, reading: { progress: {}, ls: {}, warmBest: {} } };
+    return state.reading;
+  }
+  /** Saves reading data back into the app state. */
+  function rsave(next) { state = { ...state, reading: next }; save(KEY, state); }
+  /** Appends telemetry events to the on-device log. */
+  function rlog(events) {
+    if (!events.length) return;
+    const all = (load(R_EVENTS) || []).concat(events).slice(-400);
+    save(R_EVENTS, all);
+  }
+  /** Speaks a reading prompt: phonemes written /b/ are spoken as sounds by the voice. */
+  const rsay = (text) => say(RENG.speakable(text));
+  /** First level for this child's age. */
+  const rStart = () => RCUR.START_LEVEL[ageGroup().id] || 1;
+  /** Level numbers the child can open right now. */
+  const rOpen = () => RENG.openLevels(RCUR.LEVELS, rdata().progress, rStart());
+  /** The level to show as active: the first open one that isn't finished, else the last open one. */
+  function rCurrentLevel() {
+    const open = [...rOpen()];
+    const unfinished = open.find((n) => !RENG.levelComplete(RCUR.LEVELS[n - 1], rdata().progress));
+    return RCUR.LEVELS[(unfinished || open[open.length - 1] || 1) - 1];
+  }
+  /** Grade band for the weekly target, from the active level. */
+  const rBand = () => RENG.bandForGrade(rCurrentLevel().grade);
+
+  // ---------- Hub: top bar + 2.5D globe ----------
+  /** Where each of the 21 pins sits on the globe (percent of width / height), along a winding trail. */
+  const PIN_POS = Array.from({ length: 21 }, (_, i) => {
+    const row = Math.floor(i / 5), k = i % 5, dir = row % 2 ? -1 : 1;
+    const x = 50 + dir * (k - 2) * 17 * (1 - Math.abs(row - 2) * 0.08);
+    return [Math.round(x * 10) / 10, 16 + row * 17 + (k === 2 ? -2 : 0)];
+  });
+  function renderReadHub() {
+    const d = rdata(), ls = d.ls || {}, open = rOpen(), cur = rCurrentLevel();
+    const target = RENG.weeklyTarget(rBand());
+    const week = ls.weekKey === RENG.weekKey(Date.now()) ? Math.round(ls.weeklyUsageMinutes || 0) : 0;
+    const streak = ls.lastDay === RENG.dayKey(Date.now()) || ls.lastDay === RENG.dayKey(Date.now() - 864e5) ? ls.streakDays || 0 : 0;
+    const pct = Math.min(1, week / target);
+    const top = `<div class="rtop">
+      <span class="ava" aria-hidden="true">${ART.svg(AGE_PIC[ageGroup().id])}</span>
+      <span class="pill" aria-label="${streak} day streak">${FLAME}${streak} Day${streak === 1 ? '' : 's'}</span>
+      <span class="pill" aria-label="${week} of ${target} minutes this week"><span class="ring" style="background:conic-gradient(var(--rg-green) ${pct * 360}deg,#e8e1d4 0)"><i></i></span>${week} / ${target} mins</span>
+      <button class="say" id="rhSay" aria-label="Hear it again">${SPEAKER}</button></div>`;
+    const trail = `<svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${PIN_POS.map((p) => p.join(' ')).join(' L')}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="1.6 1.6" opacity=".9"/></svg>`;
+    const lands = [[8, 10, 34, 26], [58, 6, 36, 30], [14, 44, 30, 24], [56, 42, 34, 26], [30, 72, 40, 22]]
+      .map(([l, t, w, h]) => `<span class="land" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></span>`).join('');
+    const pins = RCUR.LEVELS.map((lv, i) => {
+      const [x, y] = PIN_POS[i];
+      const done = RENG.levelComplete(lv, d.progress) && lv.playable;
+      const isOpen = open.has(lv.levelNumber);
+      const cls = done ? 'done' : isOpen ? 'open' : 'locked';
+      const active = lv === cur && !done ? ' active' : '';
+      const label = `${lv.title}${done ? ', finished' : isOpen ? '' : lv.playable ? ', locked' : ', coming soon'}`;
+      return `<button class="pin ${cls}${active}" data-rl="${lv.levelNumber}" style="left:${x}%;top:${y}%" aria-label="${label}"><span class="med">${done ? MEDAL : isOpen ? lv.levelNumber : PADLOCK}</span></button>`;
+    }).join('');
+    const ci = cur.levelNumber - 1;
+    const preview = `<div class="preview" style="left:${PIN_POS[ci][0]}%;top:${PIN_POS[ci][1]}%">${cur.title}<small>${cur.gradeLabel} · tap to go</small></div>`;
+    $('readHub').innerHTML = `${top}<div class="globe"><div class="gplane">${lands}</div>${trail}<div class="pins">${pins}${preview}</div></div>
+      <div class="gocta"><button class="big" data-rl="${cur.levelNumber}">Go to ${esc(cur.title)}</button></div>
+      <div class="rlegend"><span><i style="background:#f2b500"></i>Finished</span><span><i style="background:var(--rg-green)"></i>Open</span><span><i style="background:#64748b"></i>Locked or coming soon</span></div>`;
+  }
+  $('readHub').addEventListener('click', (e) => {
+    if (e.target.closest('#rhSay')) { rsay(`Your next stop is ${rCurrentLevel().title}. Tap it to go!`); return; }
+    const b = e.target.closest('[data-rl]');
+    if (!b) return;
+    const lv = RCUR.LEVELS[Number(b.dataset.rl) - 1];
+    if (rOpen().has(lv.levelNumber)) openReadLevel(lv.levelNumber);
+    else say(lv.playable ? 'Finish the level before this one to open it!' : `${lv.title} is coming soon!`);
+  });
+
+  // ---------- Level scene: 5 activity medallions with Set A / Set B rings ----------
+  let RL = null; // the level number on screen
+  /**
+   * A medallion's ring: Set A dots on the top arc, Set B dots on the bottom arc, filled when completed.
+   * @returns {string} SVG
+   */
+  function dualRing(counts, icon) {
+    const arc = (n, done, top, locked) => Array.from({ length: n }, (_, k) => {
+      const a = Math.PI * (top ? 1 + (k + 1) / (n + 1) : (k + 1) / (n + 1));
+      const x = 50 + 42 * Math.cos(a), y = 50 + 42 * Math.sin(a);
+      const fill = k < done ? (top ? '#10b981' : '#3b82f6') : locked ? '#cbd5e1' : '#fff';
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${fill}" stroke="#1d2a44" stroke-width="2"/>`;
+    }).join('');
+    const bLocked = counts.a.done < counts.a.total;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#e8e1d4" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="#fff7e0"/><g transform="translate(26 26) scale(.48)">${icon}</g>${arc(counts.a.total, counts.a.done, true, false)}${arc(counts.b.total, counts.b.done, false, bLocked)}</svg>`;
+  }
+  /** Picture for each activity medallion: the first picture of its first question. */
+  function activityIcon(a) {
+    const it = RCUR.getUnit(a.units[0]._id).items[0];
+    const o = it.show || it.options.find((x) => x.id === it.correctOptionId);
+    return o.art ? ART.svg(o.art).replace(/^<svg/, '<svg width="100" height="100"') : glyphSvg(o.glyph, o.color || '#2f7de1').replace(/^<svg/, '<svg width="100" height="100"');
+  }
+  function openReadLevel(n) {
+    RL = n;
+    const lv = RCUR.LEVELS[n - 1], st = RENG.unitStatuses(lv, rdata().progress);
+    $('rlTitle').textContent = lv.title;
+    $('rlGrade').textContent = lv.gradeLabel;
+    const [sky, ground] = lv.colors;
+    const deco = lv.activities.flatMap((a) => RCUR.getUnit(a.units[1]._id).items.slice(0, 1).map((it) => it.options[0])).filter((o) => o.art)
+      .map((o, k) => `<span class="deco" style="left:${8 + k * 21}%;top:${12 + (k % 2) * 16}%;transform:rotate(${(k % 2 ? 1 : -1) * 6}deg)">${ART.svg(o.art)}</span>`).join('');
+    const meds = lv.activities.map((a, i) => {
+      const c = RENG.setCounts(a, st), done = c.a.done + c.b.done === c.a.total + c.b.total;
+      const next = RENG.nextUnit(a, st);
+      const note = done ? 'All done!' : next ? `Set ${next.unitSet}` : 'Set B opens soon';
+      return `<button class="medal${done ? ' done' : ''}" data-ra="${i}" aria-label="${a.title}, ${note}">${dualRing(c, activityIcon(a))}<b>${a.title}</b><small>${note}</small></button>`;
+    }).join('');
+    $('rlScene').style.background = `linear-gradient(${sky}, #fff 85%)`;
+    $('rlScene').innerHTML = `<div class="ground" style="background:${ground}"></div>${deco}<div class="meds">${meds}</div>`;
+    show('rlevel');
+    rsay(`${lv.title}. Pick an activity!`);
+  }
+  $('rlScene').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ra]');
+    if (!b) return;
+    const lv = RCUR.LEVELS[RL - 1], a = lv.activities[Number(b.dataset.ra)];
+    const st = RENG.unitStatuses(lv, rdata().progress);
+    const next = RENG.nextUnit(a, st);
+    if (next) startReadUnit(next._id);
+    else if (RENG.setCounts(a, st).b.done === RENG.setCounts(a, st).b.total) { startReadUnit(a.units[a.units.length - 1]._id); }
+    else say('Great job! Finish Set A in the other activities to open Set B.');
+  });
+  $('rlSay').addEventListener('click', () => { if (RL) rsay(`${RCUR.LEVELS[RL - 1].title}. Pick an activity!`); });
+  $('rlClose').addEventListener('click', () => { hush(); RL = null; renderHome(); });
+
+  // ---------- In-game canvas ----------
+  let RG = null; // { unit, s, t0, shownAt, busy, timer }
+  /** True while the reading game is on screen. */
+  const rgOpen = () => !!RG && !$('rgame').hidden;
+  /** Starts a run through one unit (after a warm-up if one is due). */
+  function startReadUnit(id, skipWarm) {
+    const d = rdata();
+    if (!skipWarm && RENG.warmupDue(d.ls || {})) { openWarm(() => startReadUnit(id, true)); return; }
+    const unit = RCUR.getUnit(id);
+    RG = { unit, s: RENG.newSession(unit, d.progress[id], Date.now()), t0: Date.now(), shownAt: Date.now(), busy: false, timer: null };
+    $('rgEnd').hidden = true;
+    show('rgame');
+    renderRG(true);
+  }
+  /** Draws the progress pill, then either the question or the YELLOW lesson. */
+  function renderRG(speak) {
+    const s = RG.s, host = $('rgame');
+    host.className = `view gview rview rgame ${s.fsm}`;
+    $('rgSteps').innerHTML = Array.from({ length: s.total }, (_, k) => `<i class="${k < s.index ? (RG.marks && RG.marks[k] ? 'ok' : 'no') : k === s.index ? 'now' : ''}"></i>`).join('');
+    if (s.fsm === RENG.FSM.YELLOW) { renderLesson(speak); return; }
+    if (s.done) return;
+    const it = RG.unit.items[s.index];
+    const opts = RENG.visibleOptions(s, it);
+    const showHtml = it.show ? `<div class="rshow">${it.show.art ? ART.svg(it.show.art) : glyphSvg(it.show.glyph, it.show.color || '#2f7de1')}</div>` : '';
+    $('rgStage').innerHTML = `<p class="rprompt">${esc(it.promptText)}</p>${showHtml}
+      <div class="ropts" style="--cols:${opts.length}">${opts.map((o) => `<button class="ropt" data-ro="${o.id}" aria-label="${esc(o.label)}">${optSvg(o)}</button>`).join('')}</div>
+      <p class="rhintline">${s.fsm === RENG.FSM.BLUE ? 'Two choices. Look and listen carefully.' : ''}</p>`;
+    RG.shownAt = Date.now();
+    if (speak) rsay(it.promptText);
+  }
+  /** Option picture: a scaled picture, or a letter / word tile. */
+  function optSvg(o) {
+    if (o.glyph) return glyphSvg(o.glyph, o.color || '#2f7de1');
+    const pic = ART.svg(o.art);
+    return o.scale ? `<span class="sc" style="transform:scale(${o.scale})">${pic}</span>` : pic;
+  }
+  /** Escapes text for HTML. */
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /** The YELLOW lesson on the chalkboard: the rule, then two worked examples with the answer highlighted. */
+  function renderLesson(speak) {
+    const di = RG.unit.directInstruction, step = RG.s.lessonStep;
+    let body, words;
+    if (step === 0) {
+      body = `<p>${esc(di.transcript)}</p>`;
+      words = `Let's learn this together. ${di.transcript}`;
+    } else {
+      const ex = di.workedExamples[step - 1];
+      const tile = ex.art ? ART.svg(ex.art) : glyphSvg(ex.glyph, '#2f7de1');
+      body = `<p class="q">${esc(ex.promptText)}</p><div class="ex"><span class="tile" aria-label="${esc(ex.answerLabel)}">${tile}</span></div><p>${esc(ex.explain)}</p>`;
+      words = `${ex.promptText} ${ex.explain}`;
+    }
+    const last = step === RENG.LESSON_STEPS - 1;
+    $('rgStage').innerHTML = `<div class="chalk"><div class="who">${PIP_SVG}<p>${step === 0 ? 'Let\u2019s learn this together!' : `Example ${step}`}</p></div>${body}
+      <div class="dots">${Array.from({ length: RENG.LESSON_STEPS }, (_, k) => `<i class="${k === step ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="next"><button class="big" id="rgNext">${last ? 'Let\u2019s practise' : 'Next'}</button></div></div>`;
+    if (speak) rsay(words);
+  }
+  $('rgStage').addEventListener('click', (e) => {
+    if (!RG) return;
+    if (e.target.closest('#rgNext')) {
+      RG.s = RENG.lessonNext(RG.s, Date.now());
+      if (RG.s.done) { endReadUnit(); return; }
+      renderRG(true);
+      return;
+    }
+    const b = e.target.closest('[data-ro]');
+    if (!b || RG.busy || RG.s.fsm === RENG.FSM.YELLOW) return;
+    const it = RG.unit.items[RG.s.index], right = b.dataset.ro === it.correctOptionId;
+    const before = RG.s.fsm;
+    RG.marks = RG.marks || [];
+    RG.marks[RG.s.index] = right;
+    RG.s = RENG.answer(RG.s, right, Date.now() - RG.shownAt, Date.now());
+    RG.busy = true;
+    if (right) { b.classList.add('good'); celebrate(false, $('rgame')); say(['Yes!', 'Great!', 'You got it!'][RG.s.index % 3]); }
+    else {
+      // Gentle: show the right answer, never a red cross.
+      b.classList.add('bad');
+      const good = $('rgStage').querySelector(`[data-ro="${it.correctOptionId}"]`);
+      if (good) good.classList.add('hint');
+      const ans = it.options.find((o) => o.id === it.correctOptionId);
+      say(`Good try. It's ${ans.label}.`);
+    }
+    const moved = RG.s.fsm !== before;
+    RG.timer = setTimeout(() => {
+      if (!rgOpen()) return;
+      RG.busy = false;
+      if (RG.s.done) { endReadUnit(); return; }
+      if (moved && RG.s.fsm === RENG.FSM.BLUE) say("Let's make it a little easier.");
+      if (moved && RG.s.fsm === RENG.FSM.GREEN) say('Super! Back to four pictures.');
+      renderRG(!moved || RG.s.fsm !== RENG.FSM.GREEN);
+      if (moved && RG.s.fsm === RENG.FSM.GREEN) setTimeout(() => { if (rgOpen()) rsay(RG.unit.items[RG.s.index].promptText); }, 1400);
+    }, right ? 1100 : 1900);
+  });
+  $('rgSay').addEventListener('click', () => {
+    if (!RG || RG.s.done) return;
+    if (RG.s.fsm === RENG.FSM.YELLOW) renderLesson(true); else rsay(RG.unit.items[RG.s.index].promptText);
+  });
+  /** Saves the run: progress, telemetry and reading minutes. */
+  function saveReadRun() {
+    if (!RG || RG.saved) return;
+    RG.saved = true;
+    const d = rdata(), secs = Math.min(20 * 60, (Date.now() - RG.t0) / 1000);
+    const progress = { ...d.progress, [RG.unit._id]: RENG.mergeProgress(d.progress[RG.unit._id], RG.s, secs) };
+    rlog(RG.s.events);
+    rsave({ ...d, progress, ls: RENG.addUsage(d.ls || {}, secs / 60, Date.now()) });
+  }
+  /** End of a run: stars and the next step. */
+  function endReadUnit() {
+    clearTimeout(RG.timer);
+    saveReadRun();
+    const passed = RG.s.passed, earned = passed ? 3 : 1;
+    state = { ...state, stars: state.stars + earned };
+    save(KEY, state);
+    $('starCount').textContent = state.stars;
+    if (passed) celebrate(true, $('rgame'), earned);
+    const lv = RCUR.LEVELS[RG.unit.levelNumber - 1];
+    const a = lv.activities[RG.unit.activityNumber - 1];
+    const next = RENG.nextUnit(a, RENG.unitStatuses(lv, rdata().progress));
+    $('rgStage').innerHTML = '';
+    $('rgEnd').hidden = false;
+    $('rgEnd').innerHTML = passed
+      ? `<h3>Unit done!</h3><div class="mstars">${STAR().repeat(earned)}</div><div class="chips">${next ? '<button class="big" id="rgMore">Next unit</button>' : ''}<button class="big alt" id="rgBack">Back to ${esc(lv.theme)}</button></div>`
+      : `<h3>Good practice!</h3><div class="mstars">${STAR()}</div><p>Let's play this one again to get even better.</p><div class="chips"><button class="big" id="rgAgain">Play again</button><button class="big alt" id="rgBack">Back to ${esc(lv.theme)}</button></div>`;
+    say(passed ? `Hooray! You finished this unit and got ${earned} stars!` : 'Good practice! Let\u2019s play it again soon.');
+    RG.next = next;
+  }
+  $('rgEnd').addEventListener('click', (e) => {
+    if (e.target.closest('#rgMore') && RG.next) startReadUnit(RG.next._id);
+    else if (e.target.closest('#rgAgain')) startReadUnit(RG.unit._id, true);
+    else if (e.target.closest('#rgBack')) { const n = RG.unit.levelNumber; RG = null; openReadLevel(n); }
+  });
+  $('rgClose').addEventListener('click', () => {
+    if (!RG) return;
+    clearTimeout(RG.timer); hush();
+    if (RG.s.attempts) saveReadRun(); // keep what was played, even part-way
+    const n = RG.unit.levelNumber; RG = null; openReadLevel(n);
+  });
+
+  // ---------- 60-second warm-up arcade (every 4 hours of reading) ----------
+  let RW = null; // { game, items, i, score, end, timer, then }
+  const WARM_GAMES = [
+    { id: 'review', title: 'Speedy review', blurb: 'Questions you already know. How many in a minute?' },
+    { id: 'letters', title: 'Letter pop', blurb: 'Pip says a letter. Tap it as fast as you can!' }
+  ];
+  /** Opens the warm-up chooser; `then` runs when it ends or is skipped. */
+  function openWarm(then) {
+    RW = { then };
+    const best = rdata().warmBest || {};
+    $('rwScore').textContent = '60 s';
+    $('rwBody').innerHTML = `<div class="clock">60</div><p class="rprompt">Warm-up time! Pick a game.</p>
+      <div class="wgames">${WARM_GAMES.map((g) => `<button class="hcard" data-rw="${g.id}"><span class="art" style="background:${g.id === 'review' ? '#10b981' : '#3b82f6'}">${g.id === 'review' ? STAR() : glyphSvg('A', '#f38a24')}</span><b>${g.title}</b><small>${g.blurb}</small><small class="trophy">${TROPHY} Best: ${best[g.id] || 0}</small></button>`).join('')}</div>`;
+    show('rwarm');
+    say('Warm-up time! Pick a game. You have one minute.');
+  }
+  /** Builds the warm-up questions for a game. */
+  function warmItems(game) {
+    const done = Object.entries(rdata().progress).filter(([, p]) => p.status === 'COMPLETED').map(([id]) => id);
+    if (game === 'review') return RCUR.warmupItems(done, Date.now() & 0x7fffffff, 60);
+    const ids = ['L02_A03_U01', 'L02_A03_U02', 'L02_A03_U03', 'L02_A03_U04'];
+    return RCUR.warmupItems(ids, Date.now() & 0x7fffffff, 60);
+  }
+  function startWarm(game) {
+    RW = { ...RW, game, items: warmItems(game), i: 0, score: 0, end: Date.now() + RENG.WARMUP_SECONDS * 1000 };
+    renderWarm(true);
+    RW.timer = setInterval(() => {
+      const left = Math.max(0, Math.ceil((RW.end - Date.now()) / 1000));
+      const c = $('rwBody').querySelector('.clock');
+      if (c) c.textContent = left;
+      if (!left) endWarm();
+    }, 250);
+  }
+  function renderWarm(speak) {
+    const it = RW.items[RW.i];
+    $('rwScore').textContent = `${RW.score} right`;
+    $('rwBody').innerHTML = `<div class="clock">${Math.max(0, Math.ceil((RW.end - Date.now()) / 1000))}</div><p class="rprompt">${esc(it.promptText)}</p>
+      ${it.show ? `<div class="rshow">${it.show.art ? ART.svg(it.show.art) : glyphSvg(it.show.glyph, it.show.color || '#2f7de1')}</div>` : ''}
+      <div class="ropts" style="--cols:4">${it.options.map((o) => `<button class="ropt" data-wo="${o.id}" aria-label="${esc(o.label)}">${optSvg(o)}</button>`).join('')}</div>`;
+    if (speak) rsay(it.promptText);
+  }
+  function endWarm() {
+    clearInterval(RW.timer);
+    const d = rdata(), best = { ...(d.warmBest || {}) }, isBest = RW.score > (best[RW.game] || 0);
+    if (isBest) best[RW.game] = RW.score;
+    rsave({ ...d, warmBest: best, ls: RENG.warmupDone(d.ls || {}) });
+    $('rwBody').innerHTML = `<div class="trophy">${TROPHY}<span>${isBest ? 'New high score!' : `Best: ${best[RW.game] || 0}`}</span></div><p class="rprompt">You got ${RW.score} right in one minute!</p><button class="big" id="rwGo">Let's read!</button>`;
+    say(`Time! You got ${RW.score} right.${isBest ? ' That is a new high score!' : ''}`);
+  }
+  $('rwBody').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-rw]');
+    if (g) { startWarm(g.dataset.rw); return; }
+    if (e.target.closest('#rwGo')) { const then = RW.then; RW = null; then(); return; }
+    const b = e.target.closest('[data-wo]');
+    if (!b || !RW.items || Date.now() > RW.end) return;
+    const it = RW.items[RW.i];
+    if (b.dataset.wo === it.correctOptionId) { RW.score++; b.classList.add('good'); }
+    else b.classList.add('bad');
+    RW.i = (RW.i + 1) % RW.items.length;
+    setTimeout(() => { if (RW && RW.items && Date.now() < RW.end) renderWarm(true); }, 350);
+  });
+  $('rwClose').addEventListener('click', () => {
+    if (!RW) return;
+    clearInterval(RW.timer); hush();
+    // Skipping still counts as the warm-up, so it doesn't come back on every unit.
+    const d = rdata(); rsave({ ...d, ls: RENG.warmupDone(d.ls || {}) });
+    const then = RW.then; RW = null; then();
+  });
+
+  // ---------- Grown-ups: reading summary, trophies, home support ----------
+  function renderReadParents() {
+    const d = rdata(), ls = d.ls || {}, cur = rCurrentLevel(), target = RENG.weeklyTarget(rBand());
+    const week = ls.weekKey === RENG.weekKey(Date.now()) ? Math.round(ls.weeklyUsageMinutes || 0) : 0;
+    const frac = Math.min(1, week / target), ang = Math.PI * (1 - frac);
+    const gauge = `<svg class="gauge" viewBox="0 0 120 70" aria-label="${week} of ${target} minutes this week"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="#e8e1d4" stroke-width="12" stroke-linecap="round"/><path d="M10 64 A50 50 0 0 1 ${(60 + 50 * Math.cos(ang)).toFixed(1)} ${(64 - 50 * Math.sin(ang)).toFixed(1)}" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round"/><text x="60" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${week}/${target}</text></svg>`;
+    const done = RCUR.LEVELS.filter((l) => l.playable && RENG.levelComplete(l, d.progress));
+    const trophies = RCUR.LEVELS.filter((l) => l.playable).map((l) => {
+      const got = done.includes(l);
+      return `<div class="troph${got ? '' : ' off'}">${TROPHY}<div>${esc(l.title)}</div>${got ? `<button class="chipb" data-cert="${l.levelNumber}">Certificate</button>` : '<small>Not finished yet</small>'}</div>`;
+    }).join('');
+    const badges = RCUR.LEVELS.filter((l) => l.playable).flatMap((l) => l.activities.map((a) => {
+      const all = a.units.every((u) => d.progress[u._id] && d.progress[u._id].status === 'COMPLETED');
+      return `<div class="troph${all ? '' : ' off'}">${STAR(all ? '#ffd23f' : '#cbd5e1')}<div>${esc(a.title)}</div><small>Level ${l.levelNumber}</small></div>`;
+    })).join('');
+    const flagged = Object.values(d.progress).filter((p) => p.interventionFlag && p.interventionFlag.needsSkillBuilder);
+    const support = flagged.map((p) => {
+      const u = RCUR.getUnit(p.unitId);
+      if (!u) return '';
+      return `<div class="homecard"><b>${esc(u.activityTitle)} (Level ${u.levelNumber})</b><p>This skill needed Pip's extra lesson twice. That's normal while learning. A few minutes of practice together at home can help: ${esc(u.directInstruction.transcript)}</p>
+        <div class="row2"><button class="chipb go" data-sb="${p.unitId}">Open the 5-minute skill builder</button><label class="tog" style="margin:0"><input type="checkbox" data-sbdone="${p.unitId}"${p.interventionFlag.teacherAcknowledged ? ' checked' : ''}> We practised this</label></div></div>`;
+    }).join('');
+    $('readPar').innerHTML = `<h2 style="font-size:22px">Reading path</h2>
+      <div class="rpar"><div class="sum"><div><b>${esc(cur.title)}</b><br><span class="gradepill">${RCUR.gradeLine(cur.grade)}</span></div>${gauge}<div class="note">Minutes this week. Target for ${cur.gradeLabel}: ${target}.<br>Streak: ${ls.streakDays || 0} day${ls.streakDays === 1 ? '' : 's'}.</div></div>
+      <h3 class="ch">Trophy shelf</h3><div class="shelf2">${trophies}</div>
+      <h3 class="ch">Skill badges</h3><div class="shelf2">${badges}</div>
+      ${support ? `<h3 class="ch">Home support</h3>${support}` : '<p class="note">If a skill needs extra help, a short practice idea for home will show here.</p>'}
+      <p class="note">Levels 1 and 2 are ready to play. Levels 3 to 21 show on the map and open as they're added. Reading progress stays on this device.</p></div>`;
+  }
+  $('readPar').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cert]');
+    if (c) { openCertificate(Number(c.dataset.cert)); return; }
+    const s = e.target.closest('[data-sb]');
+    if (s) openSkillBuilder(s.dataset.sb);
+  });
+  $('readPar').addEventListener('change', (e) => {
+    const t = e.target.closest('[data-sbdone]');
+    if (!t) return;
+    const d = rdata(), id = t.dataset.sbdone;
+    rsave({ ...d, progress: { ...d.progress, [id]: RENG.acknowledgeSkillBuilder(d.progress[id], t.checked) } });
+  });
+  /** Shows a printable sheet (Print or save as PDF uses the device's print dialog). */
+  function openSheet(html) { $('rpBody').innerHTML = html; $('rprint').hidden = false; }
+  function openCertificate(n) {
+    const lv = RCUR.LEVELS[n - 1];
+    openSheet(`<div class="cert">${PIP_SVG.replace('<svg', '<svg width="90" height="90"')}<p>Teeny-tiny Thinkers</p><h1>Level ${n} complete!</h1><p style="font-size:22px">${esc(lv.theme)}</p><p>${lv.activities.map((a) => esc(a.title)).join(' · ')}</p><p>${new Date().toLocaleDateString()}</p><div style="display:flex;justify-content:center;gap:6px">${STAR().repeat(3)}</div></div>`);
+  }
+  function openSkillBuilder(id) {
+    const u = RCUR.getUnit(id), di = u.directInstruction;
+    const ex = di.workedExamples.map((x) => `<li><b>${esc(x.promptText)}</b> ${esc(x.explain)}</li>`).join('');
+    const sample = u.items.slice(0, 3).map((it) => `<li>${esc(RENG.speakable(it.promptText))} <i>(${esc(it.options.find((o) => o.id === it.correctOptionId).label)})</i></li>`).join('');
+    openSheet(`<h1 style="font-size:26px">5-minute skill builder: ${esc(u.activityTitle)}</h1><p><b>The rule:</b> ${esc(di.transcript)}</p><h3>Show it (1 minute)</h3><ol>${ex}</ol><h3>Try it together (3 minutes)</h3><ol>${sample}</ol><h3>Make it a game (1 minute)</h3><p>Point at things around the house and play the same game with them. Cheer every try!</p>`);
+  }
+  $('rpClose').addEventListener('click', () => { $('rprint').hidden = true; });
+  $('rpPrint').addEventListener('click', () => { try { window.print(); } catch (e) { /* printing not available here */ } });
+
+  /** Test hook for the browser smoke test. */
+  window.__ttRead = { get RG() { return RG; }, startReadUnit, openReadLevel, openWarm, renderReadParents, openSkillBuilder, openCertificate };
+
 
   // ================= Recorded letter voice =================
   const LETTER_AUDIO = (typeof TTLetterAudio === 'object' && TTLetterAudio) || {};

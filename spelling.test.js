@@ -119,8 +119,34 @@ test('narrator lines: the word, a sentence and the word again; spelled out lette
   const s = S.newGame(rng(), 'easy');
   const w = S.current(s);
   assert.equal(S.prompt(s), `${w.word}. ${w.sentence} ${w.word}.`);
-  assert.equal(S.spellOut('cat'), 'c, a, t. cat!');
-  assert.equal(S.showLine('cat'), 'This is how we spell cat: c, a, t.');
+  // Only the word is read out, never its letters.
+  assert.equal(S.spellOut('cat'), 'Yes! cat!');
+  assert.equal(S.showLine('cat'), 'This is how we spell cat.');
   const lines = S.lines();
   assert.ok(lines.includes(S.prompt(s)) && lines.includes('Not quite. Try again!'));
+});
+
+test('no-letters mode gives a full keyboard and lets a key be used twice', () => {
+  let s = S.newGame(rng(), 'hard', [], 'keyboard');
+  assert.equal(s.mode, 'keyboard');
+  const w = S.current(s);
+  assert.deepEqual(w.tray, S.KEYBOARD);
+  for (const ch of w.word) s = S.tap(s, S.KEYBOARD.indexOf(ch));
+  assert.equal(s.status, 'right', w.word);
+  // A word with a repeated letter needs the same key twice.
+  let t = S.newGame(rng(), 'hard', [], 'keyboard');
+  t = { ...t, words: [{ word: 'sheep', sentence: '', tray: S.KEYBOARD.slice() }] };
+  for (const ch of 'sheep') t = S.tap(t, S.KEYBOARD.indexOf(ch));
+  assert.equal(t.status, 'right');
+});
+
+test('the letters mode still uses each tile once', () => {
+  let s = S.newGame(rng(), 'easy');
+  assert.equal(s.mode, 'letters');
+  s = S.tap(s, 0);
+  assert.equal(S.tap(s, 0), s);
+});
+
+test('nothing Pip says in the Spelling bee spells a word out letter by letter', () => {
+  for (const line of S.lines()) assert.doesNotMatch(line, /\b[a-z], [a-z]\b/, line);
 });
